@@ -1,0 +1,275 @@
+schema_version: 1
+reviewed: 2026-07-24
+
+statuses:
+  - draft
+  - accepted
+  - active
+  - implemented
+  - superseded
+  - archived
+
+features:
+  - id: 0502-micro-value-strategy
+    status: implemented
+    authority: decision-record
+    entrypoint: docs/feat/0502-micro-value-strategy/2026-05-02-micro-value-strategy-design.md
+    reviewed: 2026-07-24
+    legacy: true
+    note: 微盘价值策略初始设计，当前实现与后续口径以规则和较新专题为准。
+  - id: 0509-semi-auto-live-trade
+    status: superseded
+    authority: historical
+    entrypoint: docs/feat/0509-semi-auto-live-trade/2026-05-09-semi-auto-live-trade-design.md
+    superseded_by: 0611-realtime-order
+    reviewed: 2026-07-24
+    legacy: true
+    note: 早期半自动入口，安全下单契约已由受控实时订单专题替代。
+  - id: 0510-multi-factor-strategy
+    status: implemented
+    authority: decision-record
+    entrypoint: docs/feat/0510-multi-factor-strategy/2026-05-10-multi-factor-strategy-design.md
+    reviewed: 2026-07-24
+    legacy: true
+    note: 多因子策略历史设计。
+  - id: 0520-agent-team-v2
+    status: archived
+    authority: historical
+    entrypoint: docs/feat/0520-agent-team-v2/2026-05-20-agent-team-v2-design.md
+    reviewed: 2026-07-24
+    legacy: true
+    note: ClaudeCode 时代的团队编排与单日投研记录。
+  - id: 0530-system-roadmap
+    status: archived
+    authority: historical
+    entrypoint: docs/feat/0530-system-roadmap/2026-05-30-system-roadmap-design.md
+    reviewed: 2026-07-24
+    legacy: true
+    note: 32 份早期规划/评审合集，包含大量未实施设想，不代表当前代码。
+  - id: 0531-system-subsequent-development
+    status: archived
+    authority: historical
+    entrypoint: docs/feat/0531-system-subsequent-development/2026-05-31-system-subsequent-development-design.md
+    reviewed: 2026-07-24
+    legacy: true
+    note: 后续发展选项，曾被旧架构文档误当现状。
+  - id: 0601-microservice-assessment
+    status: implemented
+    authority: decision-record
+    entrypoint: docs/feat/0601-microservice-assessment/2026-06-01-microservice-assessment-design.md
+    reviewed: 2026-07-24
+    legacy: true
+    note: 结论为暂不拆微服务，迁移计划不是当前任务。
+  - id: 0604-backtest-correctness
+    status: implemented
+    authority: decision-record
+    entrypoint: docs/feat/0604-backtest-correctness/2026-06-04-backtest-correctness-design.md
+    reviewed: 2026-07-24
+    legacy: true
+    note: 回测正确性 Spec 1。
+  - id: 0604-spec2-architecture-governance
+    status: implemented
+    authority: decision-record
+    entrypoint: docs/feat/0604-spec2-architecture-governance/2026-06-04-architecture-governance-design.md
+    reviewed: 2026-07-24
+    legacy: true
+    note: 第一轮架构治理，当前规范以 docs/rules 为准。
+  - id: 0604-spec3-breadth-trim
+    status: implemented
+    authority: decision-record
+    entrypoint: docs/feat/0604-spec3-breadth-trim/2026-06-04-breadth-trim-design.md
+    reviewed: 2026-07-24
+    legacy: true
+    note: 广度瘦身与复活坐标。
+  - id: 0610-factor-library
+    status: implemented
+    authority: decision-record
+    entrypoint: docs/feat/0610-factor-library/2026-06-10-factor-library-design.md
+    reviewed: 2026-07-24
+    legacy: true
+    note: 因子库设计与历史判决，最新判决以数据库和当前报告为准。
+  - id: 0611-backtest-duckdb
+    status: implemented
+    authority: decision-record
+    entrypoint: docs/feat/0611-backtest-duckdb/2026-06-11-backtest-duckdb-design.md
+    reviewed: 2026-07-24
+    legacy: true
+    note: 回测接入 DuckDB。
+  - id: 0611-closed-loop
+    status: implemented
+    authority: decision-record
+    entrypoint: docs/feat/0611-closed-loop/2026-06-11-closed-loop-design.md
+    reviewed: 2026-07-24
+    legacy: true
+    note: 闭环 v1 决策记录；运行命令和安全规则以 AGENTS/rules 为准。
+  - id: 0611-dashboard
+    status: superseded
+    authority: historical
+    entrypoint: docs/feat/0611-dashboard/2026-06-11-research-dashboard-design.md
+    superseded_by: 0612-interactive-dashboard
+    reviewed: 2026-07-24
+    legacy: true
+    note: 投研 Dashboard v1。
+  - id: 0611-longonly-rejudge
+    status: implemented
+    authority: decision-record
+    entrypoint: docs/feat/0611-longonly-rejudge/2026-06-11-longonly-rejudge-design.md
+    reviewed: 2026-07-24
+    legacy: true
+    note: 长多重判方法和历史结论。
+  - id: 0611-market-data-store
+    status: implemented
+    authority: decision-record
+    entrypoint: docs/feat/0611-market-data-store/2026-06-11-market-data-store-design.md
+    reviewed: 2026-07-24
+    legacy: true
+    note: DuckDB 市场数据存储和特征引擎设计。
+  - id: 0611-realtime-order
+    status: implemented
+    authority: decision-record
+    entrypoint: docs/feat/0611-realtime-order/2026-06-11-realtime-order-design.md
+    reviewed: 2026-07-24
+    legacy: true
+    note: 受控实时订单切片，实盘规则以 live-trading.md 为准。
+  - id: 0612-interactive-dashboard
+    status: superseded
+    authority: historical
+    entrypoint: docs/feat/0612-interactive-dashboard/2026-06-12-interactive-dashboard-design.md
+    superseded_by: 0704-frontend-framework
+    reviewed: 2026-07-24
+    legacy: true
+    note: 原生交互驾驶舱，已被 Vue 前端替代。
+  - id: 0613-f01-investability
+    status: implemented
+    authority: decision-record
+    entrypoint: docs/feat/0613-f01-investability/2026-06-13-f01-investability-design.md
+    reviewed: 2026-07-24
+    legacy: true
+    note: F01 可投性方法与历史报告。
+  - id: 0614-columnar-factor-engine
+    status: implemented
+    authority: decision-record
+    entrypoint: docs/feat/0614-columnar-factor-engine/2026-06-14-columnar-factor-engine-design.md
+    reviewed: 2026-07-24
+    legacy: true
+    note: 列式因子引擎设计。
+  - id: 0626-mainboard-f01-shadow
+    status: superseded
+    authority: historical
+    entrypoint: docs/feat/0626-mainboard-f01-shadow/2026-06-26-mainboard-f01-shadow-design.md
+    superseded_by: 0711-shadow-control
+    reviewed: 2026-07-24
+    legacy: true
+    note: 影子盘阶段 0/1，当前过程控制以 0711 专题为准。
+  - id: 0628-backtest-live-unification
+    status: implemented
+    authority: decision-record
+    entrypoint: docs/feat/0628-backtest-live-unification/2026-06-28-backtest-live-unification-design.md
+    reviewed: 2026-07-24
+    legacy: true
+    note: 回测与实盘决策核心归一。
+  - id: 0704-b1-delisted-backfill
+    status: implemented
+    authority: decision-record
+    entrypoint: docs/feat/0704-b1-delisted-backfill/2026-07-04-b1-delisted-backfill-design.md
+    reviewed: 2026-07-24
+    legacy: true
+    note: 退市股回填与敏感性重验。
+  - id: 0704-frontend-framework
+    status: implemented
+    authority: decision-record
+    entrypoint: docs/feat/0704-frontend-framework/2026-07-04-frontend-framework-design.md
+    reviewed: 2026-07-24
+    legacy: true
+    note: 当前 Vue3/Vite 前端基线。
+  - id: 0704-live-prereqs
+    status: implemented
+    authority: decision-record
+    entrypoint: docs/feat/0704-live-prereqs/2026-07-04-live-prereqs-design.md
+    reviewed: 2026-07-24
+    legacy: true
+    note: 真单 Spec 前置能力。
+  - id: 0705-explorer-multi-symbol
+    status: implemented
+    authority: decision-record
+    entrypoint: docs/feat/0705-explorer-multi-symbol/2026-07-05-explorer-multi-symbol-design.md
+    reviewed: 2026-07-24
+    legacy: true
+    note: 行情多标的叠加。
+  - id: 0705-research-narrative
+    status: active
+    authority: working
+    entrypoint: docs/feat/0705-research-narrative/2026-07-05-research-narrative-design.md
+    reviewed: 2026-07-24
+    legacy: true
+    note: 待评审的信息架构改造。
+  - id: 0705-research-retire
+    status: active
+    authority: working
+    entrypoint: docs/feat/0705-research-retire/2026-07-05-research-retire-design.md
+    reviewed: 2026-07-24
+    legacy: true
+    note: 功能已实现，存量数据删除仍待显式确认。
+  - id: 0705-verdict-cards
+    status: implemented
+    authority: decision-record
+    entrypoint: docs/feat/0705-verdict-cards/2026-07-05-verdict-cards-design.md
+    reviewed: 2026-07-24
+    legacy: true
+    note: 正文仍写待评审，但代码和验收已完成；catalog 为准。
+  - id: 0710-frontend-ux-overhaul
+    status: implemented
+    authority: decision-record
+    entrypoint: docs/feat/0710-frontend-ux-overhaul/2026-07-10-frontend-ux-overhaul-design.md
+    reviewed: 2026-07-24
+    legacy: true
+    note: 三批前端体验整改均有完成记录。
+  - id: 0710-six-sigma-evolution
+    status: implemented
+    authority: decision-record
+    entrypoint: docs/feat/0710-six-sigma-evolution/2026-07-10-six-sigma-evolution-design.md
+    reviewed: 2026-07-24
+    legacy: true
+    note: 六西格玛体检决策记录，残余项进入债务台账。
+  - id: 0711-shadow-control
+    status: active
+    authority: working
+    entrypoint: docs/feat/0711-shadow-control/2026-07-11-shadow-control-design.md
+    reviewed: 2026-07-24
+    legacy: true
+    note: 当前影子盘过程与开闸判据，仍在积累有效样本。
+  - id: 0711-st-honesty
+    status: implemented
+    authority: decision-record
+    entrypoint: docs/feat/0711-st-honesty/2026-07-11-st-honesty-design.md
+    reviewed: 2026-07-24
+    legacy: true
+    note: ST 时点诚实性与 G7 重验。
+  - id: 0711-tushare-asset
+    status: implemented
+    authority: decision-record
+    entrypoint: docs/feat/0711-tushare-asset/2026-07-11-tushare-asset-design.md
+    reviewed: 2026-07-24
+    legacy: true
+    note: 临时数据源已沉淀为本地资产；正文“进行中”是历史状态。
+  - id: 0712-mc1-cap-regime
+    status: implemented
+    authority: decision-record
+    entrypoint: docs/feat/0712-mc1-cap-regime/2026-07-12-cap-regime-design.md
+    reviewed: 2026-07-24
+    legacy: true
+    note: 市值与 PE/PB 口径迁移完成。
+  - id: 0712-ts-factor-mining
+    status: implemented
+    authority: decision-record
+    entrypoint: docs/feat/0712-ts-factor-mining/2026-07-12-ts-factor-mining-design.md
+    reviewed: 2026-07-24
+    legacy: true
+    note: 第一轮新数据域因子挖掘已完成，后续假设另立专题。
+  - id: 0724-document-governance
+    status: implemented
+    authority: decision-record
+    entrypoint: docs/feat/0724-document-governance/2026-07-24-document-governance-spec.md
+    reviewed: 2026-07-24
+    legacy: false
+    note: Codex 文档权威链、专题生命周期、自动门禁和仓库级治理 Skill 已落地并全验收。

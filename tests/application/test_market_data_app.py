@@ -226,7 +226,8 @@ class TestFulfillmentHonesty:
         dates = _consecutive_dates("2023-01-01", 600)
         closes = {d: 10.0 + i * 0.1 for i, d in enumerate(dates)}
         service, _ = _build_service(closes, store)
-        refreshed = service.ensure_bars(["000001.SZ"], "2024-05-01", "2024-06-15")
+        # 先把长期历史装入库，再模拟只重算近期窗口；生产库正是这种状态。
+        refreshed = service.ensure_bars(["000001.SZ"], "2023-07-20", "2024-06-15")
         assert refreshed == {"000001.SZ"}
 
         real_load = store.load_bars_df
@@ -244,6 +245,31 @@ class TestFulfillmentHonesty:
         feats = store.load_features_df(
             ["000001.SZ"], "2024-05-01", "2024-06-15", mda_module.FEATURE_VERSION)
         assert feats.empty  # 缺预热的 NaN 产出未入库
+
+    def test_features_short_window_with_loaded_warmup_is_fulfilled(self, store):
+        """老股票短窗口增量刷新会加载窗口前的预热段; 预热段天然 NULL 不应误伤
+        请求窗口内已经成熟的有效特征。"""
+        dates = _consecutive_dates("2023-01-01", 600)
+        closes = {d: 10.0 + i * 0.1 for i, d in enumerate(dates)}
+        service, _ = _build_service(closes, store)
+        # 先把长期历史装入库，再模拟只重算近期窗口；生产库正是这种状态。
+        refreshed = service.ensure_bars(["000001.SZ"], "2023-07-20", "2024-06-15")
+        assert refreshed == {"000001.SZ"}
+
+        service.ensure_features(["000001.SZ"], "2024-05-01", "2024-06-15", refreshed)
+
+        assert not store.missing_ranges(
+            "qmt", self.FEAT_TABLE, "000001.SZ", "2024-05-01", "2024-06-15"
+        )
+        feats = store.load_features_df(
+            ["000001.SZ"], "2024-05-01", "2024-06-15", mda_module.FEATURE_VERSION
+        )
+        assert not feats.empty
+        assert feats["ma_20"].notna().all()
+        warmup_only = store.load_features_df(
+            ["000001.SZ"], "2023-10-01", "2024-04-30", mda_module.FEATURE_VERSION
+        )
+        assert warmup_only.empty  # 预热行只参与计算，不得作为本轮产出写回
 
     def test_features_new_listing_warmup_nulls_still_fulfilled(self, store):
         """次新股全史不足 WARMUP: 窗口内 NULL 合法, 照常入库+履约（不误伤）。"""

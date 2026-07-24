@@ -70,25 +70,37 @@ def _empty_gap_is_legitimate(
     return False
 
 
-def _defective_feature_symbols(features, first_bar_by_symbol: dict[str, date]) -> set[str]:
-    """预热充足区(库内首根 bar + WARMUP_DAYS 之后)仍有 NULL ma_20 的 symbol。
+def _defective_feature_symbols(
+    features,
+    first_bar_by_symbol: dict[str, date],
+    start_date: str,
+    end_date: str,
+) -> set[str]:
+    """请求窗口成熟区仍有 NULL ma_20 的 symbol。
 
     冷启动 NaN 只在数据史前 WARMUP 窗内合法(次新股); 史深足够处的 NaN
     说明重算被喂了截断的 bars —— 2025-11-25→2026-02-26 的 103,466 行
-    NULL 固化事故即此模式(P1)。
+    NULL 固化事故即此模式(P1)。窗口前加载的预热行天然含 NULL, 但它们
+    不属于本次履约范围，不能据此拒绝整只股票(FD-1)。
     """
     import pandas as pd
 
     if features.empty:
         return set()
+    requested_start = pd.Timestamp(start_date)
+    requested_end = pd.Timestamp(end_date)
     defective: set[str] = set()
     for symbol, group in features.groupby("symbol", sort=False):
         first = first_bar_by_symbol.get(symbol)
         if first is None:
             continue
         mature_from = pd.Timestamp(first) + pd.Timedelta(days=WARMUP_DAYS)
-        mature = group[pd.to_datetime(group["date"]) >= mature_from]
-        if mature["ma_20"].isna().any():
+        dates = pd.to_datetime(group["date"])
+        requested_mature = group[
+            (dates >= max(requested_start, mature_from))
+            & (dates <= requested_end)
+        ]
+        if requested_mature["ma_20"].isna().any():
             defective.add(symbol)
     return defective
 
@@ -208,7 +220,10 @@ class MarketDataAppService:
             # 履约诚实(B2): 预热充足区仍有 NULL ma_20 = 重算被喂了截断 bars,
             # 该 symbol 不入库(防 NaN 覆盖好数据)也不履约(留待重试)
             defective = _defective_feature_symbols(
-                features, self._store.first_bar_dates(chunk, self._source)
+                features,
+                self._store.first_bar_dates(chunk, self._source),
+                start_date,
+                end_date,
             )
             if defective:
                 logger.error(
@@ -216,6 +231,16 @@ class MarketDataAppService:
                     sorted(defective),
                 )
                 features = features[~features["symbol"].isin(defective)]
+            # ws~start 仅用于滚动计算的预热。若把这些行也 upsert, 它们在当前
+            # 截断装载窗内天然冷启动，可能用 NULL 覆盖库中已有的成熟特征。
+            if not features.empty:
+                import pandas as pd
+
+                feature_dates = pd.to_datetime(features["date"])
+                features = features[
+                    (feature_dates >= pd.Timestamp(start_date))
+                    & (feature_dates <= pd.Timestamp(end_date))
+                ]
             self._store.upsert_features_df(features, FEATURE_VERSION)
             for s in chunk:
                 if s in defective:

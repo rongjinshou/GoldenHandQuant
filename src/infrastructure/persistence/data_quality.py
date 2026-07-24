@@ -15,7 +15,7 @@ from dataclasses import dataclass
 from datetime import date
 from typing import TYPE_CHECKING
 
-from src.domain.market.services.feature_engine import WARMUP_DAYS
+from src.domain.market.services.feature_engine import FEATURE_VERSION, WARMUP_DAYS
 
 if TYPE_CHECKING:
     from src.infrastructure.persistence.market_data_store import MarketDataStore
@@ -109,7 +109,50 @@ def run_quality_checks(
                 detail=f"features 最新 {max_feat}, 落后 bars {lag} 天",
             ))
 
-    # 5) fundamentals 与 bars 对齐
+    # 5) 最新 QMT 交易日逐标覆盖。只比 MAX(date) 会被少数股票更新制造假绿:
+    # 2026-07-20 曾有 5,198 只最新 bars、仅 82 只同日 features, 旧门禁仍 PASS。
+    latest_qmt_bar = conn.execute(
+        "SELECT MAX(date) FROM bars WHERE source = 'qmt'"
+    ).fetchone()[0]
+    if latest_qmt_bar is None:
+        results.append(CheckResult(
+            name="最新交易日特征覆盖率",
+            status=SKIP,
+            detail="无 QMT bars",
+        ))
+    else:
+        eligible, covered = conn.execute(
+            """WITH eligible AS (
+                   SELECT symbol
+                   FROM bars
+                   WHERE source = 'qmt'
+                   GROUP BY symbol
+                   HAVING MAX(date) = ? AND COUNT(*) >= 2
+               ),
+               covered AS (
+                   SELECT DISTINCT symbol
+                   FROM stock_features
+                   WHERE feature_version = ? AND date = ?
+               )
+               SELECT COUNT(*), COUNT(c.symbol)
+               FROM eligible e
+               LEFT JOIN covered c USING (symbol)""",
+            [latest_qmt_bar, FEATURE_VERSION, latest_qmt_bar],
+        ).fetchone()
+        eligible = int(eligible)
+        covered = int(covered)
+        missing = eligible - covered
+        coverage = covered / eligible if eligible else 1.0
+        results.append(CheckResult(
+            name="最新交易日特征覆盖率",
+            status=PASS if missing == 0 else FAIL,
+            detail=(
+                f"{latest_qmt_bar}: {covered}/{eligible} ({coverage:.2%}), "
+                f"缺 {missing} 只 (至少 2 根 QMT bars; 零容忍)"
+            ),
+        ))
+
+    # 6) fundamentals 与 bars 对齐
     max_fund = conn.execute(
         "SELECT MAX(date) FROM fundamental_snapshots"
     ).fetchone()[0]
@@ -126,7 +169,7 @@ def run_quality_checks(
                 detail=f"fundamentals 最新 {max_fund}, 落后 bars {lag} 天",
             ))
 
-    # 6) 近 60 日全市场常数列（方差=0/全 NULL = 退化, 台账「整窗方差=0 告警」项）
+    # 7) 近 60 日全市场常数列（方差=0/全 NULL = 退化, 台账「整窗方差=0 告警」项）
     if max_bar is not None and max_feat is not None:
         degenerate: list[str] = []
         for col in _VARIANCE_SENTINEL_COLUMNS:
@@ -143,7 +186,7 @@ def run_quality_checks(
             detail="全部有效" if not degenerate else f"退化列: {', '.join(degenerate)}",
         ))
 
-    # 7) 跨源重复（load 路径按 source 过滤, 重复无资金影响, 仅提示）
+    # 8) 跨源重复（load 路径按 source 过滤, 重复无资金影响, 仅提示）
     cross_dup = conn.execute(
         """SELECT COUNT(*) FROM (
                SELECT symbol, date FROM bars GROUP BY 1, 2 HAVING COUNT(*) > 1)"""
@@ -154,7 +197,7 @@ def run_quality_checks(
         detail=f"{cross_dup} 组",
     ))
 
-    # 8/9) 跨源对照(0712-mc1 DD-4): 市值口径漂移拦截 + 名称新鲜度观察
+    # 9/10) 跨源对照(0712-mc1 DD-4): 市值口径漂移拦截 + 名称新鲜度观察
     results.append(check_cap_cross_source(conn, ts_db_path))
     results.append(check_name_freshness(conn, ts_db_path))
 

@@ -102,6 +102,16 @@ class TestQualityGates:
 
         assert _by_name(results, "数据新鲜度").status == FAIL
 
+    def test_latest_date_feature_coverage_prevents_global_max_false_green(self, store):
+        """两表 MAX(date) 相同不能代表全市场已对齐: 仅少数股票更新也必须 FAIL。"""
+        last = _seed_healthy(store, "000001.SZ")
+        store.upsert_bars(_bars("000002.SZ", "2024-01-01", 400), "qmt")
+
+        results = run_quality_checks(store, today=last)
+
+        assert _by_name(results, "最新交易日特征覆盖率").status == FAIL
+        assert has_failure(results)
+
 
 def _seed_new_listing(store: MarketDataStore, last: date, symbol="301999.SZ"):
     from datetime import timedelta

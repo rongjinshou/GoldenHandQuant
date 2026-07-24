@@ -104,7 +104,9 @@ ruff check src/
 
 ## 文档索引
 
-- `docs/rules/` — 架构红线与编码规范（v4.0 按主题拆分：宪法/风格/测试/领域规则/实盘/数据层/代码地图，入口 `architecture.md`）
+- `docs/README.md` — 人类与 Codex 的文档总入口；当前规范、专题状态、历史档案统一从这里路由
+- `docs/rules/` — 架构红线与编码规范（v5.0 按主题拆分，含文档生命周期治理）
+- `docs/catalog.yaml` / `docs/INDEX.md` — 专题状态的机器可读单一真相源 / 自动生成视图
 - `docs/feat/0610-factor-library/` — 因子假设库 + 历轮判决报告
 - `docs/feat/0611-market-data-store/` — 市场数据库 + 向量化引擎设计/计划
 - `docs/feat/0611-dashboard/` — 投研驾驶舱设计/计划

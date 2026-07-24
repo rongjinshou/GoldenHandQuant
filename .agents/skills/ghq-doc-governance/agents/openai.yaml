@@ -1,0 +1,4 @@
+interface:
+  display_name: "GoldenHandQuant 文档治理"
+  short_description: "治理 SPEC、设计、计划、决策与历史文档生命周期"
+  default_prompt: "Use $ghq-doc-governance to govern GoldenHandQuant project documentation."

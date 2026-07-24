@@ -1,9 +1,10 @@
 # GoldenHandQuant 架构宪法 (Architecture Constitution)
 
-> **版本**: v4.0 | **更新日期**: 2026-06-11 | **适用范围**: 全项目 AI 编码助手 & 人类开发者
+> **版本**: v5.0 | **更新日期**: 2026-07-24 | **适用范围**: 全项目 AI 编码助手 & 人类开发者
 >
 > v4.0 起规范按主题拆分为多个文档（见 §1 索引），本文件只保留**宪法级内容**：
 > 系统定位、分层红线、AI 执行协议。读规范时按需加载对应主题文档，不必整目录通读。
+> 文档权威顺序和专题状态统一从 `docs/README.md` / `docs/catalog.yaml` 进入。
 
 ## 1. 规范文档索引
 
@@ -15,8 +16,10 @@
 | `domain-rules.md` | A 股业务规则：T+1/冻结/状态机/成本/滑点/复权/StockSnapshot | 动 domain 或网关前 |
 | `live-trading.md` | 实盘脊柱、三层防线、dry-run/live 三重确认、交易留痕 | 动实盘链路前 |
 | `data-layer.md` | QMT API 陷阱、数据源矩阵、DuckDB/SQLite 双库约束 | 动数据获取/持久化前 |
-| `codebase-map.md` | 三层真实组件地图（与代码同步） | 找代码/定改动位置时 |
+| `codebase-map.md` | 人工组件导航（可能老化，代码为准） | 找代码/定改动位置时；失配即修订 |
 | `debt-ledger.md` | 技术债务台账：待清偿/挂账观察/已核销/未动工 | 大改前排查"是否早有人踩过这坑"；处理完债务随手回来核销 |
+| `decision-log.md` | 关键取舍与事故处置索引 | 改架构、数据口径、实盘语义或关闭专题时 |
+| `document-governance.md` | SPEC/Design/Plan/Report 生命周期与自动门禁 | 新建、评审、关闭或归档专题时 |
 
 ## 2. 系统定位
 
@@ -66,11 +69,13 @@
 
 每次接到新任务：
 
-1. **分析**: 确认任务属于哪一层/哪个子域，简述设计思路。
-2. **编码**: 遵循对应主题文档（按 §1 索引加载）。
-3. **自检**: 核对是否违反 §3 红线（如 domain 层 import 了 xtquant/duckdb）；
+1. **定向取证**: 从 `docs/README.md` 和 `docs/catalog.yaml` 确认当前规范与专题状态，
+   不把 archived/superseded 文档当成现状。
+2. **分析**: 确认任务属于哪一层/哪个子域；跨层、schema、实盘或数据口径变化先做设计。
+3. **编码**: 遵循对应主题文档（按 §1 索引加载）。
+4. **自检**: 核对是否违反 §3 红线（如 domain 层 import 了 xtquant/duckdb）；
    违反立即自行修正。
-4. **验证**: 跑受影响测试与 `ruff check src/`，以 exit code 为准。
+5. **验证与关闭**: 跑受影响测试与一键验收；更新 catalog、决策/债务记录和实际证据。
 
 ## 6. v4.0 变更记录（2026-06-11）
 
@@ -83,3 +88,10 @@
   这些仍是有效的**规划**，实现时从设计文档出发，落地后再入 `codebase-map.md`。
 - **补齐现状**: 闭环 v1（2026-06-11）的自动交易脊柱、盘前闸、双库持久化、驾驶舱
   此前完全缺失，现收录于 `live-trading.md` / `data-layer.md` / `codebase-map.md`。
+
+## 7. v5.0 变更记录（2026-07-24）
+
+- 建立 `docs/README.md` 单入口与 `docs/catalog.yaml` 专题状态单一真相源。
+- SPEC、Design/ADR、Plan、Report 分责；复杂任务统一使用根目录 `PLANS.md`。
+- 历史 Claude/Superpowers 执行指令降级为档案，不再影响当前 Codex 工作流。
+- 文档目录完整性、状态、入口和索引新鲜度进入自动验收链。

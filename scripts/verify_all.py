@@ -9,10 +9,11 @@
 
 步骤:
   1. ruff check src/ tests/ scripts/     — 静态纪律(全仓, 含测试与脚本)
-  2. pytest tests/                       — 全量测试(含 gateway, 不再 --ignore)
-  3. check_frontend_fresh.py             — 前端产物哈希漂移防线
-  4. quant data status --check           — 数据质量门禁(NULL固化哨兵/新鲜度)
-  5. [--frontend] npm test + typecheck   — 前端测试与类型(Windows powershell)
+  2. check_docs.py                       — 文档目录/状态/索引/入口治理门禁
+  3. pytest tests/                       — 全量测试(含 gateway, 不再 --ignore)
+  4. check_frontend_fresh.py             — 前端产物哈希漂移防线
+  5. quant data status --check           — 数据质量门禁(NULL固化哨兵/新鲜度)
+  6. [--frontend] npm test + typecheck   — 前端测试与类型(Windows powershell)
 """
 
 import argparse
@@ -46,6 +47,7 @@ def main() -> int:
     results: list[tuple[str, bool, float]] = []
 
     results.append(run_step("ruff", [py, "-m", "ruff", "check", "src/", "tests/", "scripts/"]))
+    results.append(run_step("doc-governance", [py, "scripts/check_docs.py"]))
     results.append(run_step("pytest", [py, "-m", "pytest", "tests/", "-q"]))
     results.append(run_step("frontend-fresh", [py, "scripts/check_frontend_fresh.py"]))
 

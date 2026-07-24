@@ -254,7 +254,7 @@ svg .mono{font-family:var(--mono)}
       <div class="cell"><div class="k">源码规模</div><div class="v">30.7k</div><div class="s">行 / 365 文件 (src)</div></div>
       <div class="cell"><div class="k">测试规模</div><div class="v">22.5k</div><div class="s">行 / 243 文件 (tests)</div></div>
       <div class="cell"><div class="k">未提交变更</div><div class="v warn">197</div><div class="s">146 改动 + 51 未跟踪（不含本图）⚠</div></div>
-      <div class="cell"><div class="k">债务台账</div><div class="v">9<span style="color:var(--ink-3)">开</span></div><div class="s">待清偿 · 另 16 挂账 / 9 未动工</div></div>
+      <div class="cell"><div class="k">债务台账</div><div class="v">8<span style="color:var(--ink-3)">开</span></div><div class="s">FD-1 已核销 · 另 16 挂账 / 9 未动工</div></div>
       <div class="cell"><div class="k">真单开关</div><div class="v" style="color:var(--ink-3)">OFF</div><div class="s">dry_run · live 需三重确认</div></div>
     </div>
   </div>
@@ -556,7 +556,7 @@ svg .mono{font-family:var(--mono)}
       <h3 style="margin-top:0">market.duckdb <span class="tag">2.69 GB · 研究主库</span></h3>
       <div class="kv"><b>bars</b><span>650 万行日线，2020→今，全市场 5,415 标的 + 指数</span></div>
       <div class="kv"><b>fundamental_snapshots</b><span>684 万行 · market_cap = 时点总市值（MC-1），QMT 原值备份在 _qmt 列</span></div>
-      <div class="kv"><b>stock_features</b><span>629 万行 · 29 列技术特征 v1 　<span class="seal warn">欠账 FD-1</span></span></div>
+      <div class="kv"><b>stock_features</b><span>629 万行 · 29 列技术特征 v1 　<span class="seal pass">FD-1 已核销 · 最新日 100%</span></span></div>
       <div class="kv"><b>instruments / trade_calendar</b><span>标的册（真名已修）/ 交易所日历（含 2026 节假日前瞻）</span></div>
       <div class="kv"><b>st_status_periods</b><span>1,861 段 ST 区间（沪深全），撮合 ±5% 与过滤的时点依据</span></div>
       <div class="kv"><b>fetch_meta</b><span>履约水位账本——"哪段数据我真的拉过了"，防重拉也防假履约</span></div>
@@ -661,7 +661,7 @@ svg .mono{font-family:var(--mono)}
       <table class="t">
         <thead><tr><th>命令</th><th>职责</th><th>状态</th></tr></thead>
         <tbody>
-          <tr><td class="num">data refresh / status --check</td><td>研究库缺口刷新（已强制在线）/ 水位 + 9 项质量门禁</td><td><span class="seal pass">运转</span></td></tr>
+          <tr><td class="num">data refresh / status --check</td><td>研究库缺口刷新（已强制在线）/ 水位 + 10 项质量门禁</td><td><span class="seal pass">运转</span></td></tr>
           <tr><td class="num">backtest / research</td><td>直接回测 / 自然语言投研（中文关键词→策略→回测）</td><td><span class="seal pass">运转</span></td></tr>
           <tr><td class="num">factor-test</td><td>因子硬门槛判决（默认列式向量化，--no-store 回退内存路径）→ 入库</td><td><span class="seal pass">运转</span></td></tr>
           <tr><td class="num">auto-trade</td><td>自动循环（--once / 守护调度）；live 三重确认，默认 dry_run</td><td><span class="seal pass">运转</span></td></tr>
@@ -848,19 +848,18 @@ svg .mono{font-family:var(--mono)}
       实时看板还写着早已不存在的 <code>ws://localhost:8000/ws/dashboard</code><br>
       · <b>gitignore 悖论</b>：<code>resources/backtest.yaml</code> 写在 .gitignore 里，但它<b>早已被 git 跟踪</b>——
       git 对已入索引的文件无视忽略规则。所以"我以为本地改口径不会入库"是错觉，改动照样会被提交（07-12 那次切 DuckDB 就是这么进版本库的，也就间接埋了 07-15 的雷）<br>
-      · 债务台账本身很扎实（<b>9 项待清偿 / 16 项挂账观察 / 9 项未动工</b>，每条带关闭凭证，维护纪律写在表尾）——<b>这是全项目文档里最可信的一份</b>，本图的债务数字全部取自它</p>
+      · 债务台账本身很扎实（<b>8 项待清偿 / 16 项挂账观察 / 9 项未动工</b>，每条带关闭凭证，维护纪律写在表尾）——<b>这是全项目文档里最可信的一份</b>，本图的债务数字全部取自它</p>
       <p><b>建议动作：</b>刷新 codebase-map；user-guide 删掉指向幽灵模块的两节；<b>决定 backtest.yaml 到底跟不跟踪</b>——
       要么 <code>git rm --cached</code> 让忽略生效（推荐，配合 .example 模板），要么从 .gitignore 里删掉这行，别再骑墙。</p>
     </div>
 
     <div class="mess-item mild">
-      <div class="mt">⑦ 特征线断供（新挂债 FD-1） <span class="where">5,113 只 stock_features 停在 07-03 · 昨晚新发现</span></div>
-      <p>B2 特征校验的"成熟区"判定用<b>库内首根 bar + 预热天数</b>，但重算只装载 <code>warmup_start</code> 起的窗口——
-      老股窗头的 rolling NaN 必然落在"成熟区"里 → 整只拒入不履约 → 每轮 refresh 全量重算重拒（浪费 + 日志刷屏）。
-      实测只有 82 只次新推进到了 07-15，5,113 只停在 07-03。<br>
-      <b>不慌</b>：交易链不消费 stock_features（07-14 采样在特征停摆下正常运转，已实证），只有 ML/因子研究线受影响。
-      而且这道校验昨晚<b>恰好立功</b>——bars 断流期间它正确拦住了残缺特征入库。</p>
-      <p><b>建议动作：</b>修判定窗口而非撤防线——成熟区改用"本轮装载窗首根 bar + 20 交易日"，或让 NaN 检查只覆盖本轮 upsert 的目标区间。</p>
+      <div class="mt">⑦ 特征线断供（FD-1 已核销） <span class="where">2026-07-23 · 最新日 5,198/5,198</span></div>
+      <p>B2 防线保留，校验范围改为<b>本轮请求区间内的成熟行</b>；<code>warmup_start</code> 起的行只参与滚动计算，
+      写入严格裁到 <code>[start,end]</code>，不再用冷启动 NULL 覆盖库中成熟特征。
+      数据门禁新增最新 QMT 交易日逐标覆盖检查，旧库 82/5,198 的假绿被准确拦截。<br>
+      离线重算 5,116 只后覆盖率 100%，成熟区 NULL=0，<code>scripts/verify_all.py</code> 全绿。</p>
+      <p><b>常驻恢复命令：</b><code>scripts/repair_latest_features.py</code> 默认干跑，显式 <code>--apply</code> 才写库。</p>
     </div>
   </div>
 
@@ -947,11 +946,10 @@ svg .mono{font-family:var(--mono)}
 
     <div class="route-item">
       <div>
-        <div class="rt">修 FD-1 特征断供 + 删手写指标遗留路径</div>
-        <div class="rw">工作量：半天 · 风险：中（动数据管道）· 前置：第一铲</div>
-        <p>成熟区判定改用"本轮装载窗首根 bar + 20 交易日"；顺手删 <code>_compute_bar_metrics</code>（口径已知有偏），遗留调用方迁到 feature_source。
-        <b>为什么是现在：</b>不急但会持续出血——每轮 refresh 都在重算重拒 5,113 只，日志刷屏掩盖真信号；研究线重启前必须修好。
-        <b>完成信号：</b><code>stock_features</code> 全市场推进到最新交易日，refresh 日志干净。</p>
+        <div class="rt">FD-1 已核销；手写指标遗留路径另案</div>
+        <div class="rw">完成：请求窗校验 + 写入裁剪 + 面板覆盖门禁 + 离线恢复命令</div>
+        <p><code>stock_features</code> 已全市场推进到最新交易日（5,198/5,198），成熟区 NULL=0。
+        <code>_compute_bar_metrics</code> 的退役不与事故修复捆绑，按独立重构评估，避免扩大已验证修复的范围。</p>
       </div>
     </div>
 
