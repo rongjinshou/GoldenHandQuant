@@ -5,7 +5,9 @@ from pathlib import Path
 
 from src.interfaces.cli.commands.shadow_cmd import (
     _check_loader,
+    _load_runtime_status,
     _paper_count,
+    _runtime_process_ok,
     _snapshot_health,
     _trading_day_fn,
 )
@@ -78,12 +80,53 @@ class TestCheckLoader:
 class TestPaperCount:
     def test_counts_distinct_shadow_paper_runs_only(self):
         runs = [
-            {"run_id": "SHADOW-PAPER-20260704"},
-            {"run_id": "SHADOW-PAPER-20260704"},
-            {"run_id": "SHADOW-PAPER-20260714"},
-            {"run_id": "20260710-233436"},
+            {"run_id": "SHADOW-PAPER-20260704", "created_at": "2026-07-04 15:00:00"},
+            {"run_id": "SHADOW-PAPER-20260704", "created_at": "2026-07-04 15:00:00"},
+            {"run_id": "SHADOW-PAPER-20260727", "created_at": "2026-07-27 15:00:00"},
+            {"run_id": "20260728-233436", "created_at": "2026-07-28 23:34:36"},
         ]
-        assert _paper_count(FakeMarketStore([], runs)) == 2
+        assert _paper_count(FakeMarketStore([], runs), date(2026, 7, 27)) == 1
+
+
+class TestRuntimeStatus:
+    def test_loads_valid_runtime_status(self, tmp_path: Path):
+        path = tmp_path / "runtime.json"
+        path.write_text(
+            json.dumps(
+                {
+                    "stage": "morning",
+                    "state": "waiting_qmt",
+                    "updated_at": "2026-07-24T10:00:00",
+                    "pid": 123,
+                    "detail": "QMT 未上线，继续等待",
+                }
+            ),
+            encoding="utf-8",
+        )
+        assert _load_runtime_status(path)["state"] == "waiting_qmt"
+
+    def test_missing_or_corrupt_runtime_status_is_none(self, tmp_path: Path):
+        path = tmp_path / "runtime.json"
+        assert _load_runtime_status(path) is None
+        path.write_text("{broken", encoding="utf-8")
+        assert _load_runtime_status(path) is None
+
+    def test_today_failed_status_blocks_but_waiting_or_stale_failure_does_not(self):
+        base = {
+            "stage": "morning",
+            "updated_at": "2026-07-24T14:30:00",
+            "pid": 123,
+            "detail": "detail",
+        }
+        assert _runtime_process_ok(
+            {**base, "state": "failed"}, today=date(2026, 7, 24)
+        ) is False
+        assert _runtime_process_ok(
+            {**base, "state": "waiting_qmt"}, today=date(2026, 7, 24)
+        ) is True
+        assert _runtime_process_ok(
+            {**base, "state": "failed"}, today=date(2026, 7, 25)
+        ) is True
 
 
 class TestTradingDayFnWithExchangeCalendar:

@@ -21,7 +21,7 @@
 |---|---|---|---|
 | `0705-research-narrative` | [入口](feat/0705-research-narrative/2026-07-05-research-narrative-design.md) | working | 待评审的信息架构改造。 |
 | `0705-research-retire` | [入口](feat/0705-research-retire/2026-07-05-research-retire-design.md) | working | 功能已实现，存量数据删除仍待显式确认。 |
-| `0711-shadow-control` | [入口](feat/0711-shadow-control/2026-07-11-shadow-control-design.md) | working | 当前影子盘过程与开闸判据，仍在积累有效样本。 |
+| `0711-shadow-control` | [入口](feat/0711-shadow-control/2026-07-11-shadow-control-design.md) | working | 当前影子盘过程与开闸判据；07-24 可靠性修复后从 07-27 开启新观察期。 |
 
 ## 已实施（决策记录）
 

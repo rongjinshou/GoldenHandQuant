@@ -25,6 +25,7 @@ class Harness:
         self.clock = FakeClock(start)
         self.calls: list[tuple[str, list[str], datetime]] = []
         self.notices: list[tuple[str, str, str]] = []
+        self.statuses: list[tuple[str, str, str]] = []
         probes = list(probe_results)
 
         def probe() -> bool:
@@ -43,6 +44,9 @@ class Harness:
             python_exe="PY",
             verify_snapshot_today=lambda: verify,
             auto_trade_mode=lambda: mode,
+            publish_status=lambda stage, state, detail: self.statuses.append(
+                (stage, state, detail)
+            ),
             force=force,
         )
 
@@ -72,6 +76,7 @@ class TestQmtWatch:
         reminders = [n for n in h.notices if "QMT" in n[0] or "QMT" in n[1]]
         assert len(reminders) == 1 and reminders[0][2] == "warning"
         assert len(h.calls) == 4
+        assert ("morning", "waiting_qmt", "QMT 未上线，继续等待") in h.statuses
 
     def test_offline_past_deadline_is_missed_alert(self):
         h = Harness(start=datetime(2026, 7, 14, 14, 29), probe_results=(False,))
@@ -123,7 +128,39 @@ class TestPostCloseChain:
         assert check_argv[-1] == "2026-07-14"
         assert h.notices[-1][2] == "info"
 
+    def test_waits_for_qmt_then_recovers(self):
+        h = Harness(
+            start=datetime(2026, 7, 14, 15, 10),
+            probe_results=(False, False, True),
+        )
+        assert h.orch.run_post_close() == 0
+        assert h.clock.sleeps == [60.0, 60.0]
+        assert ("post_close", "waiting_qmt", "QMT 未上线，继续等待") in h.statuses
+        assert h.calls[0][0] == "data-refresh"
+
+    def test_qmt_offline_at_post_close_deadline_fails_without_steps(self):
+        h = Harness(
+            start=datetime(2026, 7, 14, 17, 59),
+            probe_results=(False,),
+        )
+        assert h.orch.run_post_close() == 1
+        assert h.calls == []
+        assert h.statuses[-1][0:2] == ("post_close", "failed")
+
     def test_consistency_failure_alerts(self):
         h = Harness(start=datetime(2026, 7, 14, 15, 10), steps_ok=False)
         assert h.orch.run_post_close() == 1
         assert h.notices[-1][2] == "critical"
+
+
+class TestRuntimeStatus:
+    def test_morning_publishes_step_and_completion_states(self):
+        h = Harness(start=datetime(2026, 7, 14, 9, 40))
+        assert h.orch.run_morning() == 0
+        assert ("morning", "running_step", "data-refresh") in h.statuses
+        assert h.statuses[-1][0:2] == ("morning", "completed")
+
+    def test_failed_step_publishes_failed_state(self):
+        h = Harness(start=datetime(2026, 7, 14, 9, 40), steps_ok=False)
+        assert h.orch.run_morning() == 1
+        assert h.statuses[-1] == ("morning", "failed", "data-refresh")

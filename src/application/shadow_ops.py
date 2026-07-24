@@ -32,8 +32,10 @@ class ShadowTuesdayOrchestrator:
         python_exe: str,
         verify_snapshot_today: Callable[[], bool],
         auto_trade_mode: Callable[[], str],
+        publish_status: Callable[[str, str, str], None] | None = None,
         force: bool = False,
         deadline: time = time(14, 30),
+        post_close_deadline: time = time(18, 0),
         market_open: time = time(9, 35),
     ) -> None:
         self._run_step = run_step
@@ -44,30 +46,37 @@ class ShadowTuesdayOrchestrator:
         self._python = python_exe
         self._verify_snapshot_today = verify_snapshot_today
         self._auto_trade_mode = auto_trade_mode
+        self._publish_status = publish_status or (lambda _stage, _state, _detail: None)
         self._force = force
         self._deadline = deadline
+        self._post_close_deadline = post_close_deadline
         self._market_open = market_open
 
     # ---- 公共入口 ----
 
     def run_morning(self) -> int:
-        guarded = self._guards()
+        stage = "morning"
+        self._publish_status(stage, "starting", "上午采样链启动")
+        guarded = self._guards(stage)
         if guarded is not None:
             return guarded
-        if not self._await_qmt():
+        if not self._await_qmt(stage, self._deadline):
             return 1
         self._await_market_open()
         today = self._now().date()
         if not self._run_chain(self._refresh_steps(today)
-                               + [self._sync_cap_step(), self._auto_trade_step()]):
+                               + [self._sync_cap_step(), self._auto_trade_step()],
+                               stage=stage):
             return 1
         if not self._verify_snapshot_today():
+            self._publish_status(stage, "failed", "signal_snapshot 未落库")
             self._notify(
                 "影子盘采样失败",
                 "auto-trade 已执行但当日 signal_snapshot 未落库, 请查 trading_cycles.note",
                 "critical",
             )
             return 1
+        self._publish_status(stage, "completed", "当日 signal_snapshot 已落库")
         self._notify(
             "影子盘采样完成",
             f"{today} 决策快照已落库; 收盘后跑 --post-close(或任务计划自动)",
@@ -76,17 +85,22 @@ class ShadowTuesdayOrchestrator:
         return 0
 
     def run_post_close(self) -> int:
-        guarded = self._guards()
+        stage = "post_close"
+        self._publish_status(stage, "starting", "收盘链启动")
+        guarded = self._guards(stage)
         if guarded is not None:
             return guarded
+        if not self._await_qmt(stage, self._post_close_deadline):
+            return 1
         today = self._now().date()
         steps = self._refresh_steps(today) + [
             ("consistency-check",
              [self._python, "scripts/shadow_consistency_check.py", "--date", today.isoformat()]),
             ("paper-equity", [self._python, "scripts/shadow_paper_equity.py"]),
         ]
-        if not self._run_chain(steps):
+        if not self._run_chain(steps, stage=stage):
             return 1
+        self._publish_status(stage, "running_step", "shadow-status")
         status = self._run_step(
             "shadow-status",
             [self._python, *_QUANT, "shadow", "status", "--gate"],
@@ -98,13 +112,15 @@ class ShadowTuesdayOrchestrator:
             f"{today} 比对一致, 纸面净值已入库。台账摘要:\n{status.output_tail}",
             "info",
         )
+        self._publish_status(stage, "completed", "一致性比对与纸面净值已完成")
         return 0
 
     # ---- 内部 ----
 
-    def _guards(self) -> int | None:
+    def _guards(self, stage: str) -> int | None:
         mode = self._auto_trade_mode()
         if mode != "dry_run":
+            self._publish_status(stage, "blocked", f"auto_trade.mode={mode}")
             self._notify(
                 "影子盘编排器拒绝运行",
                 f"auto_trade.mode={mode}, 本工具只服务 dry_run 影子盘(安全律)",
@@ -112,29 +128,45 @@ class ShadowTuesdayOrchestrator:
             )
             return 2
         if self._now().date().weekday() != 1 and not self._force:
+            self._publish_status(stage, "skipped", "非调仓日且未使用 --force")
             self._notify("非调仓日", "今天不是周二, 影子盘无采样任务(--force 可越过)", "info")
             return 0
         return None
 
-    def _await_qmt(self) -> bool:
+    def _await_qmt(self, stage: str, deadline: time) -> bool:
         reminded = False
         while not self._probe_qmt():
+            self._publish_status(stage, "waiting_qmt", "QMT 未上线，继续等待")
             if not reminded:
+                action = "采样" if stage == "morning" else "收盘比对"
                 self._notify(
                     "请打开 QMT 极简端",
-                    "影子盘采样等待中: 请登录 QMT 极简模式并确认行情面板有跳动数据",
+                    f"影子盘{action}等待中: 请登录 QMT 极简模式并确认行情面板有跳动数据",
                     "warning",
                 )
                 reminded = True
-            if self._now().time() >= self._deadline:
+            if self._now().time() >= deadline:
+                if stage == "morning":
+                    title = "影子盘 MISSED"
+                    body = (
+                        f"QMT 截至 {deadline:%H:%M} 未上线, 今日采样脱靶"
+                        "(live 快照不可补), 台账将如实记录"
+                    )
+                else:
+                    title = "影子盘收盘链未完成"
+                    body = (
+                        f"QMT 截至 {deadline:%H:%M} 未上线, 不生成一致性结论；"
+                        "已有快照保持 UNCHECKED"
+                    )
+                self._publish_status(stage, "failed", f"QMT 等待超时({deadline:%H:%M})")
                 self._notify(
-                    "影子盘 MISSED",
-                    f"QMT 截至 {self._deadline:%H:%M} 未上线, 今日采样脱靶(live 快照不可补), "
-                    "台账将如实记录",
+                    title,
+                    body,
                     "critical",
                 )
                 return False
             self._sleep(_PROBE_RETRY_SECONDS)
+        self._publish_status(stage, "qmt_ready", "QMT 已上线")
         return True
 
     def _await_market_open(self) -> None:
@@ -159,10 +191,12 @@ class ShadowTuesdayOrchestrator:
         return ("auto-trade-once",
                 [self._python, *_QUANT, "auto-trade", "--once", "--enable"])
 
-    def _run_chain(self, steps: list[tuple[str, list[str]]]) -> bool:
+    def _run_chain(self, steps: list[tuple[str, list[str]]], *, stage: str) -> bool:
         for name, argv in steps:
+            self._publish_status(stage, "running_step", name)
             result = self._run_step(name, argv)
             if not result.ok:
+                self._publish_status(stage, "failed", name)
                 self._notify(
                     f"影子盘步骤失败: {name}",
                     f"命令: {' '.join(argv)}\n输出尾部:\n{result.output_tail}",

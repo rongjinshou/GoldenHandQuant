@@ -90,6 +90,7 @@
 | 债 B2 | 中证1000 指数 bars 缺失导致离线趋势闸 inert | 2026-06-14 入库 + A/B 验证，闸增益 IS/OOS 两窗泛化 | — |
 | 债 B1 | 生存者偏差：早期仅 5207 只活跃标的入库 | 2026-07-04 回填 203/216 只退市股，含退市全窗收益不降反升，"绝对数字上界"折扣取消 | — |
 | FD-1 | B2 特征校验把计算预热段的天然 rolling NULL 误判为成熟缺陷，拒入 5,000+ 只股票并导致研究线断供；旧数据门禁只比两表全局 `MAX(date)`，82 只更新即可假绿 | **✅ 2026-07-23 核销**：`_defective_feature_symbols` 只检查请求区间内的成熟行；`ensure_features` 写入严格裁到 `[start,end]`，预热行只参与计算、不再覆盖已有成熟特征；新增“最新 QMT 交易日逐标覆盖率”零容忍门禁，生产实证旧库 82/5,198(1.58%) 被准确拦截；`scripts/repair_latest_features.py --apply` 离线重算 5,116 只后达 5,198/5,198(100%)，成熟区 NULL=0；相关回归测试先红后绿，`scripts/verify_all.py` 全绿 | 07-15 决策保留 B2 防线、不夜修是正确的；本次修判定与写入边界，并补上能识别“少数股票顶高 MAX(date)”的面板覆盖门禁 |
+| SH-1 | 影子盘上午等待 QMT 时任务长时间显示 Running 但无心跳/机器状态，盘后链则 QMT 一次探测失败即退出；07-14 日频口径未同步 active 设计，历史 MISSED 超限后也没有受控恢复周期 | **✅ 2026-07-24 核销**：运行状态原子落 `data/shadow_runtime.json` 并由 CLI 展示，等待期日志每 15 分钟心跳，盘后看护至 18:00，单步骤 2 小时超时；完整历史保留、G1～G5 从 07-27 新观察期计数；53 个针对性测试及 `verify_all.py` 全绿；计划任务重启实证 `waiting_qmt` 状态可见 | 0711 active 设计已升级为 governed frontmatter，并统一日频 10 样本、G5≤2、G7 已完成等当前事实 |
 | — | Spec2 架构治理（G1-G5）：删除 EventBus 回测空壳与死代码（对应 TD-06）、`build_cross_section` 归位 domain、`RiskSettings`/`config_app`/`dashboard_app`/`backtest_app` 依赖抽象化 | 2026-06-04，`docs/feat/0604-spec2-architecture-governance/` | — |
 | — | 2026-06-11 夜审当晚 11 项 P0 bug：SQLite 跨线程写异常被吞、调度器采样漂移、单笔异常炸穿 `run_cycle`、亏损禁买闸首循环无基准、部成部撤未占预算、卖出误套 100 整数倍限制、dry 单号重启覆盖、资金游标未逐单扣减、日级防线未跨 mode 统计、mode 与网关可任意失配、报价新鲜度闸缺时间戳 | 2026-06-11 当晚修复，`docs/feat/0611-closed-loop/2026-06-11-night-review.md` §一 | 修复前风险等级极高，本次盘点中最密集的一批高危已核销项 |
 | — | 影子盘"跨 mode 日预算共享"+"执行流水缺一致性口径（无纸面净值跟踪）" | 2026-07-04，`docs/feat/0704-live-prereqs/`，golden 全量绿 | — |
@@ -138,6 +139,7 @@
 | 研究流水线叙事层重构（总览页流水线地图/run 人话命名/数据血缘标注） | `docs/feat/0705-research-narrative/` | 待评审，需拍板 4 个决策点 |
 | ~~因子判决页卡片化重构~~ | `docs/feat/0705-verdict-cards/` | **2026-07-05 已完成并提交**（commit c49abb0…5a00071，gates.ts/sort.ts/FactorCard/FactorDetailModal/FactorTestForm 全部落地，前端 198 测试绿）；实施计划补记 `2026-07-05-verdict-cards-plan.md`（此前误落在 `docs/superpowers/plans/`，本轮已挪回 `docs/feat/` 并删除误建目录） |
 | 研究记录退役清理：dry-run 已验证精确命中 27 轮回测+9 轮判决 | `docs/feat/0705-research-retire/2026-07-05-research-retire-plan.md` Task5 | 存量清理待手动加 `--yes` 确认执行 |
+| 影子盘新观察期 | `docs/feat/0711-shadow-control/` | 可靠性修复完成；07-27 起累计 10 个交易日且至少 2 个调仓周二，G6 仍待 QMT 实环境联测 |
 
 ---
 

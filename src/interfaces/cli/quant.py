@@ -148,6 +148,11 @@ def build_parser() -> argparse.ArgumentParser:
     p_sh.add_argument("--db", default="data/trading.db", help="交易留痕库")
     p_sh.add_argument("--market-db", default="data/market.duckdb", help="市场数据库")
     p_sh.add_argument("--checks-dir", default="data/shadow_checks", help="一致性比对结果目录")
+    p_sh.add_argument(
+        "--runtime-status",
+        default="data/shadow_runtime.json",
+        help="影子盘编排器运行状态文件",
+    )
 
     return parser
 

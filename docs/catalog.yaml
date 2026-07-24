@@ -236,8 +236,8 @@ features:
     authority: working
     entrypoint: docs/feat/0711-shadow-control/2026-07-11-shadow-control-design.md
     reviewed: 2026-07-24
-    legacy: true
-    note: 当前影子盘过程与开闸判据，仍在积累有效样本。
+    legacy: false
+    note: 当前影子盘过程与开闸判据；07-24 可靠性修复后从 07-27 开启新观察期。
   - id: 0711-st-honesty
     status: implemented
     authority: decision-record

@@ -13,14 +13,10 @@ from enum import StrEnum
 
 GATE_START = date(2026, 7, 7)          # 阶段 1 计划首采日(0626 phase1 report)
 DAILY_ERA_START = date(2026, 7, 14)    # 日频采样时代起点(用户指令)
+OBSERVATION_EPOCH_START = date(2026, 7, 27)  # 07-24 可靠性修复后的正式观察期
 REQUIRED_VALID_SAMPLES = 10            # G1: "跑半个月"≈10 个交易日
 REQUIRED_DECISION_TUESDAYS = 2         # G1: 其中至少 2 个调仓周二(独立决策样本)
 MAX_MISSED = 2                         # G5: 日频容错, >2 = 采样过程失控
-
-MANUAL_GATE_ITEMS: tuple[str, ...] = (
-    "G6 M4 成交回报回填+断线重连 QMT 实环境联测完成(以台账 M3 遗留项核销为准)",
-    "G7 DD-6 ST 诚实债重验后 F01 gate 仍 PASS(以台账 DD-6 核销为准)",
-)
 
 
 class TuesdayStatus(StrEnum):
@@ -49,17 +45,46 @@ class GateCriterion:
 
 
 @dataclass(slots=True, kw_only=True)
+class ManualGateItem:
+    key: str
+    description: str
+    passed: bool
+    evidence: str
+
+
+MANUAL_GATE_ITEMS: tuple[ManualGateItem, ...] = (
+    ManualGateItem(
+        key="G6",
+        description="M4 成交回报回填+断线重连 QMT 实环境联测完成",
+        passed=False,
+        evidence="债务台账 M3 遗留项仍开放",
+    ),
+    ManualGateItem(
+        key="G7",
+        description="DD-6 ST 诚实债全口径重验后 F01 gate 仍 PASS",
+        passed=True,
+        evidence="债务台账 DD-6 于 2026-07-12 全口径核销",
+    ),
+)
+
+
+@dataclass(slots=True, kw_only=True)
 class ShadowReport:
     ledger: list[TuesdayRecord]
+    observation_start: date
     valid_count: int
     missed_count: int
     diverged_count: int
     unknown_count: int
+    evidence_valid_count: int
+    evidence_missed_count: int
+    evidence_diverged_count: int
+    evidence_unknown_count: int
     next_due: date
     process_ok: bool
     gate: list[GateCriterion]
     gate_passed: bool
-    manual_items: tuple[str, ...] = MANUAL_GATE_ITEMS
+    manual_items: tuple[ManualGateItem, ...] = MANUAL_GATE_ITEMS
 
 
 def _sampling_days(start: date, end: date) -> list[date]:
@@ -99,7 +124,7 @@ class ShadowAuditService:
         snapshot_health_by_day: Callable[[], dict[date, str]],
         is_trading_day: Callable[[date], bool | None],
         load_check: Callable[[date], bool | None],
-        paper_run_count: Callable[[], int],
+        paper_run_count: Callable[[date], int],
     ) -> None:
         self._snapshot_health_by_day = snapshot_health_by_day
         self._is_trading_day = is_trading_day
@@ -118,21 +143,44 @@ class ShadowAuditService:
         diverged = count(TuesdayStatus.DIVERGED)
         unknown = count(TuesdayStatus.UNKNOWN)
 
-        past_due = [r for r in ledger if r.status is not TuesdayStatus.PENDING]
-        latest_missed = bool(past_due) and past_due[-1].status is TuesdayStatus.MISSED
-        # 退出码对准"当前失控"而非历史记录(SC-1): 历史性单次 MISSED 恢复采样后不再报警
-        process_ok = not (latest_missed or missed > MAX_MISSED or diverged > 0 or unknown > 0)
+        evidence = [r for r in ledger if r.day >= OBSERVATION_EPOCH_START]
 
-        if _is_sampling_day(today) and today not in health:
+        def evidence_count(status: TuesdayStatus) -> int:
+            return sum(1 for r in evidence if r.status is status)
+
+        evidence_valid = evidence_count(TuesdayStatus.VALID)
+        evidence_missed = evidence_count(TuesdayStatus.MISSED)
+        evidence_diverged = evidence_count(TuesdayStatus.DIVERGED)
+        evidence_unknown = evidence_count(TuesdayStatus.UNKNOWN)
+
+        past_due = [r for r in evidence if r.status is not TuesdayStatus.PENDING]
+        latest_missed = bool(past_due) and past_due[-1].status is TuesdayStatus.MISSED
+        # 07-14～07-24 的事故保留在完整台账，但不永久锁死修复后的正式观察期。
+        process_ok = not (
+            latest_missed
+            or evidence_missed > MAX_MISSED
+            or evidence_diverged > 0
+            or evidence_unknown > 0
+        )
+
+        if today < OBSERVATION_EPOCH_START:
+            next_due = OBSERVATION_EPOCH_START
+        elif _is_sampling_day(today) and today not in health:
             next_due = today
         else:
             next_due = _next_sampling_day_after(today)
 
-        sampled_health = [health[r.day] for r in ledger if r.day in health]
-        paper = self._paper_run_count()
+        sampled_health = [
+            health[r.day]
+            for r in evidence
+            if r.day in health
+        ]
+        paper = self._paper_run_count(OBSERVATION_EPOCH_START)
         # 日频样本量大但相关性高(相邻日截面近似), 独立决策样本仍以调仓周二计数
         tuesdays_valid = sum(
-            1 for r in ledger if r.status is TuesdayStatus.VALID and r.day.weekday() == 1
+            1
+            for r in evidence
+            if r.status is TuesdayStatus.VALID and r.day.weekday() == 1
         )
         gate = [
             GateCriterion(
@@ -142,19 +190,19 @@ class ShadowAuditService:
                     f"(含 ≥{REQUIRED_DECISION_TUESDAYS} 调仓周二)"
                 ),
                 passed=(
-                    valid >= REQUIRED_VALID_SAMPLES
+                    evidence_valid >= REQUIRED_VALID_SAMPLES
                     and tuesdays_valid >= REQUIRED_DECISION_TUESDAYS
                 ),
                 actual=(
-                    f"{valid}/{REQUIRED_VALID_SAMPLES} "
+                    f"{evidence_valid}/{REQUIRED_VALID_SAMPLES} "
                     f"(周二 {tuesdays_valid}/{REQUIRED_DECISION_TUESDAYS})"
                 ),
             ),
             GateCriterion(
                 key="G2",
                 description="无未解释分歧(DIVERGED=0)",
-                passed=diverged == 0,
-                actual=str(diverged),
+                passed=evidence_diverged == 0,
+                actual=str(evidence_diverged),
             ),
             GateCriterion(
                 key="G3",
@@ -165,22 +213,27 @@ class ShadowAuditService:
             GateCriterion(
                 key="G4",
                 description="纸面净值随采样入库无断档(入库数 ≥ 有效样本数)",
-                passed=paper >= valid,
-                actual=f"{paper}/{valid}",
+                passed=paper >= evidence_valid,
+                actual=f"{paper}/{evidence_valid}",
             ),
             GateCriterion(
                 key="G5",
                 description=f"MISSED 累计 ≤ {MAX_MISSED}",
-                passed=missed <= MAX_MISSED,
-                actual=str(missed),
+                passed=evidence_missed <= MAX_MISSED,
+                actual=str(evidence_missed),
             ),
         ]
         return ShadowReport(
             ledger=ledger,
+            observation_start=OBSERVATION_EPOCH_START,
             valid_count=valid,
             missed_count=missed,
             diverged_count=diverged,
             unknown_count=unknown,
+            evidence_valid_count=evidence_valid,
+            evidence_missed_count=evidence_missed,
+            evidence_diverged_count=evidence_diverged,
+            evidence_unknown_count=evidence_unknown,
             next_due=next_due,
             process_ok=process_ok,
             gate=gate,

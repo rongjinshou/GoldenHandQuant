@@ -81,34 +81,84 @@ def _check_loader(checks_dir: Path) -> Callable[[date], bool | None]:
     return load
 
 
-def _paper_count(market_store) -> int:
+def _paper_count(market_store, start: date) -> int:
     runs = market_store.load_backtest_runs(limit=300)
-    return len({r["run_id"] for r in runs if str(r.get("run_id", "")).startswith("SHADOW-PAPER-")})
+    return len(
+        {
+            r["run_id"]
+            for r in runs
+            if str(r.get("run_id", "")).startswith("SHADOW-PAPER-")
+            and datetime.fromisoformat(str(r["created_at"])).date() >= start
+        }
+    )
+
+
+def _load_runtime_status(path: Path) -> dict | None:
+    if not path.exists():
+        return None
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return None
+    required = {"stage", "state", "updated_at", "pid", "detail"}
+    return payload if isinstance(payload, dict) and required <= payload.keys() else None
+
+
+def _runtime_process_ok(payload: dict | None, *, today: date) -> bool:
+    if payload is None:
+        return True
+    try:
+        updated_day = datetime.fromisoformat(str(payload["updated_at"])).date()
+    except (KeyError, TypeError, ValueError):
+        return False
+    if updated_day != today:
+        return True
+    return payload.get("state") not in {"failed", "blocked"}
 
 
 _WEEKDAY_NAMES = ("周一", "周二", "周三", "周四", "周五", "周六", "周日")
 
 
-def _print_report(rep: ShadowReport, *, show_gate: bool) -> None:
+def _print_report(
+    rep: ShadowReport,
+    *,
+    show_gate: bool,
+    runtime_status: dict | None = None,
+) -> None:
+    if runtime_status is not None:
+        print(
+            "当前编排器: "
+            f"{runtime_status['stage']} / {runtime_status['state']} / "
+            f"{runtime_status['detail']} "
+            f"(更新 {runtime_status['updated_at']}, PID {runtime_status['pid']})\n"
+        )
     print("影子盘采样台账(07-07 起周二史料, 07-14 起每交易日):")
     for r in rep.ledger:
         mark = _STATUS_MARK[r.status]
         detail = f"  {r.detail}" if r.detail else ""
         print(f"  {r.day} {_WEEKDAY_NAMES[r.day.weekday()]}  {mark} {r.status:<9}{detail}")
-    print(f"\n有效样本 {rep.valid_count}/{REQUIRED_VALID_SAMPLES} | "
-          f"MISSED {rep.missed_count} | "
-          f"DIVERGED {rep.diverged_count} | 下一到期采样日 {rep.next_due}")
+    print(
+        f"\n完整历史: VALID {rep.valid_count} | MISSED {rep.missed_count} | "
+        f"DIVERGED {rep.diverged_count}"
+    )
+    print(
+        f"当前观察期({rep.observation_start} 起): "
+        f"有效样本 {rep.evidence_valid_count}/{REQUIRED_VALID_SAMPLES} | "
+        f"MISSED {rep.evidence_missed_count} | "
+        f"DIVERGED {rep.evidence_diverged_count} | 下一到期采样日 {rep.next_due}"
+    )
     if show_gate:
         print("\n过闸判据(真单 Spec 开启条件, 设计 SC-2):")
         for c in rep.gate:
             print(f"  {'✅' if c.passed else '✗'} {c.key} {c.description}  [{c.actual}]")
         print("  人工判据(以债务台账核销为准):")
         for item in rep.manual_items:
-            print(f"  ☐ {item}")
+            mark = "✅" if item.passed else "☐"
+            print(f"  {mark} {item.key} {item.description}  [{item.evidence}]")
         if rep.gate_passed:
             print("\n🎉 机器判据 G1-G5 全过——核对人工判据后可开真单 Spec(演进点 E5)")
     if not rep.process_ok:
-        print(f"\n⚠ 过程异常: 最近到期采样 MISSED / MISSED>{MAX_MISSED} / 存在 DIVERGED / "
+        print(f"\n⚠ 当前观察期异常: 最近到期采样 MISSED / MISSED>{MAX_MISSED} / 存在 DIVERGED / "
               "存在 UNKNOWN(先 data refresh)")
 
 
@@ -123,10 +173,15 @@ def run_shadow(args) -> None:
             snapshot_health_by_day=lambda: _snapshot_health(trading_store),
             is_trading_day=_trading_day_fn(market_store),
             load_check=_check_loader(Path(args.checks_dir)),
-            paper_run_count=lambda: _paper_count(market_store),
+            paper_run_count=lambda start: _paper_count(market_store, start),
         )
         report = service.report(today=date.today())
-        _print_report(report, show_gate=args.gate)
-        sys.exit(0 if report.process_ok else 1)
+        runtime_status = _load_runtime_status(Path(args.runtime_status))
+        _print_report(report, show_gate=args.gate, runtime_status=runtime_status)
+        process_ok = report.process_ok and _runtime_process_ok(
+            runtime_status,
+            today=date.today(),
+        )
+        sys.exit(0 if process_ok else 1)
     finally:
         trading_store.close()
