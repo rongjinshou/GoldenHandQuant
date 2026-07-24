@@ -85,6 +85,55 @@ def test_sync_primary_then_fallback_then_fail(tmp_path):
         sync_latest_market_cap(con, fetch_primary=lambda day: None, fetch_fallback=lambda: None)
 
 
+def test_sync_uses_tertiary_only_after_primary_and_fallback_fail(tmp_path):
+    con = duckdb.connect(str(tmp_path / "m-tertiary.duckdb"))
+    _mk_market_today(con)
+    calls: list[str] = []
+
+    def primary(day):
+        calls.append(f"primary:{day}")
+        return None
+
+    def fallback():
+        calls.append("fallback")
+        return None
+
+    def tertiary():
+        calls.append("tertiary")
+        return {"000021.SZ": 157e8}
+
+    result = sync_latest_market_cap(
+        con,
+        fetch_primary=primary,
+        fetch_fallback=fallback,
+        fetch_tertiary=tertiary,
+    )
+
+    assert result == {"day": "2024-03-11", "updated": 1, "source": "sina"}
+    assert calls == ["primary:20240311", "fallback", "tertiary"]
+
+
+def test_sync_does_not_call_tertiary_when_fallback_succeeds(tmp_path):
+    con = duckdb.connect(str(tmp_path / "m-fallback.duckdb"))
+    _mk_market_today(con)
+    tertiary_called = False
+
+    def tertiary():
+        nonlocal tertiary_called
+        tertiary_called = True
+        return {"000021.SZ": 999e8}
+
+    result = sync_latest_market_cap(
+        con,
+        fetch_primary=lambda day: None,
+        fetch_fallback=lambda: {"000021.SZ": 156e8},
+        fetch_tertiary=tertiary,
+    )
+
+    assert result["source"] == "akshare"
+    assert tertiary_called is False
+
+
 class TestUpsertNamePreservation:
     """upsert 防降级覆写(MC-1 连环发现): 代码占位名不得覆盖已有真名。"""
 

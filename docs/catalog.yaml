@@ -280,3 +280,10 @@ features:
     reviewed: 2026-07-24
     legacy: false
     note: C1-b 已按严格 as-of T-1 核销；标准 P0 重判无 PASS/FAIL 翻转。
+  - id: 0724-cap-source-resilience
+    status: implemented
+    authority: decision-record
+    entrypoint: docs/feat/0724-cap-source-resilience/2026-07-24-cap-source-resilience-design.md
+    reviewed: 2026-07-24
+    legacy: false
+    note: MC-1 新浪第三兜底与完整性闸已落地，07-24 dry-run 影子快照恢复。

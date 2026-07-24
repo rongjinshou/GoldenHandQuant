@@ -81,8 +81,8 @@ python scripts/tushare_harvest.py --interface daily_basic --mode date --start 20
 
 # 市值口径（MC-1, 2026-07-12 起 market_cap=时点总市值, 原 QMT 口径备份于 market_cap_qmt）
 python scripts/migrate_market_cap.py        # 历史迁移(幂等, 一次性已跑)
-python scripts/sync_market_cap.py           # 日增量: 最新交易日覆写(tushare→akshare 兜底,
-                                            # 双败退出 1; 影子盘编排上午段自动跑)
+python scripts/sync_market_cap.py           # 日增量: 最新交易日覆写(tushare→东方财富→新浪,
+                                            # 全部来源失败退出 1; 影子盘编排上午段自动跑)
 python scripts/refresh_instrument_names.py  # instruments 名称对齐交易所最新名(C9 观察项配套)
 
 # 因子判决（结果自动入库 factor_verdicts）

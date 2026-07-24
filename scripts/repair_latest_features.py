@@ -1,4 +1,4 @@
-"""修复最新 QMT 交易日的逐标特征覆盖缺口。
+"""修复最新 QMT 交易日的可投资股票逐标特征覆盖缺口。
 
 适用于 bars 已补齐、但增量特征重算被校验拒绝或中断的场景。默认只报告，
 显式传入 ``--apply`` 才会基于本地 bars 离线重算；不连接 QMT、不拉取外部数据。
@@ -41,11 +41,13 @@ def _latest_date_and_missing(conn) -> tuple[date | None, list[str], int]:
 
     rows = conn.execute(
         """WITH eligible AS (
-               SELECT symbol
-               FROM bars
-               WHERE source = ?
-               GROUP BY symbol
-               HAVING MAX(date) = ? AND COUNT(*) >= 2
+               SELECT b.symbol
+               FROM bars b
+               JOIN instruments i
+                 ON i.symbol = b.symbol AND i.source = b.source
+               WHERE b.source = ?
+               GROUP BY b.symbol
+               HAVING MAX(b.date) = ? AND COUNT(*) >= 2
            ),
            covered AS (
                SELECT DISTINCT symbol
@@ -61,11 +63,13 @@ def _latest_date_and_missing(conn) -> tuple[date | None, list[str], int]:
     ).fetchall()
     eligible = conn.execute(
         """SELECT COUNT(*) FROM (
-               SELECT symbol
-               FROM bars
-               WHERE source = ?
-               GROUP BY symbol
-               HAVING MAX(date) = ? AND COUNT(*) >= 2
+               SELECT b.symbol
+               FROM bars b
+               JOIN instruments i
+                 ON i.symbol = b.symbol AND i.source = b.source
+               WHERE b.source = ?
+               GROUP BY b.symbol
+               HAVING MAX(b.date) = ? AND COUNT(*) >= 2
            )""",
         [SOURCE, latest],
     ).fetchone()[0]

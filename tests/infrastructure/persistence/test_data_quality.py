@@ -43,6 +43,10 @@ def _bars(symbol: str, start: str, n: int) -> list[Bar]:
 
 def _seed_healthy(store: MarketDataStore, symbol="000001.SZ", n=400) -> date:
     """入库 n 天 bars + 对应特征, 返回最新 bar 日期。"""
+    store.upsert_instruments(
+        [{"symbol": symbol, "name": symbol, "list_date": None, "delist_date": None}],
+        "qmt",
+    )
     bars = _bars(symbol, "2024-01-01", n)
     store.upsert_bars(bars, "qmt")
     df = store.load_bars_df([symbol], "2024-01-01", "2099-01-01", "qmt")
@@ -105,6 +109,10 @@ class TestQualityGates:
     def test_latest_date_feature_coverage_prevents_global_max_false_green(self, store):
         """两表 MAX(date) 相同不能代表全市场已对齐: 仅少数股票更新也必须 FAIL。"""
         last = _seed_healthy(store, "000001.SZ")
+        store.upsert_instruments(
+            [{"symbol": "000002.SZ", "name": "000002.SZ", "list_date": None, "delist_date": None}],
+            "qmt",
+        )
         store.upsert_bars(_bars("000002.SZ", "2024-01-01", 400), "qmt")
 
         results = run_quality_checks(store, today=last)
@@ -112,10 +120,24 @@ class TestQualityGates:
         assert _by_name(results, "最新交易日特征覆盖率").status == FAIL
         assert has_failure(results)
 
+    def test_latest_date_feature_coverage_excludes_index_not_in_instruments(self, store):
+        """趋势闸指数只有 bars、没有基本面/特征，不属于可投资股票覆盖分母。"""
+        last = _seed_healthy(store, "000001.SZ")
+        store.upsert_bars(_bars("000852.SH", "2024-01-01", 400), "qmt")
+
+        results = run_quality_checks(store, today=last)
+
+        assert _by_name(results, "最新交易日特征覆盖率").status == PASS
+        assert not has_failure(results)
+
 
 def _seed_new_listing(store: MarketDataStore, last: date, symbol="301999.SZ"):
     from datetime import timedelta
     start = (last - timedelta(days=29)).strftime("%Y-%m-%d")
+    store.upsert_instruments(
+        [{"symbol": symbol, "name": symbol, "list_date": None, "delist_date": None}],
+        "qmt",
+    )
     bars = _bars(symbol, start, 30)
     store.upsert_bars(bars, "qmt")
     df = store.load_bars_df([symbol], start, "2099-01-01", "qmt")

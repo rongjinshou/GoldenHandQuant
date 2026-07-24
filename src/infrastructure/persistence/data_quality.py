@@ -109,8 +109,9 @@ def run_quality_checks(
                 detail=f"features 最新 {max_feat}, 落后 bars {lag} 天",
             ))
 
-    # 5) 最新 QMT 交易日逐标覆盖。只比 MAX(date) 会被少数股票更新制造假绿:
+    # 5) 最新 QMT 交易日可投资股票逐标覆盖。只比 MAX(date) 会被少数股票更新制造假绿:
     # 2026-07-20 曾有 5,198 只最新 bars、仅 82 只同日 features, 旧门禁仍 PASS。
+    # 指数等只服务趋势闸的 bars 不在 instruments，不应要求基本面/股票特征。
     latest_qmt_bar = conn.execute(
         "SELECT MAX(date) FROM bars WHERE source = 'qmt'"
     ).fetchone()[0]
@@ -123,11 +124,13 @@ def run_quality_checks(
     else:
         eligible, covered = conn.execute(
             """WITH eligible AS (
-                   SELECT symbol
-                   FROM bars
-                   WHERE source = 'qmt'
-                   GROUP BY symbol
-                   HAVING MAX(date) = ? AND COUNT(*) >= 2
+                   SELECT b.symbol
+                   FROM bars b
+                   JOIN instruments i
+                     ON i.symbol = b.symbol AND i.source = b.source
+                   WHERE b.source = 'qmt'
+                   GROUP BY b.symbol
+                   HAVING MAX(b.date) = ? AND COUNT(*) >= 2
                ),
                covered AS (
                    SELECT DISTINCT symbol
@@ -148,7 +151,7 @@ def run_quality_checks(
             status=PASS if missing == 0 else FAIL,
             detail=(
                 f"{latest_qmt_bar}: {covered}/{eligible} ({coverage:.2%}), "
-                f"缺 {missing} 只 (至少 2 根 QMT bars; 零容忍)"
+                f"缺 {missing} 只 (instruments 内且至少 2 根 QMT bars; 零容忍)"
             ),
         ))
 

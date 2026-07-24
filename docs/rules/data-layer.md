@@ -76,6 +76,14 @@ $WIN_PYTHON -m src.interfaces.cli.quant data status
 $WIN_PYTHON -m src.interfaces.cli.quant factor-test --factors P0 --split-date 2024-06-30
 ```
 
+日增量总市值由 `scripts/sync_market_cap.py` 按
+Tushare `daily_basic.total_mv` → AkShare 东方财富 `总市值` → 新浪 `mktcap`
+的顺序获取；三个来源必须保持“时点总市值（元）”语义。全部来源失败或新浪有效覆盖率
+低于声明总数 95% 时退出 1，禁止回退 QMT 不稳定股本口径。
+
+最新交易日特征覆盖门禁的分母是 `instruments` 中至少有 2 根 QMT bars 的可投资证券；
+指数/基准只服务趋势闸，不要求写入股票特征。
+
 特征列由 `feature_engine`（domain）计算、refresh 写入 `features` 表；新增因子
 表达式前先确认字段在管道中真实存在（F10 毛利率字段缺失判决无效的教训，
 factor-test 引擎字段存在性校验为登记债）。

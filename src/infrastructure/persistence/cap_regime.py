@@ -76,12 +76,19 @@ def migrate_market_cap(con, ts_db_path: str, *, max_gap_days: int = 16) -> dict:
         backup_col="market_cap_qmt", scale=10000.0, max_gap_days=max_gap_days)
 
 
-def sync_latest_market_cap(con, *, fetch_primary, fetch_fallback,
-                           max_back_days: int = 4) -> dict:
+def sync_latest_market_cap(
+    con,
+    *,
+    fetch_primary,
+    fetch_fallback,
+    fetch_tertiary=None,
+    max_back_days: int = 4,
+) -> dict:
     """把最近可得交易日的 market_cap 覆写为时点总市值(设计 DD-3 + 0713 彩排修订)。
 
     fetch_primary(day: str YYYYMMDD) -> dict[symbol, 元] | None   (tushare daily_basic)
     fetch_fallback() -> dict[symbol, 元] | None                    (akshare spot, 盘后≈收盘)
+    fetch_tertiary() -> dict[symbol, 元] | None                    (sina spot, 盘后≈收盘)
 
     盘中语义(0713 彩排实证): tushare 当日数据盘后才发布 → 从 bars 最新日起向前回退
     (≤max_back_days 个交易日)找最近有数据的一天——决策消费的本就是 as-of T-1 行,
@@ -104,9 +111,14 @@ def sync_latest_market_cap(con, *, fetch_primary, fetch_fallback,
         caps = fetch_fallback()
         source = "akshare"
         day = days[0]  # spot≈当前时点, 归到最新交易日
+    if not caps and fetch_tertiary is not None:
+        caps = fetch_tertiary()
+        source = "sina"
+        day = days[0]
     if not caps:
         raise RuntimeError(
-            f"{days[0]} 市值同步双源皆不可用(tushare 近{len(days)}日无数据+akshare 失败), "
+            f"{days[0]} 市值同步全部来源不可用"
+            f"(tushare 近{len(days)}日无数据+akshare/sina 失败), "
             "拒绝静默回退 QMT 口径")
     con.execute("CREATE OR REPLACE TEMP TABLE _caps (symbol VARCHAR, mv DOUBLE)")
     con.executemany("INSERT INTO _caps VALUES (?, ?)", list(caps.items()))

@@ -1,7 +1,7 @@
 @echo off
-rem 每日影子盘上午段(GHQ-Shadow-Morning 调用): QMT 看护→refresh→市值同步→dry_run 采样
-rem --force: 每日采样模式(2026-07-14 用户指令: 日频跑半个月, 防御信号日频才抓得全)
-rem 输出落 logs\shadow_morning.log(2026-07-15 复盘: 任务失败无日志无法定位失败步骤)
+rem Daily shadow morning task: QMT guard, refresh, market-cap sync, dry-run sample.
+rem --force enables daily sampling during the observation window.
+rem Output is appended to logs\shadow_morning.log for failure diagnosis.
 cd /d C:\Codes\GoldenHandQuant
 if not exist logs mkdir logs
 echo [%date% %time%] ===== morning start ===== >> logs\shadow_morning.log
