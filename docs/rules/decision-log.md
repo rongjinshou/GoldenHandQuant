@@ -43,3 +43,4 @@
 | 2026-07-23 | FD-1 按“校验/写入只覆盖请求区间，预热段只计算”核销；质量门禁新增最新 QMT 交易日逐标覆盖零容忍，不再以全局 MAX(date) 代替全市场完成度 | 首次修复演练中门禁又拦住 97,204 行预热 NULL 写回，备份恢复后补齐写入边界；最终离线修复 5,116 只，覆盖 5,198/5,198、成熟区 NULL=0、全验收绿 | debt-ledger FD-1；`scripts/repair_latest_features.py` |
 | 2026-07-24 | 文档治理采用“单入口 + catalog 状态真相 + 派生索引 + 自动门禁 + repo Skill”，历史正文不批量搬迁 | 125 份专题文件交叉引用复杂；目录级分类能立即阻断误读，渐进升级 legacy 的风险和成本最低；Skill 保存流程而非复制项目事实 | `docs/feat/0724-document-governance/`；`docs/rules/document-governance.md` |
 | 2026-07-24 | 影子盘保留 07-14～07-24 全部事故史料，修复运行可靠性后从 07-27 开启新观察期；上午/盘后均限时看护 QMT，编排状态落文件 | 旧 MISSED 不应被删除，也不能让修复后的过程永久无恢复路径；任务“Running”必须能区分等待 QMT 与死锁，盘后短暂离线应有恢复窗口 | `docs/feat/0711-shadow-control/2026-07-24-shadow-recovery-plan.md` |
+| 2026-07-24 | factor-test 基本面统一为严格历史 ASOF（`fundamental_date < date`），不允许同日降级；旧 verdict 保留，新 run 追加 | 市值/PE/PB 是收盘派生值，同日连接与 T→T+1 收益重叠；原生 ASOF 在 543.5 万行上约 0.42 秒，重判 P0 无结论翻转 | `docs/feat/0724-factor-asof/`；factor_verdicts `20260724-123430` |

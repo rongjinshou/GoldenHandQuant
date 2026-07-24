@@ -2,7 +2,7 @@
 
 # GoldenHandQuant 专题文档索引
 
-> Catalog reviewed: 2026-07-24 · 专题 37 个 · 修改 `docs/catalog.yaml` 后重新生成。
+> Catalog reviewed: 2026-07-24 · 专题 38 个 · 修改 `docs/catalog.yaml` 后重新生成。
 
 ## 状态汇总
 
@@ -11,7 +11,7 @@
 | active | 3 |
 | accepted | 0 |
 | draft | 0 |
-| implemented | 27 |
+| implemented | 28 |
 | superseded | 4 |
 | archived | 3 |
 
@@ -54,6 +54,7 @@
 | `0712-mc1-cap-regime` | [入口](feat/0712-mc1-cap-regime/2026-07-12-cap-regime-design.md) | decision-record | 市值与 PE/PB 口径迁移完成。 |
 | `0712-ts-factor-mining` | [入口](feat/0712-ts-factor-mining/2026-07-12-ts-factor-mining-design.md) | decision-record | 第一轮新数据域因子挖掘已完成，后续假设另立专题。 |
 | `0724-document-governance` | [入口](feat/0724-document-governance/2026-07-24-document-governance-spec.md) | decision-record | Codex 文档权威链、专题生命周期、自动门禁和仓库级治理 Skill 已落地并全验收。 |
+| `0724-factor-asof` | [入口](feat/0724-factor-asof/2026-07-24-factor-asof-spec.md) | decision-record | C1-b 已按严格 as-of T-1 核销；标准 P0 重判无 PASS/FAIL 翻转。 |
 
 ## 已被替代
 

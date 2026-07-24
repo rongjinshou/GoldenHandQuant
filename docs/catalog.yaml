@@ -273,3 +273,10 @@ features:
     reviewed: 2026-07-24
     legacy: false
     note: Codex 文档权威链、专题生命周期、自动门禁和仓库级治理 Skill 已落地并全验收。
+  - id: 0724-factor-asof
+    status: implemented
+    authority: decision-record
+    entrypoint: docs/feat/0724-factor-asof/2026-07-24-factor-asof-spec.md
+    reviewed: 2026-07-24
+    legacy: false
+    note: C1-b 已按严格 as-of T-1 核销；标准 P0 重判无 PASS/FAIL 翻转。

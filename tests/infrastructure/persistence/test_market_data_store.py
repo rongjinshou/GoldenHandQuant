@@ -134,7 +134,7 @@ class TestFeatures:
             pd.DataFrame([self._feature_row("A", "2024-01-02", return_5d=0.9)]),
             feature_version=2,
         )
-        store.upsert_fundamentals([_fund("A", "2024-01-02")], "qmt")
+        store.upsert_fundamentals([_fund("A", "2024-01-01")], "qmt")
 
         v1 = store.load_feature_join_df(["A"], "2024-01-01", "2024-12-31", 1, "qmt")
         v2 = store.load_feature_join_df(["A"], "2024-01-01", "2024-12-31", 2, "qmt")
@@ -151,7 +151,7 @@ class TestFeatures:
             ]),
             feature_version=1,
         )
-        store.upsert_fundamentals([_fund("A", "2024-01-02", market_cap=5e9)], "qmt")
+        store.upsert_fundamentals([_fund("A", "2024-01-01", market_cap=5e9)], "qmt")
 
         df = store.load_feature_join_df(None, "2024-01-01", "2024-12-31", 1, "qmt")
         assert list(df["symbol"]) == ["A"]
@@ -161,9 +161,52 @@ class TestFeatures:
         df = pd.DataFrame([self._feature_row("A", "2024-01-02")])
         store.upsert_features_df(df, feature_version=1)
         store.upsert_features_df(df, feature_version=1)
-        store.upsert_fundamentals([_fund("A", "2024-01-02")], "qmt")
+        store.upsert_fundamentals([_fund("A", "2024-01-01")], "qmt")
         out = store.load_feature_join_df(["A"], "2024-01-01", "2024-12-31", 1, "qmt")
         assert len(out) == 1
+
+    def test_join_uses_nearest_strictly_earlier_fundamental(self, store):
+        store.upsert_features_df(
+            pd.DataFrame([self._feature_row("A", "2024-01-03")]),
+            feature_version=1,
+        )
+        store.upsert_fundamentals(
+            [
+                _fund("A", "2024-01-02", market_cap=1e9),
+                _fund("A", "2024-01-03", market_cap=9e9),
+            ],
+            "qmt",
+        )
+
+        out = store.load_feature_join_df(["A"], "2024-01-01", "2024-12-31", 1, "qmt")
+
+        assert len(out) == 1
+        assert out.iloc[0]["market_cap"] == 1e9
+        assert out.iloc[0]["fundamental_date"] == pd.Timestamp("2024-01-02")
+
+    def test_join_falls_back_across_calendar_gap(self, store):
+        store.upsert_features_df(
+            pd.DataFrame([self._feature_row("A", "2024-01-05")]),
+            feature_version=1,
+        )
+        store.upsert_fundamentals([_fund("A", "2024-01-02", market_cap=2e9)], "qmt")
+
+        out = store.load_feature_join_df(["A"], "2024-01-01", "2024-12-31", 1, "qmt")
+
+        assert len(out) == 1
+        assert out.iloc[0]["market_cap"] == 2e9
+        assert out.iloc[0]["fundamental_date"] == pd.Timestamp("2024-01-02")
+
+    def test_join_omits_row_when_only_same_day_fundamental_exists(self, store):
+        store.upsert_features_df(
+            pd.DataFrame([self._feature_row("A", "2024-01-03")]),
+            feature_version=1,
+        )
+        store.upsert_fundamentals([_fund("A", "2024-01-03")], "qmt")
+
+        out = store.load_feature_join_df(["A"], "2024-01-01", "2024-12-31", 1, "qmt")
+
+        assert out.empty
 
 
 class TestVerdicts:

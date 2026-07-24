@@ -383,19 +383,21 @@ class MarketDataStore:
         feature_version: int,
         source: str,
     ) -> pd.DataFrame:
-        """特征 ⋈ 基本面（INNER：无基本面的快照不产截面行，与旧管道同语义）。"""
+        """特征 ⋉ 最近严格历史基本面（无历史快照时不产截面行）。"""
         sql = f"""SELECT f.symbol, f.date, {", ".join(f"f.{c}" for c in _FEATURE_VALUE_COLS)},
+                         fs.date AS fundamental_date,
                          fs.name, fs.list_date, fs.market_cap, fs.roe_ttm, fs.ocf_ttm,
                          fs.pe_ratio, fs.pb_ratio, fs.earnings_growth, fs.revenue_growth
                   FROM stock_features f
-                  JOIN fundamental_snapshots fs
-                    ON fs.symbol = f.symbol AND fs.date = f.date AND fs.source = ?
+                  ASOF JOIN fundamental_snapshots fs
+                    ON fs.symbol = f.symbol AND f.date > fs.date AND fs.source = ?
                   WHERE f.feature_version = ?
                     AND f.date BETWEEN CAST(? AS DATE) AND CAST(? AS DATE)"""
         params: list = [source, feature_version, start_date, end_date]
         sql, params = self._with_symbol_filter(sql, params, symbols, "f.symbol")
         df = self._conn.execute(sql + " ORDER BY f.date, f.symbol", params).df()
         df["date"] = pd.to_datetime(df["date"])
+        df["fundamental_date"] = pd.to_datetime(df["fundamental_date"])
         return df
 
     def load_features_df(
