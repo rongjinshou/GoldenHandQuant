@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Slice Evaluation v3.1",
+  "type": "object",
+  "required": [
+    "schema_version", "classification", "slice_id", "slice_sha256",
+    "candidate_sha256", "predecessor_candidate_sha256", "issues",
+    "changed_files", "totals", "behavior_changed_check_ids"
+  ],
+  "properties": {
+    "schema_version": {"const": 3},
+    "classification": {"enum": ["PASS", "SCOPE_FAIL"]},
+    "slice_id": {"type": "string", "minLength": 1},
+    "slice_sha256": {"pattern": "^[0-9a-f]{64}$"},
+    "candidate_sha256": {"pattern": "^[0-9a-f]{64}$"},
+    "predecessor_candidate_sha256": {"pattern": "^[0-9a-f]{64}$"},
+    "issues": {"type": "array", "items": {"type": "string"}},
+    "changed_files": {"type": "array", "items": {"type": "object"}},
+    "totals": {
+      "type": "object",
+      "required": ["files", "additions", "deletions"]
+    },
+    "behavior_changed_check_ids": {
+      "type": "array",
+      "items": {"type": "string"}
+    }
+  }
+}

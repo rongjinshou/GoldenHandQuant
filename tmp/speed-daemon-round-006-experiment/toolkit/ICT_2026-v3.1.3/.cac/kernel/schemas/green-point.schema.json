@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Last Green Candidate v3.1",
+  "type": "object",
+  "required": [
+    "schema_version", "green_point_id", "candidate_sha256", "candidate_files",
+    "snapshot_dir",
+    "predecessor_candidate_sha256", "bindings", "verification_report",
+    "verification_report_sha256", "gate_decision", "gate_decision_sha256",
+    "created_at"
+  ],
+  "properties": {
+    "schema_version": {"const": 3},
+    "green_point_id": {"type": "string", "minLength": 1},
+    "candidate_sha256": {"pattern": "^[0-9a-f]{64}$"},
+    "candidate_files": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+    "snapshot_dir": {"type": "string"},
+    "predecessor_candidate_sha256": {
+      "type": ["string", "null"],
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "bindings": {"type": "object"},
+    "verification_report": {"type": "string"},
+    "verification_report_sha256": {"pattern": "^[0-9a-f]{64}$"},
+    "gate_decision": {"type": "string"},
+    "gate_decision_sha256": {"pattern": "^[0-9a-f]{64}$"},
+    "created_at": {"type": "string"}
+  }
+}

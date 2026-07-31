@@ -1,0 +1,55 @@
+{
+  "allowed_check_ids": [
+    "environment-python",
+    "public-rehearsal"
+  ],
+  "allowed_read_paths": [
+    ".claude/agents/navigator.md",
+    ".claude/skills/change-contract/SKILL.md",
+    ".claude/skills/implement-feature-slice/SKILL.md",
+    "CLAUDE.md",
+    "README.md",
+    "VERSION.json",
+    "docs",
+    "run_public_tests.py",
+    "src/speed_daemon",
+    "workbench/baseline.json",
+    "workbench/bootstrap-request.json",
+    "workbench/capabilities.json",
+    "workbench/contract.json",
+    "workbench/problem-model.json",
+    "workbench/scope-manifest.json",
+    "workbench/slice-backlog.json"
+  ],
+  "allowed_write_paths": [
+    "workbench/contract.json",
+    "workbench/scope-manifest.json",
+    "workbench/capabilities.json",
+    "workbench/problem-model.json",
+    "workbench/slice-backlog.json",
+    "workbench/active",
+    "workbench/harness"
+  ],
+  "max_read_events": 120,
+  "phase_id": "BOOTSTRAP-NAVIGATION",
+  "protected_paths": [
+    ".claude",
+    "CLAUDE.md",
+    "README.md",
+    "VERSION.json",
+    "docs",
+    "run_public_tests.py",
+    "workbench/baseline.json",
+    "workbench/candidates",
+    "workbench/runs",
+    "workbench/runtime-policy.json",
+    "workbench/submit"
+  ],
+  "role": "navigator",
+  "role_names": [
+    "navigator",
+    "导航员"
+  ],
+  "schema_version": 3,
+  "slice_sha256": "d6204dd50bc5ec223e748bf1ee617905c6f3e45ada10e019a71b384a4c41cd26"
+}

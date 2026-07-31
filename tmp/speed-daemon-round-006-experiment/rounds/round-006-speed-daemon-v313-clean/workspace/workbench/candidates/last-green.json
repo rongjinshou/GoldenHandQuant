@@ -1,0 +1,36 @@
+{
+  "bindings": {
+    "active_context_sha256": "7cdda74cc0021eb49badcd20b775de9b821b4512ba111c9b6908d5bff43a8b96",
+    "active_slice_sha256": "7bfdaabbff5d35c50fa1b9591176220b966fb14bd274a62aadc073dcd509b66d",
+    "baseline_sha256": "f4d48c66ff90da391a4b3e54499dc7829f9faf8217e835914b7945ed8aca8d97",
+    "capabilities_sha256": "8ae8a8d7b2811cea9eb05901d388ca2c7e29dde8053ebba216b2517aa83eb5d6",
+    "contract_sha256": "424df6e49448fd18bb36cbd4c2083dab1448cea4f01997700a21fc7dd71b056a",
+    "harness_config_sha256": "c8beccf4905fbe2cd704b13bfb9bf12a9071f72fbc136f0ee2adc4f6184bfba7",
+    "harness_manifest_sha256": "cb63034df31761b886252dfaf8bb459761788b5fa61d784bb3682fe278e97032",
+    "official_command_sha256": "2080eed4ebf87880a5fd59e2db34e0b175e5235ab51ce927ea558eda9c22976d",
+    "problem_model_sha256": "b433e9150caa865f6e9280a617fac6c804c3c09ce8fff90a03085a37ae926bc8",
+    "scope_sha256": "9c47403fe19e660941a5f49853c7b2550f0c0ab94f23e653f234a0c51f194804",
+    "slice_backlog_sha256": "749c9e4c04f40368190ecfbf102b91057cd37f18e672ee1458cc619f6cf04fc8",
+    "slice_evaluation_sha256": "967c6bd090aeb9908c761bf269289bb2657af0589f467fdb3d8d4280fa8a91b0",
+    "toolkit_sha256": "16c638218a5060d598d5b057dfbc0f1a8790deec09398d5ae897513590bcbd90"
+  },
+  "candidate_files": [
+    "src/speed_daemon/__init__.py",
+    "src/speed_daemon/__main__.py",
+    "src/speed_daemon/codec.py",
+    "src/speed_daemon/detector.py",
+    "src/speed_daemon/dispatcher.py",
+    "src/speed_daemon/server.py",
+    "src/speed_daemon/session.py"
+  ],
+  "candidate_sha256": "eda4981602b4a450d3afee1f9635946eed0fbf8d1660a65c3fbf527dc5fa2cdb",
+  "created_at": "2026-07-30T19:27:54.261633+00:00",
+  "gate_decision": "workbench/candidates/evidence/SL-001-GATE-20260731-032747-149b9f7c-eda4981602b4-gate.json",
+  "gate_decision_sha256": "aacbb2e8065ce51c6aed97076f62e3a1dbf22af265d136165edf0c63582f4fa5",
+  "green_point_id": "GREEN-SL-001-eda4981602b4",
+  "predecessor_candidate_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  "schema_version": 3,
+  "snapshot_dir": "workbench/candidates/evidence/SL-001-GATE-20260731-032747-149b9f7c-eda4981602b4-snapshot",
+  "verification_report": "workbench/candidates/evidence/SL-001-GATE-20260731-032747-149b9f7c-eda4981602b4-report.json",
+  "verification_report_sha256": "2e75b29a348ffb48cb7ed8257c50c813002fe9b80a91fd5e3e71534d4c00a6ea"
+}

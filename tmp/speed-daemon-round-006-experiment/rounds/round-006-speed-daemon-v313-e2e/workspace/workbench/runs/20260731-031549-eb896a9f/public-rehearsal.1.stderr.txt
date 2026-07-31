@@ -1,0 +1,21 @@
+setUpClass (__main__.SpeedDaemonPublicTests) ... ERROR
+
+======================================================================
+ERROR: setUpClass (__main__.SpeedDaemonPublicTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Codes\Contest\AI_NE_REHEARSAL_01_FULL_KIT\experiment_lab\rounds\round-006-speed-daemon-v313-e2e\workspace\run_public_tests.py", line 111, in setUpClass
+    raise AssertionError(
+        f"server exited {cls.process.returncode}\nstdout:\n{stdout}\nstderr:\n{stderr}"
+    )
+AssertionError: server exited 1
+stdout:
+
+stderr:
+C:\Apps\Miniconda\python.exe: No module named speed_daemon.__main__; 'speed_daemon' is a package and cannot be directly executed
+
+
+----------------------------------------------------------------------
+Ran 0 tests in 0.260s
+
+FAILED (errors=1)

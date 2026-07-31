@@ -1,0 +1,4 @@
+interface:
+  display_name: "验证代码变更"
+  short_description: "Verify slices and real CodeAgent rehearsals"
+  default_prompt: "Use $verify-change to evaluate the current slice or run the eighth-step real CodeAgent rehearsal with independent evidence."

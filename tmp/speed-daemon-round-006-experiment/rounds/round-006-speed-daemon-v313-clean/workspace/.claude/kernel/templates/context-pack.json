@@ -1,0 +1,36 @@
+{
+  "schema_version": 3,
+  "task_id": "TASK-001",
+  "contract_sha256": "REPLACE_WITH_SHA256",
+  "baseline_sha256": "REPLACE_WITH_SHA256",
+  "problem_model_sha256": "REPLACE_WITH_SHA256",
+  "slice_backlog_sha256": "REPLACE_WITH_SHA256",
+  "backlog_item_id": "ITEM-001",
+  "goal": "用一句话描述本 Slice 唯一目标",
+  "requirement_ids": ["R-001"],
+  "module_ids": ["MOD-001"],
+  "business_chain_ids": ["CHAIN-001"],
+  "interface_ids": [],
+  "state_machine_ids": [],
+  "transaction_boundary_ids": [],
+  "event_chain_ids": [],
+  "risk_ids": [],
+  "predecessor_green_point": null,
+  "acceptance": ["注册检查 check-id 必须通过"],
+  "owns": ["REPLACE_WITH_OWNED_PATH"],
+  "must_not_change": [],
+  "context_files": [
+    {
+      "path": "REPLACE_WITH_CONTEXT_FILE",
+      "reason": "与当前 Requirement 直接相关",
+      "priority": 1
+    }
+  ],
+  "allowed_check_ids": ["REPLACE_WITH_CHECK_ID"],
+  "unknowns": [],
+  "budget": {
+    "max_files": 12,
+    "max_bytes": 200000,
+    "max_read_events": 30
+  }
+}

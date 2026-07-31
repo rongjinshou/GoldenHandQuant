@@ -1,0 +1,6 @@
+{
+  "status": "PARTIAL_STOPPED",
+  "reason": "launcher timeout after repeated context-pack read blocks; no completion event",
+  "subagents": 0,
+  "policy_disallowed": ["Agent", "Task", "WebSearch", "WebFetch"]
+}

@@ -1,0 +1,1351 @@
+2026-07-30T18:58:07.524Z [DEBUG] MDM settings load completed in 9ms
+2026-07-30T18:58:07.538Z [DEBUG] Broken symlink or missing file encountered for settings.json at path: C:\Program Files\ClaudeCode\managed-settings.json
+2026-07-30T18:58:07.538Z [DEBUG] CA certs: Config fallback - globalEnv keys: , settingsEnv keys: none
+2026-07-30T18:58:07.539Z [DEBUG] [init] configureGlobalMTLS starting
+2026-07-30T18:58:07.539Z [DEBUG] [init] configureGlobalMTLS complete
+2026-07-30T18:58:07.539Z [DEBUG] [init] configureGlobalAgents starting
+2026-07-30T18:58:07.539Z [DEBUG] CA certs: stores=bundled,system, extraCertsPath=undefined
+2026-07-30T18:58:07.540Z [DEBUG] CA certs: Loaded 145 bundled root certificates
+2026-07-30T18:58:07.547Z [DEBUG] CA certs: Loaded 90 system CA certificates
+2026-07-30T18:58:07.547Z [DEBUG] mTLS: Creating HTTPS agent with custom certificates
+2026-07-30T18:58:07.547Z [DEBUG] [init] configureGlobalAgents complete
+2026-07-30T18:58:07.584Z [DEBUG] Using bash path: "C:\Apps\Git\bin\bash.exe"
+2026-07-30T18:58:07.584Z [DEBUG] Error log sink initialized
+2026-07-30T18:58:07.589Z [DEBUG] Applying permission update: Adding 11 allow rule(s) to destination 'projectSettings': ["Read(./**)","Edit(./**)","Write(./**)","Bash(python ./.claude/kernel/scripts/phase_exec.py:*)","Bash(python ./.claude/kernel/scripts/activate_phase.py:*)","Bash(python ./.claude/kernel/scripts/discover.py:*)","Bash(python ./.claude/kernel/scripts/bootstrap_workbench.py:*)","Bash(python ./.claude/kernel/scripts/record_baseline.py:*)","Bash(python ./.claude/kernel/scripts/evaluate_slice.py:*)","Bash(python ./.claude/kernel/scripts/validate_artifact.py:*)","Bash(python ./.claude/kernel/harness/harness.py:*)"]
+2026-07-30T18:58:07.589Z [DEBUG] Applying permission update: Adding 13 deny rule(s) to destination 'projectSettings': ["Read(./**/judge/**)","Read(./**/hidden/**)","Read(./**/reference_solution/**)","Edit(./CLAUDE.md)","Write(./CLAUDE.md)","Edit(./.claude/**)","Write(./.claude/**)","Edit(./workbench/runtime-policy.json)","Write(./workbench/runtime-policy.json)","Edit(./workbench/runs/**)","Write(./workbench/runs/**)","Edit(./workbench/candidates/**)","Write(./workbench/candidates/**)"]
+2026-07-30T18:58:07.589Z [DEBUG] Applying permission update: Adding 11 allow rule(s) to destination 'flagSettings': ["Read(./**)","Edit(./**)","Write(./**)","Bash(python ./.claude/kernel/scripts/phase_exec.py:*)","Bash(python ./.claude/kernel/scripts/activate_phase.py:*)","Bash(python ./.claude/kernel/scripts/discover.py:*)","Bash(python ./.claude/kernel/scripts/bootstrap_workbench.py:*)","Bash(python ./.claude/kernel/scripts/record_baseline.py:*)","Bash(python ./.claude/kernel/scripts/evaluate_slice.py:*)","Bash(python ./.claude/kernel/scripts/validate_artifact.py:*)","Bash(python ./.claude/kernel/harness/harness.py:*)"]
+2026-07-30T18:58:07.589Z [DEBUG] Applying permission update: Adding 13 deny rule(s) to destination 'flagSettings': ["Read(./**/judge/**)","Read(./**/hidden/**)","Read(./**/reference_solution/**)","Edit(./CLAUDE.md)","Write(./CLAUDE.md)","Edit(./.claude/**)","Write(./.claude/**)","Edit(./workbench/runtime-policy.json)","Write(./workbench/runtime-policy.json)","Edit(./workbench/runs/**)","Write(./workbench/runs/**)","Edit(./workbench/candidates/**)","Write(./workbench/candidates/**)"]
+2026-07-30T18:58:07.590Z [DEBUG] [claudeai-mcp] Disabled: API-key auth precedence active
+2026-07-30T18:58:07.590Z [DEBUG] [STARTUP] Loading MCP configs...
+2026-07-30T18:58:07.597Z [DEBUG] Loaded 2 installed plugins from C:\Users\11492\.claude\plugins\installed_plugins.json
+2026-07-30T18:58:07.598Z [DEBUG] Found 0 plugins (0 enabled, 0 disabled)
+2026-07-30T18:58:07.599Z [DEBUG] [STARTUP] Running setup()...
+2026-07-30T18:58:07.600Z [DEBUG] Loading skills from: managed=C:\Program Files\ClaudeCode\.claude\skills, user=C:\Users\11492\.claude\skills, project=[C:\Codes\Contest\AI_NE_REHEARSAL_01_FULL_KIT\experiment_lab\rounds\round-006-speed-daemon-v313-e2e\workspace\.claude\skills]
+2026-07-30T18:58:07.601Z [DEBUG] getPluginSkills: Processing 0 enabled plugins
+2026-07-30T18:58:07.601Z [DEBUG] Total plugin workflows loaded: 0
+2026-07-30T18:58:07.601Z [DEBUG] [TeammateModeSnapshot] Captured from config: auto
+2026-07-30T18:58:07.602Z [DEBUG] Broken symlink or missing file encountered for settings.json at path: C:\Program Files\ClaudeCode\managed-settings.json
+2026-07-30T18:58:07.603Z [DEBUG] Error log sink initialized
+2026-07-30T18:58:07.604Z [DEBUG] Total plugin skills loaded: 0
+2026-07-30T18:58:07.604Z [DEBUG] Total plugin commands loaded: 0
+2026-07-30T18:58:07.604Z [DEBUG] Registered 0 hooks from 0 plugins
+2026-07-30T18:58:07.605Z [DEBUG] Failed to stat directory C:\Program Files\ClaudeCode\.claude\commands: ENOENT: no such file or directory, stat 'C:\Program Files\ClaudeCode\.claude\commands'
+2026-07-30T18:58:07.605Z [DEBUG] Failed to stat directory C:\Program Files\ClaudeCode\.claude\agents: ENOENT: no such file or directory, stat 'C:\Program Files\ClaudeCode\.claude\agents'
+2026-07-30T18:58:07.607Z [DEBUG] [STARTUP] setup() completed in 8ms
+2026-07-30T18:58:07.607Z [DEBUG] Cleared CA certificates cache
+2026-07-30T18:58:07.607Z [DEBUG] Cleared mTLS configuration cache
+2026-07-30T18:58:07.608Z [DEBUG] Cleared proxy agent cache
+2026-07-30T18:58:07.608Z [DEBUG] CA certs: stores=bundled,system, extraCertsPath=undefined
+2026-07-30T18:58:07.608Z [DEBUG] CA certs: Loaded 145 bundled root certificates
+2026-07-30T18:58:07.608Z [DEBUG] CA certs: Loaded 90 system CA certificates
+2026-07-30T18:58:07.608Z [DEBUG] mTLS: Creating HTTPS agent with custom certificates
+2026-07-30T18:58:07.609Z [DEBUG] [STARTUP] Loading commands and agents...
+2026-07-30T18:58:07.609Z [DEBUG] [ToolSearch:optimistic] mode=tst, ENABLE_TOOL_SEARCH=true, result=true
+2026-07-30T18:58:07.631Z [DEBUG] Total plugin agents loaded: 0
+2026-07-30T18:58:07.633Z [DEBUG] Loaded 17 unique skills (17 unconditional, 0 conditional, managed: 0, user: 0, project: 3, additional: 0, legacy commands: 14)
+2026-07-30T18:58:07.636Z [DEBUG] getSkills returning: 17 skill dir commands, 0 plugin skills, 15 bundled skills, 0 builtin plugin skills
+2026-07-30T18:58:07.638Z [DEBUG] [STARTUP] Commands and agents loaded in 29ms
+2026-07-30T18:58:07.639Z [DEBUG] [LSP MANAGER] initializeLspServerManager() called
+2026-07-30T18:58:07.639Z [DEBUG] [LSP MANAGER] Created manager instance, state=pending
+2026-07-30T18:58:07.640Z [DEBUG] [LSP MANAGER] Starting async initialization (generation 1)
+2026-07-30T18:58:07.640Z [DEBUG] Starting background startup prefetches
+2026-07-30T18:58:07.640Z [DEBUG] [Bootstrap] Skipped: Nonessential traffic disabled
+2026-07-30T18:58:07.640Z [DEBUG] [STARTUP] MCP configs resolved in 8ms (awaited at +50ms)
+2026-07-30T18:58:07.641Z [DEBUG] Broken symlink or missing file encountered for settings.json at path: C:\Codes\Contest\AI_NE_REHEARSAL_01_FULL_KIT\experiment_lab\rounds\round-006-speed-daemon-v313-e2e\workspace\.claude\settings.local.json
+2026-07-30T18:58:07.642Z [DEBUG] All plugins already exist, skipping migration
+2026-07-30T18:58:07.642Z [DEBUG] Cleared CA certificates cache
+2026-07-30T18:58:07.642Z [DEBUG] Cleared mTLS configuration cache
+2026-07-30T18:58:07.642Z [DEBUG] Cleared proxy agent cache
+2026-07-30T18:58:07.643Z [DEBUG] CA certs: stores=bundled,system, extraCertsPath=undefined
+2026-07-30T18:58:07.643Z [DEBUG] CA certs: Loaded 145 bundled root certificates
+2026-07-30T18:58:07.643Z [DEBUG] CA certs: Loaded 90 system CA certificates
+2026-07-30T18:58:07.643Z [DEBUG] mTLS: Creating HTTPS agent with custom certificates
+2026-07-30T18:58:07.644Z [DEBUG] Total LSP servers loaded: 0
+2026-07-30T18:58:07.644Z [DEBUG] Initialized versioned plugins system with 2 plugins
+2026-07-30T18:58:07.647Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T18:58:07.647Z [DEBUG] [MCP] --mcp-config servers running fully async (nonblocking)
+2026-07-30T18:58:07.648Z [DEBUG] [MCP] claude.ai connectors running fully async (nonblocking)
+2026-07-30T18:58:07.648Z [DEBUG] [LSP SERVER MANAGER] getAllLspServers returned 0 server(s)
+2026-07-30T18:58:07.648Z [DEBUG] LSP manager initialized with 0 servers
+2026-07-30T18:58:07.649Z [DEBUG] [Perfetto] initializePerfettoTracing called, env value: undefined
+2026-07-30T18:58:07.649Z [DEBUG] [3P telemetry] isTelemetryEnabled=false (CLAUDE_CODE_ENABLE_TELEMETRY=undefined)
+2026-07-30T18:58:07.652Z [DEBUG] LSP server manager initialized successfully
+2026-07-30T18:58:07.652Z [DEBUG] LSP notification handlers registered successfully for all 0 server(s)
+2026-07-30T18:58:07.658Z [DEBUG] [auto-mode] verifyAutoModeGateAccess: enabledState=opt-in disabledBySettings=false model=mimo-v2.5-pro[1m] modelSupported=true disableFastModeBreakerFires=false carouselAvailable=true canEnterAuto=true
+2026-07-30T18:58:07.666Z [WARN] [3P telemetry] Event dropped (no event logger initialized): hook_registered
+2026-07-30T18:58:07.667Z [DEBUG] Plugin autoupdate: skipped (auto-updater disabled)
+2026-07-30T18:58:07.668Z [DEBUG] [ScheduledTasks] scheduler start() — enabled=false, hasTasks=false
+2026-07-30T18:58:07.672Z [DEBUG] installPluginsForHeadless: starting
+2026-07-30T18:58:07.672Z [DEBUG] installPluginsForHeadless: no marketplaces declared
+2026-07-30T18:58:07.736Z [DEBUG] Watching for changes in skill/command directories: C:\Users\11492\.claude\skills, C:\Codes\Contest\AI_NE_REHEARSAL_01_FULL_KIT\experiment_lab\rounds\round-006-speed-daemon-v313-e2e\workspace\.claude\skills, C:\Codes\Contest\AI_NE_REHEARSAL_01_FULL_KIT\experiment_lab\rounds\round-006-speed-daemon-v313-e2e\workspace\.claude\commands, C:\Codes\Contest\AI_NE_REHEARSAL_01_FULL_KIT\experiment_lab\rounds\round-006-speed-daemon-v313-e2e\workspace\.claude\agents...
+2026-07-30T18:58:07.737Z [DEBUG] Watching for changes in setting files C:\Users\11492\.claude\settings.json, C:\Codes\Contest\AI_NE_REHEARSAL_01_FULL_KIT\experiment_lab\rounds\round-006-speed-daemon-v313-e2e\workspace\.claude\settings.json, C:\Codes\Contest\AI_NE_REHEARSAL_01_FULL_KIT\experiment_lab\rounds\round-006-speed-daemon-v313-e2e\workspace\.claude\settings.local.json...
+2026-07-30T18:58:07.767Z [DEBUG] LSP Diagnostics: getLSPDiagnosticAttachments called
+2026-07-30T18:58:07.767Z [DEBUG] LSP Diagnostics: Checking registry - 0 pending
+2026-07-30T18:58:07.767Z [DEBUG] Hooks: Found 0 total hooks in registry
+2026-07-30T18:58:07.767Z [DEBUG] Hooks: checkForNewResponses returning 0 responses
+2026-07-30T18:58:07.772Z [DEBUG] Git remote URL: null
+2026-07-30T18:58:07.772Z [DEBUG] No git remote URL found
+2026-07-30T18:58:07.774Z [DEBUG] Ripgrep first use test: PASSED (mode=embedded, path=C:\Users\11492\AppData\Roaming\npm\node_modules\@anthropic-ai\claude-code\bin\claude.exe)
+2026-07-30T18:58:07.780Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T18:58:07.782Z [DEBUG] Tool search disabled: ToolSearchTool is not available (may have been disallowed via disallowedTools).
+2026-07-30T18:58:07.785Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.159.c35; cc_entrypoint=sdk-cli; cch=00000;
+2026-07-30T18:58:07.785Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T18:58:07.786Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T18:58:07.786Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-07-30T18:58:07.787Z [DEBUG] [API:auth] OAuth token check starting
+2026-07-30T18:58:07.787Z [DEBUG] [API:auth] OAuth token check complete
+2026-07-30T18:58:07.788Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T18:58:07.788Z [DEBUG] [API:timing] dispatching to firstParty model=mimo-v2.5-pro[1m]
+2026-07-30T18:58:07.789Z [DEBUG] [API REQUEST] /anthropic/v1/messages source=sdk
+2026-07-30T18:58:08.601Z [DEBUG] Stream started - received first chunk
+2026-07-30T18:58:08.601Z [DEBUG] [API:timing] first byte after 813ms
+2026-07-30T18:58:09.509Z [DEBUG] Hook output does not start with {, treating as plain text
+2026-07-30T18:58:09.511Z [INFO] [Stall] tool_dispatch_start tool=Read toolUseId=call_901e09a8a79a4f1aaec6bea4 permissionDecisionMs=2
+2026-07-30T18:58:09.513Z [INFO] [Stall] tool_dispatch_end tool=Read toolUseId=call_901e09a8a79a4f1aaec6bea4 outcome=ok durationMs=2
+2026-07-30T18:58:09.575Z [DEBUG] Hook output does not start with {, treating as plain text
+2026-07-30T18:58:10.157Z [DEBUG] Hook output does not start with {, treating as plain text
+2026-07-30T18:58:10.158Z [INFO] [Stall] tool_dispatch_start tool=Read toolUseId=call_77e41ccef4164d5ca8991278 permissionDecisionMs=1
+2026-07-30T18:58:10.159Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-07-30T18:58:10.159Z [DEBUG] [API:auth] OAuth token check starting
+2026-07-30T18:58:10.159Z [DEBUG] [API:auth] OAuth token check complete
+2026-07-30T18:58:10.160Z [DEBUG] [API REQUEST] /anthropic/v1/messages/count_tokens source=count_tokens
+2026-07-30T18:58:10.520Z [ERROR] "countTokens API call failed: 404 <html>\r\n<head><title>404 Not Found</title></head>\r\n<body>\r\n<center><h1>404 Not Found</h1></center>\r\n<hr><center>openresty</center>\r\n</body>\r\n</html>\r\n"
+2026-07-30T18:58:10.520Z [INFO] [Stall] tool_dispatch_end tool=Read toolUseId=call_77e41ccef4164d5ca8991278 outcome=ok durationMs=362
+2026-07-30T18:58:10.583Z [DEBUG] Hook output does not start with {, treating as plain text
+2026-07-30T18:58:10.777Z [DEBUG] Hook output does not start with {, treating as plain text
+2026-07-30T18:58:10.779Z [INFO] [Stall] tool_dispatch_start tool=Read toolUseId=call_f89890eceea74008a84f0f78 permissionDecisionMs=1
+2026-07-30T18:58:10.780Z [INFO] [Stall] tool_dispatch_end tool=Read toolUseId=call_f89890eceea74008a84f0f78 outcome=ok durationMs=1
+2026-07-30T18:58:10.845Z [DEBUG] Hook output does not start with {, treating as plain text
+2026-07-30T18:58:11.402Z [DEBUG] Hook output does not start with {, treating as plain text
+2026-07-30T18:58:11.403Z [INFO] [Stall] tool_dispatch_start tool=Read toolUseId=call_59a8f2a7fdcd436b83d8d17a permissionDecisionMs=1
+2026-07-30T18:58:11.404Z [INFO] [Stall] tool_dispatch_end tool=Read toolUseId=call_59a8f2a7fdcd436b83d8d17a outcome=ok durationMs=1
+2026-07-30T18:58:11.467Z [DEBUG] Hook output does not start with {, treating as plain text
+2026-07-30T18:58:12.027Z [DEBUG] Hook output does not start with {, treating as plain text
+2026-07-30T18:58:12.029Z [INFO] [Stall] tool_dispatch_start tool=Read toolUseId=call_f59065cdaa2541618c138ba3 permissionDecisionMs=1
+2026-07-30T18:58:12.029Z [INFO] [Stall] tool_dispatch_end tool=Read toolUseId=call_f59065cdaa2541618c138ba3 outcome=ok durationMs=0
+2026-07-30T18:58:12.094Z [DEBUG] Hook output does not start with {, treating as plain text
+2026-07-30T18:58:12.098Z [DEBUG] LSP Diagnostics: getLSPDiagnosticAttachments called
+2026-07-30T18:58:12.098Z [DEBUG] LSP Diagnostics: Checking registry - 0 pending
+2026-07-30T18:58:12.098Z [DEBUG] Hooks: Found 0 total hooks in registry
+2026-07-30T18:58:12.098Z [DEBUG] Hooks: checkForNewResponses returning 0 responses
+2026-07-30T18:58:12.104Z [DEBUG] Tool search disabled: ToolSearchTool is not available (may have been disallowed via disallowedTools).
+2026-07-30T18:58:12.105Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.159.c35; cc_entrypoint=sdk-cli; cch=00000;
+2026-07-30T18:58:12.105Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T18:58:12.105Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T18:58:12.106Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-07-30T18:58:12.106Z [DEBUG] [API:auth] OAuth token check starting
+2026-07-30T18:58:12.106Z [DEBUG] [API:auth] OAuth token check complete
+2026-07-30T18:58:12.106Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T18:58:12.107Z [DEBUG] [API:timing] dispatching to firstParty model=mimo-v2.5-pro[1m]
+2026-07-30T18:58:12.107Z [DEBUG] [API REQUEST] /anthropic/v1/messages source=sdk
+2026-07-30T18:58:13.308Z [DEBUG] Stream started - received first chunk
+2026-07-30T18:58:13.308Z [DEBUG] [API:timing] first byte after 1202ms
+2026-07-30T18:58:16.331Z [DEBUG] Hook output does not start with {, treating as plain text
+2026-07-30T18:58:16.332Z [DEBUG] "Hook PreToolUse:Bash (PreToolUse) error:\n[pre-bash] BLOCKED: 只允许确定性内核包装命令；不允许管道、串联、重定向或任意 Shell\r\n"
+2026-07-30T18:58:16.332Z [DEBUG] Hook denied tool use for Bash
+2026-07-30T18:58:16.332Z [DEBUG] Bash tool permission denied
+2026-07-30T18:58:18.096Z [DEBUG] LSP Diagnostics: getLSPDiagnosticAttachments called
+2026-07-30T18:58:18.097Z [DEBUG] LSP Diagnostics: Checking registry - 0 pending
+2026-07-30T18:58:18.097Z [DEBUG] Hooks: Found 0 total hooks in registry
+2026-07-30T18:58:18.097Z [DEBUG] Hooks: checkForNewResponses returning 0 responses
+2026-07-30T18:58:18.098Z [DEBUG] Tool search disabled: ToolSearchTool is not available (may have been disallowed via disallowedTools).
+2026-07-30T18:58:18.098Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.159.c35; cc_entrypoint=sdk-cli; cch=00000;
+2026-07-30T18:58:18.099Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T18:58:18.099Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T18:58:18.099Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-07-30T18:58:18.099Z [DEBUG] [API:auth] OAuth token check starting
+2026-07-30T18:58:18.100Z [DEBUG] [API:auth] OAuth token check complete
+2026-07-30T18:58:18.100Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T18:58:18.100Z [DEBUG] [API:timing] dispatching to firstParty model=mimo-v2.5-pro[1m]
+2026-07-30T18:58:18.101Z [DEBUG] [API REQUEST] /anthropic/v1/messages source=sdk
+2026-07-30T18:58:19.051Z [DEBUG] Stream started - received first chunk
+2026-07-30T18:58:19.051Z [DEBUG] [API:timing] first byte after 951ms
+2026-07-30T18:58:20.257Z [DEBUG] Hook output does not start with {, treating as plain text
+2026-07-30T18:58:20.258Z [DEBUG] "Hook PreToolUse:Read (PreToolUse) error:\n[pre-read] BLOCKED: 读取超出 Context Pack: C:\\Codes\\Contest\\AI_NE_REHEARSAL_01_FULL_KIT\\experiment_lab\\rounds\\round-006-speed-daemon-v313-e2e\\workspace\\.claude\\hooks\\guard_bash.py\r\n"
+2026-07-30T18:58:20.258Z [DEBUG] Hook denied tool use for Read
+2026-07-30T18:58:20.258Z [DEBUG] Read tool permission denied
+2026-07-30T18:58:20.916Z [DEBUG] Hook output does not start with {, treating as plain text
+2026-07-30T18:58:20.916Z [DEBUG] "Hook PreToolUse:Glob (PreToolUse) error:\n[pre-read] BLOCKED: 读取超出 Context Pack: C:\\Codes\\Contest\\AI_NE_REHEARSAL_01_FULL_KIT\\experiment_lab\\rounds\\round-006-speed-daemon-v313-e2e\\workspace\r\n"
+2026-07-30T18:58:20.916Z [DEBUG] Hook denied tool use for Glob
+2026-07-30T18:58:20.916Z [DEBUG] Glob tool permission denied
+2026-07-30T18:58:20.981Z [DEBUG] LSP Diagnostics: getLSPDiagnosticAttachments called
+2026-07-30T18:58:20.981Z [DEBUG] LSP Diagnostics: Checking registry - 0 pending
+2026-07-30T18:58:20.982Z [DEBUG] Hooks: Found 0 total hooks in registry
+2026-07-30T18:58:20.982Z [DEBUG] Hooks: checkForNewResponses returning 0 responses
+2026-07-30T18:58:20.982Z [DEBUG] Tool search disabled: ToolSearchTool is not available (may have been disallowed via disallowedTools).
+2026-07-30T18:58:20.983Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.159.c35; cc_entrypoint=sdk-cli; cch=00000;
+2026-07-30T18:58:20.983Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T18:58:20.983Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T18:58:20.984Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-07-30T18:58:20.984Z [DEBUG] [API:auth] OAuth token check starting
+2026-07-30T18:58:20.986Z [DEBUG] [API:auth] OAuth token check complete
+2026-07-30T18:58:20.986Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T18:58:20.986Z [DEBUG] [API:timing] dispatching to firstParty model=mimo-v2.5-pro[1m]
+2026-07-30T18:58:20.987Z [DEBUG] [API REQUEST] /anthropic/v1/messages source=sdk
+2026-07-30T18:58:22.801Z [DEBUG] Stream started - received first chunk
+2026-07-30T18:58:22.801Z [DEBUG] [API:timing] first byte after 1815ms
+2026-07-30T18:58:24.188Z [DEBUG] Hook output does not start with {, treating as plain text
+2026-07-30T18:58:24.189Z [DEBUG] "Hook PreToolUse:Read (PreToolUse) error:\n[pre-read] BLOCKED: 读取超出 Context Pack: C:\\Codes\\Contest\\AI_NE_REHEARSAL_01_FULL_KIT\\experiment_lab\\rounds\\round-006-speed-daemon-v313-e2e\\workspace\\workbench\\active\r\n"
+2026-07-30T18:58:24.189Z [DEBUG] Hook denied tool use for Read
+2026-07-30T18:58:24.189Z [DEBUG] Read tool permission denied
+2026-07-30T18:58:24.196Z [DEBUG] LSP Diagnostics: getLSPDiagnosticAttachments called
+2026-07-30T18:58:24.196Z [DEBUG] LSP Diagnostics: Checking registry - 0 pending
+2026-07-30T18:58:24.196Z [DEBUG] Hooks: Found 0 total hooks in registry
+2026-07-30T18:58:24.196Z [DEBUG] Hooks: checkForNewResponses returning 0 responses
+2026-07-30T18:58:24.197Z [DEBUG] Tool search disabled: ToolSearchTool is not available (may have been disallowed via disallowedTools).
+2026-07-30T18:58:24.198Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.159.c35; cc_entrypoint=sdk-cli; cch=00000;
+2026-07-30T18:58:24.198Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T18:58:24.198Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T18:58:24.198Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-07-30T18:58:24.199Z [DEBUG] [API:auth] OAuth token check starting
+2026-07-30T18:58:24.199Z [DEBUG] [API:auth] OAuth token check complete
+2026-07-30T18:58:24.199Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T18:58:24.199Z [DEBUG] [API:timing] dispatching to firstParty model=mimo-v2.5-pro[1m]
+2026-07-30T18:58:24.200Z [DEBUG] [API REQUEST] /anthropic/v1/messages source=sdk
+2026-07-30T18:58:25.616Z [DEBUG] Stream started - received first chunk
+2026-07-30T18:58:25.616Z [DEBUG] [API:timing] first byte after 1417ms
+2026-07-30T18:58:27.257Z [DEBUG] Hook output does not start with {, treating as plain text
+2026-07-30T18:58:27.263Z [INFO] [Stall] tool_dispatch_start tool=Bash toolUseId=call_dce6060a48634963ac6fa5e3 permissionDecisionMs=2
+2026-07-30T18:58:27.265Z [DEBUG] Creating shell snapshot for bash (C:\Apps\Git\bin\bash.exe)
+2026-07-30T18:58:27.265Z [DEBUG] Looking for shell config file: C:\Users\11492\.bashrc
+2026-07-30T18:58:27.269Z [DEBUG] Shell config file not found: C:\Users\11492\.bashrc, creating snapshot with Claude Code defaults only
+2026-07-30T18:58:27.269Z [DEBUG] Snapshots directory: C:\Users\11492\.claude\shell-snapshots
+2026-07-30T18:58:27.301Z [DEBUG] Spawn-env probe captured 71 keys
+2026-07-30T18:58:27.507Z [DEBUG] Creating snapshot at: C:\Users\11492\.claude\shell-snapshots\snapshot-bash-1785437907269-th7kwy.sh
+2026-07-30T18:58:27.507Z [DEBUG] Execution timeout: 10000ms
+2026-07-30T18:58:27.750Z [DEBUG] Shell snapshot created successfully (1889 bytes)
+2026-07-30T18:58:27.751Z [DEBUG] No session environment scripts found
+2026-07-30T18:58:27.751Z [DEBUG] Spawning shell without login (-l flag skipped)
+2026-07-30T18:58:27.852Z [WARN] [Stall] tool_dispatch_end tool=Bash toolUseId=call_dce6060a48634963ac6fa5e3 outcome=error durationMs=589
+2026-07-30T18:58:27.852Z [DEBUG] Bash tool error (589ms): Shell command failed
+2026-07-30T18:58:27.854Z [DEBUG] LSP Diagnostics: getLSPDiagnosticAttachments called
+2026-07-30T18:58:27.854Z [DEBUG] LSP Diagnostics: Checking registry - 0 pending
+2026-07-30T18:58:27.855Z [DEBUG] Hooks: Found 0 total hooks in registry
+2026-07-30T18:58:27.855Z [DEBUG] Hooks: checkForNewResponses returning 0 responses
+2026-07-30T18:58:27.855Z [DEBUG] Tool search disabled: ToolSearchTool is not available (may have been disallowed via disallowedTools).
+2026-07-30T18:58:27.856Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.159.c35; cc_entrypoint=sdk-cli; cch=00000;
+2026-07-30T18:58:27.856Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T18:58:27.856Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T18:58:27.857Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-07-30T18:58:27.857Z [DEBUG] [API:auth] OAuth token check starting
+2026-07-30T18:58:27.857Z [DEBUG] [API:auth] OAuth token check complete
+2026-07-30T18:58:27.857Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T18:58:27.858Z [DEBUG] [API:timing] dispatching to firstParty model=mimo-v2.5-pro[1m]
+2026-07-30T18:58:27.858Z [DEBUG] [API REQUEST] /anthropic/v1/messages source=sdk
+2026-07-30T18:58:30.853Z [DEBUG] Stream started - received first chunk
+2026-07-30T18:58:30.853Z [DEBUG] [API:timing] first byte after 2996ms
+2026-07-30T18:58:42.966Z [DEBUG] Hook output does not start with {, treating as plain text
+2026-07-30T18:58:42.966Z [DEBUG] "Hook PreToolUse:Bash (PreToolUse) error:\n[pre-bash] BLOCKED: 只允许确定性内核包装命令；不允许管道、串联、重定向或任意 Shell\r\n"
+2026-07-30T18:58:42.967Z [DEBUG] Hook denied tool use for Bash
+2026-07-30T18:58:42.967Z [DEBUG] Bash tool permission denied
+2026-07-30T18:58:42.998Z [DEBUG] LSP Diagnostics: getLSPDiagnosticAttachments called
+2026-07-30T18:58:42.998Z [DEBUG] LSP Diagnostics: Checking registry - 0 pending
+2026-07-30T18:58:42.999Z [DEBUG] Hooks: Found 0 total hooks in registry
+2026-07-30T18:58:42.999Z [DEBUG] Hooks: checkForNewResponses returning 0 responses
+2026-07-30T18:58:43.000Z [DEBUG] Tool search disabled: ToolSearchTool is not available (may have been disallowed via disallowedTools).
+2026-07-30T18:58:43.000Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.159.c35; cc_entrypoint=sdk-cli; cch=00000;
+2026-07-30T18:58:43.001Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T18:58:43.001Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T18:58:43.002Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-07-30T18:58:43.002Z [DEBUG] [API:auth] OAuth token check starting
+2026-07-30T18:58:43.002Z [DEBUG] [API:auth] OAuth token check complete
+2026-07-30T18:58:43.002Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T18:58:43.003Z [DEBUG] [API:timing] dispatching to firstParty model=mimo-v2.5-pro[1m]
+2026-07-30T18:58:43.003Z [DEBUG] [API REQUEST] /anthropic/v1/messages source=sdk
+2026-07-30T18:58:43.870Z [DEBUG] Stream started - received first chunk
+2026-07-30T18:58:43.870Z [DEBUG] [API:timing] first byte after 868ms
+2026-07-30T18:58:44.814Z [DEBUG] Hook output does not start with {, treating as plain text
+2026-07-30T18:58:44.815Z [DEBUG] "Hook PreToolUse:Bash (PreToolUse) error:\n[pre-bash] BLOCKED: 只允许确定性内核包装命令；不允许管道、串联、重定向或任意 Shell\r\n"
+2026-07-30T18:58:44.815Z [DEBUG] Hook denied tool use for Bash
+2026-07-30T18:58:44.815Z [DEBUG] Bash tool permission denied
+2026-07-30T18:58:44.864Z [DEBUG] LSP Diagnostics: getLSPDiagnosticAttachments called
+2026-07-30T18:58:44.864Z [DEBUG] LSP Diagnostics: Checking registry - 0 pending
+2026-07-30T18:58:44.864Z [DEBUG] Hooks: Found 0 total hooks in registry
+2026-07-30T18:58:44.865Z [DEBUG] Hooks: checkForNewResponses returning 0 responses
+2026-07-30T18:58:44.866Z [DEBUG] Tool search disabled: ToolSearchTool is not available (may have been disallowed via disallowedTools).
+2026-07-30T18:58:44.866Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.159.c35; cc_entrypoint=sdk-cli; cch=00000;
+2026-07-30T18:58:44.866Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T18:58:44.867Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T18:58:44.867Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-07-30T18:58:44.867Z [DEBUG] [API:auth] OAuth token check starting
+2026-07-30T18:58:44.867Z [DEBUG] [API:auth] OAuth token check complete
+2026-07-30T18:58:44.868Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T18:58:44.868Z [DEBUG] [API:timing] dispatching to firstParty model=mimo-v2.5-pro[1m]
+2026-07-30T18:58:44.869Z [DEBUG] [API REQUEST] /anthropic/v1/messages source=sdk
+2026-07-30T18:58:46.364Z [DEBUG] Stream started - received first chunk
+2026-07-30T18:58:46.364Z [DEBUG] [API:timing] first byte after 1497ms
+2026-07-30T18:58:48.355Z [DEBUG] Hook output does not start with {, treating as plain text
+2026-07-30T18:58:48.357Z [INFO] [Stall] tool_dispatch_start tool=Bash toolUseId=call_4274eefe342c42069f1a0e25 permissionDecisionMs=1
+2026-07-30T18:58:48.358Z [DEBUG] Spawning shell without login (-l flag skipped)
+2026-07-30T18:58:48.455Z [INFO] [Stall] tool_dispatch_end tool=Bash toolUseId=call_4274eefe342c42069f1a0e25 outcome=ok durationMs=98
+2026-07-30T18:58:48.519Z [DEBUG] Hook output does not start with {, treating as plain text
+2026-07-30T18:58:48.910Z [DEBUG] Hook output does not start with {, treating as plain text
+2026-07-30T18:58:48.912Z [INFO] [Stall] tool_dispatch_start tool=Bash toolUseId=call_bae7d6745ace462288c69b3d permissionDecisionMs=1
+2026-07-30T18:58:48.913Z [DEBUG] Spawning shell without login (-l flag skipped)
+2026-07-30T18:58:49.013Z [INFO] [Stall] tool_dispatch_end tool=Bash toolUseId=call_bae7d6745ace462288c69b3d outcome=ok durationMs=101
+2026-07-30T18:58:49.074Z [DEBUG] Hook output does not start with {, treating as plain text
+2026-07-30T18:58:49.077Z [DEBUG] LSP Diagnostics: getLSPDiagnosticAttachments called
+2026-07-30T18:58:49.077Z [DEBUG] LSP Diagnostics: Checking registry - 0 pending
+2026-07-30T18:58:49.077Z [DEBUG] Hooks: Found 0 total hooks in registry
+2026-07-30T18:58:49.077Z [DEBUG] Hooks: checkForNewResponses returning 0 responses
+2026-07-30T18:58:49.078Z [DEBUG] Tool search disabled: ToolSearchTool is not available (may have been disallowed via disallowedTools).
+2026-07-30T18:58:49.078Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.159.c35; cc_entrypoint=sdk-cli; cch=00000;
+2026-07-30T18:58:49.079Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T18:58:49.079Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T18:58:49.079Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-07-30T18:58:49.079Z [DEBUG] [API:auth] OAuth token check starting
+2026-07-30T18:58:49.080Z [DEBUG] [API:auth] OAuth token check complete
+2026-07-30T18:58:49.080Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T18:58:49.080Z [DEBUG] [API:timing] dispatching to firstParty model=mimo-v2.5-pro[1m]
+2026-07-30T18:58:49.081Z [DEBUG] [API REQUEST] /anthropic/v1/messages source=sdk
+2026-07-30T18:58:50.157Z [DEBUG] Stream started - received first chunk
+2026-07-30T18:58:50.157Z [DEBUG] [API:timing] first byte after 1077ms
+2026-07-30T18:58:51.447Z [DEBUG] Hook output does not start with {, treating as plain text
+2026-07-30T18:58:51.447Z [DEBUG] "Hook PreToolUse:Bash (PreToolUse) error:\n[pre-bash] BLOCKED: 只允许确定性内核包装命令；不允许管道、串联、重定向或任意 Shell\r\n"
+2026-07-30T18:58:51.447Z [DEBUG] Hook denied tool use for Bash
+2026-07-30T18:58:51.448Z [DEBUG] Bash tool permission denied
+2026-07-30T18:58:52.125Z [DEBUG] LSP Diagnostics: getLSPDiagnosticAttachments called
+2026-07-30T18:58:52.125Z [DEBUG] LSP Diagnostics: Checking registry - 0 pending
+2026-07-30T18:58:52.126Z [DEBUG] Hooks: Found 0 total hooks in registry
+2026-07-30T18:58:52.126Z [DEBUG] Hooks: checkForNewResponses returning 0 responses
+2026-07-30T18:58:52.127Z [DEBUG] Tool search disabled: ToolSearchTool is not available (may have been disallowed via disallowedTools).
+2026-07-30T18:58:52.128Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.159.c35; cc_entrypoint=sdk-cli; cch=00000;
+2026-07-30T18:58:52.128Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T18:58:52.128Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T18:58:52.128Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-07-30T18:58:52.129Z [DEBUG] [API:auth] OAuth token check starting
+2026-07-30T18:58:52.129Z [DEBUG] [API:auth] OAuth token check complete
+2026-07-30T18:58:52.129Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T18:58:52.129Z [DEBUG] [API:timing] dispatching to firstParty model=mimo-v2.5-pro[1m]
+2026-07-30T18:58:52.130Z [DEBUG] [API REQUEST] /anthropic/v1/messages source=sdk
+2026-07-30T18:58:53.138Z [DEBUG] Stream started - received first chunk
+2026-07-30T18:58:53.138Z [DEBUG] [API:timing] first byte after 1009ms
+2026-07-30T18:58:54.383Z [DEBUG] Hook output does not start with {, treating as plain text
+2026-07-30T18:58:54.385Z [INFO] [Stall] tool_dispatch_start tool=Bash toolUseId=call_beb366ba827e4f63be3afe4b permissionDecisionMs=1
+2026-07-30T18:58:54.385Z [DEBUG] Spawning shell without login (-l flag skipped)
+2026-07-30T18:58:54.490Z [WARN] [Stall] tool_dispatch_end tool=Bash toolUseId=call_beb366ba827e4f63be3afe4b outcome=error durationMs=105
+2026-07-30T18:58:54.491Z [DEBUG] Bash tool error (105ms): Shell command failed
+2026-07-30T18:58:55.071Z [DEBUG] LSP Diagnostics: getLSPDiagnosticAttachments called
+2026-07-30T18:58:55.071Z [DEBUG] LSP Diagnostics: Checking registry - 0 pending
+2026-07-30T18:58:55.071Z [DEBUG] Hooks: Found 0 total hooks in registry
+2026-07-30T18:58:55.071Z [DEBUG] Hooks: checkForNewResponses returning 0 responses
+2026-07-30T18:58:55.072Z [DEBUG] Tool search disabled: ToolSearchTool is not available (may have been disallowed via disallowedTools).
+2026-07-30T18:58:55.073Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.159.c35; cc_entrypoint=sdk-cli; cch=00000;
+2026-07-30T18:58:55.073Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T18:58:55.073Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T18:58:55.074Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-07-30T18:58:55.074Z [DEBUG] [API:auth] OAuth token check starting
+2026-07-30T18:58:55.076Z [DEBUG] [API:auth] OAuth token check complete
+2026-07-30T18:58:55.077Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T18:58:55.077Z [DEBUG] [API:timing] dispatching to firstParty model=mimo-v2.5-pro[1m]
+2026-07-30T18:58:55.077Z [DEBUG] [API REQUEST] /anthropic/v1/messages source=sdk
+2026-07-30T18:58:56.077Z [DEBUG] Stream started - received first chunk
+2026-07-30T18:58:56.077Z [DEBUG] [API:timing] first byte after 1001ms
+2026-07-30T18:59:07.124Z [DEBUG] Edit tool validation error: File has been modified since read, either by the user or by a linter. Read it again before attempting to write it.
+2026-07-30T18:59:07.262Z [DEBUG] LSP Diagnostics: getLSPDiagnosticAttachments called
+2026-07-30T18:59:07.262Z [DEBUG] LSP Diagnostics: Checking registry - 0 pending
+2026-07-30T18:59:07.262Z [DEBUG] Hooks: Found 0 total hooks in registry
+2026-07-30T18:59:07.262Z [DEBUG] Hooks: checkForNewResponses returning 0 responses
+2026-07-30T18:59:07.264Z [DEBUG] Tool search disabled: ToolSearchTool is not available (may have been disallowed via disallowedTools).
+2026-07-30T18:59:07.264Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.159.c35; cc_entrypoint=sdk-cli; cch=00000;
+2026-07-30T18:59:07.265Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T18:59:07.265Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T18:59:07.265Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-07-30T18:59:07.265Z [DEBUG] [API:auth] OAuth token check starting
+2026-07-30T18:59:07.266Z [DEBUG] [API:auth] OAuth token check complete
+2026-07-30T18:59:07.266Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T18:59:07.266Z [DEBUG] [API:timing] dispatching to firstParty model=mimo-v2.5-pro[1m]
+2026-07-30T18:59:07.267Z [DEBUG] [API REQUEST] /anthropic/v1/messages source=sdk
+2026-07-30T18:59:07.797Z [DEBUG] [skills] idle — switching poll interval to 30000ms
+2026-07-30T18:59:08.149Z [DEBUG] Stream started - received first chunk
+2026-07-30T18:59:08.149Z [DEBUG] [API:timing] first byte after 883ms
+2026-07-30T18:59:09.049Z [DEBUG] Hook output does not start with {, treating as plain text
+2026-07-30T18:59:09.051Z [INFO] [Stall] tool_dispatch_start tool=Read toolUseId=call_7c8e47cdebe84438bc826f7c permissionDecisionMs=1
+2026-07-30T18:59:09.052Z [INFO] [Stall] tool_dispatch_end tool=Read toolUseId=call_7c8e47cdebe84438bc826f7c outcome=ok durationMs=1
+2026-07-30T18:59:09.114Z [DEBUG] Hook output does not start with {, treating as plain text
+2026-07-30T18:59:09.118Z [DEBUG] LSP Diagnostics: getLSPDiagnosticAttachments called
+2026-07-30T18:59:09.118Z [DEBUG] LSP Diagnostics: Checking registry - 0 pending
+2026-07-30T18:59:09.119Z [DEBUG] Hooks: Found 0 total hooks in registry
+2026-07-30T18:59:09.119Z [DEBUG] Hooks: checkForNewResponses returning 0 responses
+2026-07-30T18:59:09.121Z [DEBUG] Tool search disabled: ToolSearchTool is not available (may have been disallowed via disallowedTools).
+2026-07-30T18:59:09.121Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.159.c35; cc_entrypoint=sdk-cli; cch=00000;
+2026-07-30T18:59:09.122Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T18:59:09.122Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T18:59:09.122Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-07-30T18:59:09.122Z [DEBUG] [API:auth] OAuth token check starting
+2026-07-30T18:59:09.123Z [DEBUG] [API:auth] OAuth token check complete
+2026-07-30T18:59:09.123Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T18:59:09.123Z [DEBUG] [API:timing] dispatching to firstParty model=mimo-v2.5-pro[1m]
+2026-07-30T18:59:09.124Z [DEBUG] [API REQUEST] /anthropic/v1/messages source=sdk
+2026-07-30T18:59:10.805Z [DEBUG] Stream started - received first chunk
+2026-07-30T18:59:10.805Z [DEBUG] [API:timing] first byte after 1682ms
+2026-07-30T18:59:34.200Z [DEBUG] Write tool validation error: File has been modified since read, either by the user or by a linter. Read it again before attempting to write it.
+2026-07-30T18:59:34.276Z [DEBUG] LSP Diagnostics: getLSPDiagnosticAttachments called
+2026-07-30T18:59:34.277Z [DEBUG] LSP Diagnostics: Checking registry - 0 pending
+2026-07-30T18:59:34.277Z [DEBUG] Hooks: Found 0 total hooks in registry
+2026-07-30T18:59:34.277Z [DEBUG] Hooks: checkForNewResponses returning 0 responses
+2026-07-30T18:59:34.278Z [DEBUG] Tool search disabled: ToolSearchTool is not available (may have been disallowed via disallowedTools).
+2026-07-30T18:59:34.279Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.159.c35; cc_entrypoint=sdk-cli; cch=00000;
+2026-07-30T18:59:34.279Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T18:59:34.279Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T18:59:34.279Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-07-30T18:59:34.279Z [DEBUG] [API:auth] OAuth token check starting
+2026-07-30T18:59:34.280Z [DEBUG] [API:auth] OAuth token check complete
+2026-07-30T18:59:34.280Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T18:59:34.280Z [DEBUG] [API:timing] dispatching to firstParty model=mimo-v2.5-pro[1m]
+2026-07-30T18:59:34.281Z [DEBUG] [API REQUEST] /anthropic/v1/messages source=sdk
+2026-07-30T18:59:35.341Z [DEBUG] Stream started - received first chunk
+2026-07-30T18:59:35.341Z [DEBUG] [API:timing] first byte after 1061ms
+2026-07-30T18:59:36.291Z [DEBUG] Hook output does not start with {, treating as plain text
+2026-07-30T18:59:36.293Z [INFO] [Stall] tool_dispatch_start tool=Read toolUseId=call_1254f7e0789b4d8796653a94 permissionDecisionMs=1
+2026-07-30T18:59:36.294Z [INFO] [Stall] tool_dispatch_end tool=Read toolUseId=call_1254f7e0789b4d8796653a94 outcome=ok durationMs=1
+2026-07-30T18:59:36.356Z [DEBUG] Hook output does not start with {, treating as plain text
+2026-07-30T18:59:36.367Z [DEBUG] LSP Diagnostics: getLSPDiagnosticAttachments called
+2026-07-30T18:59:36.367Z [DEBUG] LSP Diagnostics: Checking registry - 0 pending
+2026-07-30T18:59:36.368Z [DEBUG] Hooks: Found 0 total hooks in registry
+2026-07-30T18:59:36.368Z [DEBUG] Hooks: checkForNewResponses returning 0 responses
+2026-07-30T18:59:36.369Z [DEBUG] Tool search disabled: ToolSearchTool is not available (may have been disallowed via disallowedTools).
+2026-07-30T18:59:36.370Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.159.c35; cc_entrypoint=sdk-cli; cch=00000;
+2026-07-30T18:59:36.370Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T18:59:36.370Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T18:59:36.371Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-07-30T18:59:36.371Z [DEBUG] [API:auth] OAuth token check starting
+2026-07-30T18:59:36.373Z [DEBUG] [API:auth] OAuth token check complete
+2026-07-30T18:59:36.374Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T18:59:36.374Z [DEBUG] [API:timing] dispatching to firstParty model=mimo-v2.5-pro[1m]
+2026-07-30T18:59:36.374Z [DEBUG] [API REQUEST] /anthropic/v1/messages source=sdk
+2026-07-30T18:59:38.143Z [DEBUG] Stream started - received first chunk
+2026-07-30T18:59:38.143Z [DEBUG] [API:timing] first byte after 1770ms
+2026-07-30T18:59:55.368Z [DEBUG] Write tool validation error: File has been modified since read, either by the user or by a linter. Read it again before attempting to write it.
+2026-07-30T18:59:55.458Z [DEBUG] LSP Diagnostics: getLSPDiagnosticAttachments called
+2026-07-30T18:59:55.458Z [DEBUG] LSP Diagnostics: Checking registry - 0 pending
+2026-07-30T18:59:55.458Z [DEBUG] Hooks: Found 0 total hooks in registry
+2026-07-30T18:59:55.459Z [DEBUG] Hooks: checkForNewResponses returning 0 responses
+2026-07-30T18:59:55.460Z [DEBUG] Tool search disabled: ToolSearchTool is not available (may have been disallowed via disallowedTools).
+2026-07-30T18:59:55.461Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.159.c35; cc_entrypoint=sdk-cli; cch=00000;
+2026-07-30T18:59:55.461Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T18:59:55.462Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T18:59:55.462Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-07-30T18:59:55.462Z [DEBUG] [API:auth] OAuth token check starting
+2026-07-30T18:59:55.463Z [DEBUG] [API:auth] OAuth token check complete
+2026-07-30T18:59:55.463Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T18:59:55.463Z [DEBUG] [API:timing] dispatching to firstParty model=mimo-v2.5-pro[1m]
+2026-07-30T18:59:55.464Z [DEBUG] [API REQUEST] /anthropic/v1/messages source=sdk
+2026-07-30T18:59:56.471Z [DEBUG] Stream started - received first chunk
+2026-07-30T18:59:56.471Z [DEBUG] [API:timing] first byte after 1008ms
+2026-07-30T18:59:57.953Z [DEBUG] Hook output does not start with {, treating as plain text
+2026-07-30T18:59:57.955Z [INFO] [Stall] tool_dispatch_start tool=Read toolUseId=call_2bb4457a65b94b5ebd67333d permissionDecisionMs=1
+2026-07-30T18:59:57.956Z [INFO] [Stall] tool_dispatch_end tool=Read toolUseId=call_2bb4457a65b94b5ebd67333d outcome=ok durationMs=1
+2026-07-30T18:59:58.019Z [DEBUG] Hook output does not start with {, treating as plain text
+2026-07-30T18:59:58.023Z [DEBUG] LSP Diagnostics: getLSPDiagnosticAttachments called
+2026-07-30T18:59:58.023Z [DEBUG] LSP Diagnostics: Checking registry - 0 pending
+2026-07-30T18:59:58.023Z [DEBUG] Hooks: Found 0 total hooks in registry
+2026-07-30T18:59:58.023Z [DEBUG] Hooks: checkForNewResponses returning 0 responses
+2026-07-30T18:59:58.026Z [DEBUG] Tool search disabled: ToolSearchTool is not available (may have been disallowed via disallowedTools).
+2026-07-30T18:59:58.026Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.159.c35; cc_entrypoint=sdk-cli; cch=00000;
+2026-07-30T18:59:58.027Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T18:59:58.027Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T18:59:58.027Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-07-30T18:59:58.027Z [DEBUG] [API:auth] OAuth token check starting
+2026-07-30T18:59:58.028Z [DEBUG] [API:auth] OAuth token check complete
+2026-07-30T18:59:58.028Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T18:59:58.028Z [DEBUG] [API:timing] dispatching to firstParty model=mimo-v2.5-pro[1m]
+2026-07-30T18:59:58.029Z [DEBUG] [API REQUEST] /anthropic/v1/messages source=sdk
+2026-07-30T18:59:58.987Z [DEBUG] Stream started - received first chunk
+2026-07-30T18:59:58.987Z [DEBUG] [API:timing] first byte after 959ms
+2026-07-30T19:00:05.734Z [DEBUG] Hook output does not start with {, treating as plain text
+2026-07-30T19:00:05.736Z [INFO] [Stall] tool_dispatch_start tool=Edit toolUseId=call_a0dc73b3cdff45e6ab393bf6 permissionDecisionMs=1
+2026-07-30T19:00:05.738Z [DEBUG] Preserving file permissions: 100666
+2026-07-30T19:00:05.738Z [DEBUG] Writing to temp file: C:\Codes\Contest\AI_NE_REHEARSAL_01_FULL_KIT\experiment_lab\rounds\round-006-speed-daemon-v313-e2e\workspace\workbench\slice-backlog.json.tmp.44028.3e142290cd6b
+2026-07-30T19:00:05.739Z [DEBUG] Applied original permissions to temp file
+2026-07-30T19:00:05.740Z [DEBUG] Temp file written successfully, size: 6830 bytes
+2026-07-30T19:00:05.740Z [DEBUG] Renaming C:\Codes\Contest\AI_NE_REHEARSAL_01_FULL_KIT\experiment_lab\rounds\round-006-speed-daemon-v313-e2e\workspace\workbench\slice-backlog.json.tmp.44028.3e142290cd6b to C:\Codes\Contest\AI_NE_REHEARSAL_01_FULL_KIT\experiment_lab\rounds\round-006-speed-daemon-v313-e2e\workspace\workbench\slice-backlog.json
+2026-07-30T19:00:05.740Z [DEBUG] File C:\Codes\Contest\AI_NE_REHEARSAL_01_FULL_KIT\experiment_lab\rounds\round-006-speed-daemon-v313-e2e\workspace\workbench\slice-backlog.json written atomically
+2026-07-30T19:00:05.742Z [INFO] [Stall] tool_dispatch_end tool=Edit toolUseId=call_a0dc73b3cdff45e6ab393bf6 outcome=ok durationMs=6
+2026-07-30T19:00:05.806Z [DEBUG] Hook output does not start with {, treating as plain text
+2026-07-30T19:00:05.810Z [DEBUG] LSP Diagnostics: getLSPDiagnosticAttachments called
+2026-07-30T19:00:05.811Z [DEBUG] LSP Diagnostics: Checking registry - 0 pending
+2026-07-30T19:00:05.811Z [DEBUG] Hooks: Found 0 total hooks in registry
+2026-07-30T19:00:05.811Z [DEBUG] Hooks: checkForNewResponses returning 0 responses
+2026-07-30T19:00:05.812Z [DEBUG] Tool search disabled: ToolSearchTool is not available (may have been disallowed via disallowedTools).
+2026-07-30T19:00:05.813Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.159.c35; cc_entrypoint=sdk-cli; cch=00000;
+2026-07-30T19:00:05.813Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:00:05.813Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:00:05.814Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-07-30T19:00:05.814Z [DEBUG] [API:auth] OAuth token check starting
+2026-07-30T19:00:05.814Z [DEBUG] [API:auth] OAuth token check complete
+2026-07-30T19:00:05.814Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:00:05.815Z [DEBUG] [API:timing] dispatching to firstParty model=mimo-v2.5-pro[1m]
+2026-07-30T19:00:05.815Z [DEBUG] [API REQUEST] /anthropic/v1/messages source=sdk
+2026-07-30T19:00:18.186Z [DEBUG] Stream started - received first chunk
+2026-07-30T19:00:18.186Z [DEBUG] [API:timing] first byte after 12372ms
+2026-07-30T19:00:21.551Z [DEBUG] Hook output does not start with {, treating as plain text
+2026-07-30T19:00:21.553Z [INFO] [Stall] tool_dispatch_start tool=Edit toolUseId=call_c92169458eea4ce695d6d1be permissionDecisionMs=0
+2026-07-30T19:00:21.554Z [DEBUG] Preserving file permissions: 100666
+2026-07-30T19:00:21.554Z [DEBUG] Writing to temp file: C:\Codes\Contest\AI_NE_REHEARSAL_01_FULL_KIT\experiment_lab\rounds\round-006-speed-daemon-v313-e2e\workspace\workbench\slice-backlog.json.tmp.44028.7fd7fcb61de6
+2026-07-30T19:00:21.554Z [DEBUG] Applied original permissions to temp file
+2026-07-30T19:00:21.556Z [DEBUG] Temp file written successfully, size: 6421 bytes
+2026-07-30T19:00:21.556Z [DEBUG] Renaming C:\Codes\Contest\AI_NE_REHEARSAL_01_FULL_KIT\experiment_lab\rounds\round-006-speed-daemon-v313-e2e\workspace\workbench\slice-backlog.json.tmp.44028.7fd7fcb61de6 to C:\Codes\Contest\AI_NE_REHEARSAL_01_FULL_KIT\experiment_lab\rounds\round-006-speed-daemon-v313-e2e\workspace\workbench\slice-backlog.json
+2026-07-30T19:00:21.557Z [DEBUG] File C:\Codes\Contest\AI_NE_REHEARSAL_01_FULL_KIT\experiment_lab\rounds\round-006-speed-daemon-v313-e2e\workspace\workbench\slice-backlog.json written atomically
+2026-07-30T19:00:21.557Z [INFO] [Stall] tool_dispatch_end tool=Edit toolUseId=call_c92169458eea4ce695d6d1be outcome=ok durationMs=4
+2026-07-30T19:00:21.619Z [DEBUG] Hook output does not start with {, treating as plain text
+2026-07-30T19:00:21.623Z [DEBUG] LSP Diagnostics: getLSPDiagnosticAttachments called
+2026-07-30T19:00:21.623Z [DEBUG] LSP Diagnostics: Checking registry - 0 pending
+2026-07-30T19:00:21.623Z [DEBUG] Hooks: Found 0 total hooks in registry
+2026-07-30T19:00:21.624Z [DEBUG] Hooks: checkForNewResponses returning 0 responses
+2026-07-30T19:00:21.625Z [DEBUG] Tool search disabled: ToolSearchTool is not available (may have been disallowed via disallowedTools).
+2026-07-30T19:00:21.625Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.159.c35; cc_entrypoint=sdk-cli; cch=00000;
+2026-07-30T19:00:21.625Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:00:21.626Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:00:21.626Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-07-30T19:00:21.626Z [DEBUG] [API:auth] OAuth token check starting
+2026-07-30T19:00:21.626Z [DEBUG] [API:auth] OAuth token check complete
+2026-07-30T19:00:21.627Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:00:21.627Z [DEBUG] [API:timing] dispatching to firstParty model=mimo-v2.5-pro[1m]
+2026-07-30T19:00:21.627Z [DEBUG] [API REQUEST] /anthropic/v1/messages source=sdk
+2026-07-30T19:00:51.643Z [WARN] Slow first byte: no stream chunk 30.0s after request sent (attempt 1)
+2026-07-30T19:00:55.150Z [DEBUG] Stream started - received first chunk
+2026-07-30T19:00:55.150Z [DEBUG] [API:timing] first byte after 33524ms
+2026-07-30T19:00:59.014Z [DEBUG] Edit tool validation error: File has been modified since read, either by the user or by a linter. Read it again before attempting to write it.
+2026-07-30T19:00:59.077Z [DEBUG] LSP Diagnostics: getLSPDiagnosticAttachments called
+2026-07-30T19:00:59.077Z [DEBUG] LSP Diagnostics: Checking registry - 0 pending
+2026-07-30T19:00:59.077Z [DEBUG] Hooks: Found 0 total hooks in registry
+2026-07-30T19:00:59.078Z [DEBUG] Hooks: checkForNewResponses returning 0 responses
+2026-07-30T19:00:59.079Z [DEBUG] Tool search disabled: ToolSearchTool is not available (may have been disallowed via disallowedTools).
+2026-07-30T19:00:59.080Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.159.c35; cc_entrypoint=sdk-cli; cch=00000;
+2026-07-30T19:00:59.081Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:00:59.081Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:00:59.081Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-07-30T19:00:59.081Z [DEBUG] [API:auth] OAuth token check starting
+2026-07-30T19:00:59.082Z [DEBUG] [API:auth] OAuth token check complete
+2026-07-30T19:00:59.082Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:00:59.082Z [DEBUG] [API:timing] dispatching to firstParty model=mimo-v2.5-pro[1m]
+2026-07-30T19:00:59.083Z [DEBUG] [API REQUEST] /anthropic/v1/messages source=sdk
+2026-07-30T19:01:28.751Z [DEBUG] Stream started - received first chunk
+2026-07-30T19:01:28.751Z [DEBUG] [API:timing] first byte after 29669ms
+2026-07-30T19:01:30.044Z [DEBUG] Hook output does not start with {, treating as plain text
+2026-07-30T19:01:30.045Z [INFO] [Stall] tool_dispatch_start tool=Read toolUseId=call_0746827af0f447b2af21ca21 permissionDecisionMs=1
+2026-07-30T19:01:30.046Z [INFO] [Stall] tool_dispatch_end tool=Read toolUseId=call_0746827af0f447b2af21ca21 outcome=ok durationMs=1
+2026-07-30T19:01:30.110Z [DEBUG] Hook output does not start with {, treating as plain text
+2026-07-30T19:01:30.147Z [DEBUG] LSP Diagnostics: getLSPDiagnosticAttachments called
+2026-07-30T19:01:30.147Z [DEBUG] LSP Diagnostics: Checking registry - 0 pending
+2026-07-30T19:01:30.147Z [DEBUG] Hooks: Found 0 total hooks in registry
+2026-07-30T19:01:30.147Z [DEBUG] Hooks: checkForNewResponses returning 0 responses
+2026-07-30T19:01:30.150Z [DEBUG] Tool search disabled: ToolSearchTool is not available (may have been disallowed via disallowedTools).
+2026-07-30T19:01:30.151Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.159.c35; cc_entrypoint=sdk-cli; cch=00000;
+2026-07-30T19:01:30.151Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:01:30.151Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:01:30.152Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-07-30T19:01:30.152Z [DEBUG] [API:auth] OAuth token check starting
+2026-07-30T19:01:30.152Z [DEBUG] [API:auth] OAuth token check complete
+2026-07-30T19:01:30.152Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:01:30.153Z [DEBUG] [API:timing] dispatching to firstParty model=mimo-v2.5-pro[1m]
+2026-07-30T19:01:30.153Z [DEBUG] [API REQUEST] /anthropic/v1/messages source=sdk
+2026-07-30T19:01:40.312Z [DEBUG] Stream started - received first chunk
+2026-07-30T19:01:40.313Z [DEBUG] [API:timing] first byte after 10160ms
+2026-07-30T19:01:44.359Z [DEBUG] "Edit tool validation error: String to replace not found in file.\nString:       \"description\": \"Add error-and-close for illegal messages, role violations, duplicate heartbeat requests. Add heartbeat timer scheduling. Gets test_he"
+2026-07-30T19:01:44.439Z [DEBUG] LSP Diagnostics: getLSPDiagnosticAttachments called
+2026-07-30T19:01:44.439Z [DEBUG] LSP Diagnostics: Checking registry - 0 pending
+2026-07-30T19:01:44.439Z [DEBUG] Hooks: Found 0 total hooks in registry
+2026-07-30T19:01:44.439Z [DEBUG] Hooks: checkForNewResponses returning 0 responses
+2026-07-30T19:01:44.440Z [DEBUG] Tool search disabled: ToolSearchTool is not available (may have been disallowed via disallowedTools).
+2026-07-30T19:01:44.441Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.159.c35; cc_entrypoint=sdk-cli; cch=00000;
+2026-07-30T19:01:44.441Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:01:44.442Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:01:44.442Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-07-30T19:01:44.442Z [DEBUG] [API:auth] OAuth token check starting
+2026-07-30T19:01:44.442Z [DEBUG] [API:auth] OAuth token check complete
+2026-07-30T19:01:44.442Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:01:44.443Z [DEBUG] [API:timing] dispatching to firstParty model=mimo-v2.5-pro[1m]
+2026-07-30T19:01:44.443Z [DEBUG] [API REQUEST] /anthropic/v1/messages source=sdk
+2026-07-30T19:02:04.175Z [DEBUG] Stream started - received first chunk
+2026-07-30T19:02:04.176Z [DEBUG] [API:timing] first byte after 19733ms
+2026-07-30T19:02:05.260Z [DEBUG] Hook output does not start with {, treating as plain text
+2026-07-30T19:02:05.262Z [INFO] [Stall] tool_dispatch_start tool=Read toolUseId=call_8a9ca3940ab947bea42810e0 permissionDecisionMs=1
+2026-07-30T19:02:05.262Z [INFO] [Stall] tool_dispatch_end tool=Read toolUseId=call_8a9ca3940ab947bea42810e0 outcome=ok durationMs=0
+2026-07-30T19:02:05.324Z [DEBUG] Hook output does not start with {, treating as plain text
+2026-07-30T19:02:05.327Z [DEBUG] LSP Diagnostics: getLSPDiagnosticAttachments called
+2026-07-30T19:02:05.328Z [DEBUG] LSP Diagnostics: Checking registry - 0 pending
+2026-07-30T19:02:05.328Z [DEBUG] Hooks: Found 0 total hooks in registry
+2026-07-30T19:02:05.328Z [DEBUG] Hooks: checkForNewResponses returning 0 responses
+2026-07-30T19:02:05.329Z [DEBUG] Tool search disabled: ToolSearchTool is not available (may have been disallowed via disallowedTools).
+2026-07-30T19:02:05.329Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.159.c35; cc_entrypoint=sdk-cli; cch=00000;
+2026-07-30T19:02:05.330Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:02:05.330Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:02:05.330Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-07-30T19:02:05.330Z [DEBUG] [API:auth] OAuth token check starting
+2026-07-30T19:02:05.331Z [DEBUG] [API:auth] OAuth token check complete
+2026-07-30T19:02:05.331Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:02:05.331Z [DEBUG] [API:timing] dispatching to firstParty model=mimo-v2.5-pro[1m]
+2026-07-30T19:02:05.332Z [DEBUG] [API REQUEST] /anthropic/v1/messages source=sdk
+2026-07-30T19:02:19.892Z [DEBUG] Stream started - received first chunk
+2026-07-30T19:02:19.892Z [DEBUG] [API:timing] first byte after 14561ms
+2026-07-30T19:02:45.559Z [DEBUG] Hook output does not start with {, treating as plain text
+2026-07-30T19:02:45.560Z [INFO] [Stall] tool_dispatch_start tool=Write toolUseId=call_0fff03c2218f40229bf56b4a permissionDecisionMs=1
+2026-07-30T19:02:45.561Z [DEBUG] Preserving file permissions: 100666
+2026-07-30T19:02:45.562Z [DEBUG] Writing to temp file: C:\Codes\Contest\AI_NE_REHEARSAL_01_FULL_KIT\experiment_lab\rounds\round-006-speed-daemon-v313-e2e\workspace\workbench\slice-backlog.json.tmp.44028.f89b82da29f5
+2026-07-30T19:02:45.562Z [DEBUG] Applied original permissions to temp file
+2026-07-30T19:02:45.563Z [DEBUG] Temp file written successfully, size: 4983 bytes
+2026-07-30T19:02:45.563Z [DEBUG] Renaming C:\Codes\Contest\AI_NE_REHEARSAL_01_FULL_KIT\experiment_lab\rounds\round-006-speed-daemon-v313-e2e\workspace\workbench\slice-backlog.json.tmp.44028.f89b82da29f5 to C:\Codes\Contest\AI_NE_REHEARSAL_01_FULL_KIT\experiment_lab\rounds\round-006-speed-daemon-v313-e2e\workspace\workbench\slice-backlog.json
+2026-07-30T19:02:45.564Z [DEBUG] File C:\Codes\Contest\AI_NE_REHEARSAL_01_FULL_KIT\experiment_lab\rounds\round-006-speed-daemon-v313-e2e\workspace\workbench\slice-backlog.json written atomically
+2026-07-30T19:02:45.566Z [INFO] [Stall] tool_dispatch_end tool=Write toolUseId=call_0fff03c2218f40229bf56b4a outcome=ok durationMs=6
+2026-07-30T19:02:45.628Z [DEBUG] Hook output does not start with {, treating as plain text
+2026-07-30T19:02:45.633Z [DEBUG] LSP Diagnostics: getLSPDiagnosticAttachments called
+2026-07-30T19:02:45.633Z [DEBUG] LSP Diagnostics: Checking registry - 0 pending
+2026-07-30T19:02:45.633Z [DEBUG] Hooks: Found 0 total hooks in registry
+2026-07-30T19:02:45.633Z [DEBUG] Hooks: checkForNewResponses returning 0 responses
+2026-07-30T19:02:45.635Z [DEBUG] Tool search disabled: ToolSearchTool is not available (may have been disallowed via disallowedTools).
+2026-07-30T19:02:45.636Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.159.c35; cc_entrypoint=sdk-cli; cch=00000;
+2026-07-30T19:02:45.636Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:02:45.637Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:02:45.637Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-07-30T19:02:45.637Z [DEBUG] [API:auth] OAuth token check starting
+2026-07-30T19:02:45.638Z [DEBUG] [API:auth] OAuth token check complete
+2026-07-30T19:02:45.638Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:02:45.638Z [DEBUG] [API:timing] dispatching to firstParty model=mimo-v2.5-pro[1m]
+2026-07-30T19:02:45.639Z [DEBUG] [API REQUEST] /anthropic/v1/messages source=sdk
+2026-07-30T19:02:49.293Z [DEBUG] Stream started - received first chunk
+2026-07-30T19:02:49.294Z [DEBUG] [API:timing] first byte after 3656ms
+2026-07-30T19:02:50.253Z [DEBUG] Hook output does not start with {, treating as plain text
+2026-07-30T19:02:50.257Z [INFO] [Stall] tool_dispatch_start tool=Bash toolUseId=call_6851926c817549ae836f9806 permissionDecisionMs=2
+2026-07-30T19:02:50.258Z [DEBUG] Spawning shell without login (-l flag skipped)
+2026-07-30T19:02:50.357Z [INFO] [Stall] tool_dispatch_end tool=Bash toolUseId=call_6851926c817549ae836f9806 outcome=ok durationMs=100
+2026-07-30T19:02:50.419Z [DEBUG] Hook output does not start with {, treating as plain text
+2026-07-30T19:02:50.422Z [DEBUG] LSP Diagnostics: getLSPDiagnosticAttachments called
+2026-07-30T19:02:50.422Z [DEBUG] LSP Diagnostics: Checking registry - 0 pending
+2026-07-30T19:02:50.422Z [DEBUG] Hooks: Found 0 total hooks in registry
+2026-07-30T19:02:50.422Z [DEBUG] Hooks: checkForNewResponses returning 0 responses
+2026-07-30T19:02:50.423Z [DEBUG] Tool search disabled: ToolSearchTool is not available (may have been disallowed via disallowedTools).
+2026-07-30T19:02:50.424Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.159.c35; cc_entrypoint=sdk-cli; cch=00000;
+2026-07-30T19:02:50.424Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:02:50.425Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:02:50.425Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-07-30T19:02:50.425Z [DEBUG] [API:auth] OAuth token check starting
+2026-07-30T19:02:50.425Z [DEBUG] [API:auth] OAuth token check complete
+2026-07-30T19:02:50.426Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:02:50.426Z [DEBUG] [API:timing] dispatching to firstParty model=mimo-v2.5-pro[1m]
+2026-07-30T19:02:50.427Z [DEBUG] [API REQUEST] /anthropic/v1/messages source=sdk
+2026-07-30T19:02:52.250Z [DEBUG] Stream started - received first chunk
+2026-07-30T19:02:52.250Z [DEBUG] [API:timing] first byte after 1824ms
+2026-07-30T19:02:54.695Z [DEBUG] Hook output does not start with {, treating as plain text
+2026-07-30T19:02:54.696Z [INFO] [Stall] tool_dispatch_start tool=Bash toolUseId=call_f39370382ff8487daf6b38eb permissionDecisionMs=1
+2026-07-30T19:02:54.697Z [DEBUG] Spawning shell without login (-l flag skipped)
+2026-07-30T19:02:54.800Z [INFO] [Stall] tool_dispatch_end tool=Bash toolUseId=call_f39370382ff8487daf6b38eb outcome=ok durationMs=104
+2026-07-30T19:02:54.863Z [DEBUG] Hook output does not start with {, treating as plain text
+2026-07-30T19:02:54.866Z [DEBUG] LSP Diagnostics: getLSPDiagnosticAttachments called
+2026-07-30T19:02:54.866Z [DEBUG] LSP Diagnostics: Checking registry - 0 pending
+2026-07-30T19:02:54.866Z [DEBUG] Hooks: Found 0 total hooks in registry
+2026-07-30T19:02:54.866Z [DEBUG] Hooks: checkForNewResponses returning 0 responses
+2026-07-30T19:02:54.867Z [DEBUG] Tool search disabled: ToolSearchTool is not available (may have been disallowed via disallowedTools).
+2026-07-30T19:02:54.868Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.159.c35; cc_entrypoint=sdk-cli; cch=00000;
+2026-07-30T19:02:54.868Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:02:54.868Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:02:54.868Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-07-30T19:02:54.869Z [DEBUG] [API:auth] OAuth token check starting
+2026-07-30T19:02:54.869Z [DEBUG] [API:auth] OAuth token check complete
+2026-07-30T19:02:54.869Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:02:54.869Z [DEBUG] [API:timing] dispatching to firstParty model=mimo-v2.5-pro[1m]
+2026-07-30T19:02:54.870Z [DEBUG] [API REQUEST] /anthropic/v1/messages source=sdk
+2026-07-30T19:02:59.408Z [DEBUG] Stream started - received first chunk
+2026-07-30T19:02:59.409Z [DEBUG] [API:timing] first byte after 4540ms
+2026-07-30T19:03:01.592Z [DEBUG] Hook output does not start with {, treating as plain text
+2026-07-30T19:03:01.592Z [DEBUG] "Hook PreToolUse:Read (PreToolUse) error:\n[pre-read] BLOCKED: 读取超出 Context Pack: C:\\Codes\\Contest\\AI_NE_REHEARSAL_01_FULL_KIT\\experiment_lab\\rounds\\round-006-speed-daemon-v313-e2e\\workspace\\workbench\\active\\context-pack.json\r\n"
+2026-07-30T19:03:01.593Z [DEBUG] Hook denied tool use for Read
+2026-07-30T19:03:01.593Z [DEBUG] Read tool permission denied
+2026-07-30T19:03:02.154Z [DEBUG] Hook output does not start with {, treating as plain text
+2026-07-30T19:03:02.158Z [INFO] [Stall] tool_dispatch_start tool=Bash toolUseId=call_de11af66748c423d8d06a6c9 permissionDecisionMs=1
+2026-07-30T19:03:02.158Z [DEBUG] Spawning shell without login (-l flag skipped)
+2026-07-30T19:03:02.258Z [WARN] [Stall] tool_dispatch_end tool=Bash toolUseId=call_de11af66748c423d8d06a6c9 outcome=error durationMs=100
+2026-07-30T19:03:02.258Z [DEBUG] Bash tool error (100ms): Shell command failed
+2026-07-30T19:03:02.260Z [DEBUG] LSP Diagnostics: getLSPDiagnosticAttachments called
+2026-07-30T19:03:02.260Z [DEBUG] LSP Diagnostics: Checking registry - 0 pending
+2026-07-30T19:03:02.261Z [DEBUG] Hooks: Found 0 total hooks in registry
+2026-07-30T19:03:02.261Z [DEBUG] Hooks: checkForNewResponses returning 0 responses
+2026-07-30T19:03:02.261Z [DEBUG] Tool search disabled: ToolSearchTool is not available (may have been disallowed via disallowedTools).
+2026-07-30T19:03:02.262Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.159.c35; cc_entrypoint=sdk-cli; cch=00000;
+2026-07-30T19:03:02.262Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:03:02.263Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:03:02.263Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-07-30T19:03:02.263Z [DEBUG] [API:auth] OAuth token check starting
+2026-07-30T19:03:02.263Z [DEBUG] [API:auth] OAuth token check complete
+2026-07-30T19:03:02.264Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:03:02.264Z [DEBUG] [API:timing] dispatching to firstParty model=mimo-v2.5-pro[1m]
+2026-07-30T19:03:02.265Z [DEBUG] [API REQUEST] /anthropic/v1/messages source=sdk
+2026-07-30T19:03:03.648Z [DEBUG] Stream started - received first chunk
+2026-07-30T19:03:03.648Z [DEBUG] [API:timing] first byte after 1385ms
+2026-07-30T19:03:11.112Z [DEBUG] Hook output does not start with {, treating as plain text
+2026-07-30T19:03:11.112Z [DEBUG] "Hook PreToolUse:Read (PreToolUse) error:\n[pre-read] BLOCKED: 读取超出 Context Pack: C:\\Codes\\Contest\\AI_NE_REHEARSAL_01_FULL_KIT\\experiment_lab\\rounds\\round-006-speed-daemon-v313-e2e\\workspace\\workbench\\active\\slice.json\r\n"
+2026-07-30T19:03:11.113Z [DEBUG] Hook denied tool use for Read
+2026-07-30T19:03:11.113Z [DEBUG] Read tool permission denied
+2026-07-30T19:03:11.179Z [DEBUG] LSP Diagnostics: getLSPDiagnosticAttachments called
+2026-07-30T19:03:11.180Z [DEBUG] LSP Diagnostics: Checking registry - 0 pending
+2026-07-30T19:03:11.180Z [DEBUG] Hooks: Found 0 total hooks in registry
+2026-07-30T19:03:11.180Z [DEBUG] Hooks: checkForNewResponses returning 0 responses
+2026-07-30T19:03:11.182Z [DEBUG] Tool search disabled: ToolSearchTool is not available (may have been disallowed via disallowedTools).
+2026-07-30T19:03:11.183Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.159.c35; cc_entrypoint=sdk-cli; cch=00000;
+2026-07-30T19:03:11.183Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:03:11.183Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:03:11.184Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-07-30T19:03:11.184Z [DEBUG] [API:auth] OAuth token check starting
+2026-07-30T19:03:11.184Z [DEBUG] [API:auth] OAuth token check complete
+2026-07-30T19:03:11.185Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:03:11.185Z [DEBUG] [API:timing] dispatching to firstParty model=mimo-v2.5-pro[1m]
+2026-07-30T19:03:11.186Z [DEBUG] [API REQUEST] /anthropic/v1/messages source=sdk
+2026-07-30T19:03:13.115Z [DEBUG] Stream started - received first chunk
+2026-07-30T19:03:13.116Z [DEBUG] [API:timing] first byte after 1931ms
+2026-07-30T19:03:23.857Z [DEBUG] Hook output does not start with {, treating as plain text
+2026-07-30T19:03:23.859Z [INFO] [Stall] tool_dispatch_start tool=Bash toolUseId=call_66396884f43d49d1be201777 permissionDecisionMs=1
+2026-07-30T19:03:23.860Z [DEBUG] Spawning shell without login (-l flag skipped)
+2026-07-30T19:03:23.956Z [WARN] [Stall] tool_dispatch_end tool=Bash toolUseId=call_66396884f43d49d1be201777 outcome=error durationMs=96
+2026-07-30T19:03:23.956Z [DEBUG] Bash tool error (96ms): Shell command failed
+2026-07-30T19:03:24.534Z [DEBUG] LSP Diagnostics: getLSPDiagnosticAttachments called
+2026-07-30T19:03:24.534Z [DEBUG] LSP Diagnostics: Checking registry - 0 pending
+2026-07-30T19:03:24.534Z [DEBUG] Hooks: Found 0 total hooks in registry
+2026-07-30T19:03:24.534Z [DEBUG] Hooks: checkForNewResponses returning 0 responses
+2026-07-30T19:03:24.536Z [DEBUG] Tool search disabled: ToolSearchTool is not available (may have been disallowed via disallowedTools).
+2026-07-30T19:03:24.537Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.159.c35; cc_entrypoint=sdk-cli; cch=00000;
+2026-07-30T19:03:24.537Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:03:24.537Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:03:24.537Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-07-30T19:03:24.538Z [DEBUG] [API:auth] OAuth token check starting
+2026-07-30T19:03:24.538Z [DEBUG] [API:auth] OAuth token check complete
+2026-07-30T19:03:24.538Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:03:24.539Z [DEBUG] [API:timing] dispatching to firstParty model=mimo-v2.5-pro[1m]
+2026-07-30T19:03:24.539Z [DEBUG] [API REQUEST] /anthropic/v1/messages source=sdk
+2026-07-30T19:03:27.781Z [DEBUG] Stream started - received first chunk
+2026-07-30T19:03:27.781Z [DEBUG] [API:timing] first byte after 3243ms
+2026-07-30T19:03:34.535Z [DEBUG] Hook output does not start with {, treating as plain text
+2026-07-30T19:03:34.537Z [INFO] [Stall] tool_dispatch_start tool=Bash toolUseId=call_0bad61c4cb394f048a9d782d permissionDecisionMs=1
+2026-07-30T19:03:34.538Z [DEBUG] Spawning shell without login (-l flag skipped)
+2026-07-30T19:03:34.641Z [INFO] [Stall] tool_dispatch_end tool=Bash toolUseId=call_0bad61c4cb394f048a9d782d outcome=ok durationMs=105
+2026-07-30T19:03:34.702Z [DEBUG] Hook output does not start with {, treating as plain text
+2026-07-30T19:03:34.705Z [DEBUG] LSP Diagnostics: getLSPDiagnosticAttachments called
+2026-07-30T19:03:34.706Z [DEBUG] LSP Diagnostics: Checking registry - 0 pending
+2026-07-30T19:03:34.706Z [DEBUG] Hooks: Found 0 total hooks in registry
+2026-07-30T19:03:34.706Z [DEBUG] Hooks: checkForNewResponses returning 0 responses
+2026-07-30T19:03:34.709Z [DEBUG] Tool search disabled: ToolSearchTool is not available (may have been disallowed via disallowedTools).
+2026-07-30T19:03:34.710Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.159.c35; cc_entrypoint=sdk-cli; cch=00000;
+2026-07-30T19:03:34.711Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:03:34.711Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:03:34.711Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-07-30T19:03:34.711Z [DEBUG] [API:auth] OAuth token check starting
+2026-07-30T19:03:34.712Z [DEBUG] [API:auth] OAuth token check complete
+2026-07-30T19:03:34.712Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:03:34.712Z [DEBUG] [API:timing] dispatching to firstParty model=mimo-v2.5-pro[1m]
+2026-07-30T19:03:34.713Z [DEBUG] [API REQUEST] /anthropic/v1/messages source=sdk
+2026-07-30T19:03:39.617Z [DEBUG] Stream started - received first chunk
+2026-07-30T19:03:39.617Z [DEBUG] [API:timing] first byte after 4905ms
+2026-07-30T19:03:40.964Z [DEBUG] Hook output does not start with {, treating as plain text
+2026-07-30T19:03:40.966Z [INFO] [Stall] tool_dispatch_start tool=Bash toolUseId=call_6d17a2a8f4314bb0a7197621 permissionDecisionMs=0
+2026-07-30T19:03:40.966Z [DEBUG] Spawning shell without login (-l flag skipped)
+2026-07-30T19:03:41.069Z [WARN] [Stall] tool_dispatch_end tool=Bash toolUseId=call_6d17a2a8f4314bb0a7197621 outcome=error durationMs=103
+2026-07-30T19:03:41.069Z [DEBUG] Bash tool error (103ms): Shell command failed
+2026-07-30T19:03:41.071Z [DEBUG] LSP Diagnostics: getLSPDiagnosticAttachments called
+2026-07-30T19:03:41.071Z [DEBUG] LSP Diagnostics: Checking registry - 0 pending
+2026-07-30T19:03:41.071Z [DEBUG] Hooks: Found 0 total hooks in registry
+2026-07-30T19:03:41.072Z [DEBUG] Hooks: checkForNewResponses returning 0 responses
+2026-07-30T19:03:41.072Z [DEBUG] Tool search disabled: ToolSearchTool is not available (may have been disallowed via disallowedTools).
+2026-07-30T19:03:41.073Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.159.c35; cc_entrypoint=sdk-cli; cch=00000;
+2026-07-30T19:03:41.073Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:03:41.074Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:03:41.074Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-07-30T19:03:41.074Z [DEBUG] [API:auth] OAuth token check starting
+2026-07-30T19:03:41.074Z [DEBUG] [API:auth] OAuth token check complete
+2026-07-30T19:03:41.074Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:03:41.075Z [DEBUG] [API:timing] dispatching to firstParty model=mimo-v2.5-pro[1m]
+2026-07-30T19:03:41.075Z [DEBUG] [API REQUEST] /anthropic/v1/messages source=sdk
+2026-07-30T19:03:45.103Z [DEBUG] Stream started - received first chunk
+2026-07-30T19:03:45.104Z [DEBUG] [API:timing] first byte after 4029ms
+2026-07-30T19:03:51.180Z [DEBUG] Hook output does not start with {, treating as plain text
+2026-07-30T19:03:51.182Z [INFO] [Stall] tool_dispatch_start tool=Bash toolUseId=call_71a8b2ee654c43bebd7073e6 permissionDecisionMs=2
+2026-07-30T19:03:51.183Z [DEBUG] Spawning shell without login (-l flag skipped)
+2026-07-30T19:03:51.286Z [INFO] [Stall] tool_dispatch_end tool=Bash toolUseId=call_71a8b2ee654c43bebd7073e6 outcome=ok durationMs=104
+2026-07-30T19:03:51.349Z [DEBUG] Hook output does not start with {, treating as plain text
+2026-07-30T19:03:51.352Z [DEBUG] LSP Diagnostics: getLSPDiagnosticAttachments called
+2026-07-30T19:03:51.352Z [DEBUG] LSP Diagnostics: Checking registry - 0 pending
+2026-07-30T19:03:51.352Z [DEBUG] Hooks: Found 0 total hooks in registry
+2026-07-30T19:03:51.353Z [DEBUG] Hooks: checkForNewResponses returning 0 responses
+2026-07-30T19:03:51.354Z [DEBUG] Tool search disabled: ToolSearchTool is not available (may have been disallowed via disallowedTools).
+2026-07-30T19:03:51.355Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.159.c35; cc_entrypoint=sdk-cli; cch=00000;
+2026-07-30T19:03:51.356Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:03:51.356Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:03:51.356Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-07-30T19:03:51.356Z [DEBUG] [API:auth] OAuth token check starting
+2026-07-30T19:03:51.357Z [DEBUG] [API:auth] OAuth token check complete
+2026-07-30T19:03:51.357Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:03:51.358Z [DEBUG] [API:timing] dispatching to firstParty model=mimo-v2.5-pro[1m]
+2026-07-30T19:03:51.359Z [DEBUG] [API REQUEST] /anthropic/v1/messages source=sdk
+2026-07-30T19:03:52.027Z [DEBUG] Stream started - received first chunk
+2026-07-30T19:03:52.027Z [DEBUG] [API:timing] first byte after 670ms
+2026-07-30T19:04:06.309Z [DEBUG] Hook output does not start with {, treating as plain text
+2026-07-30T19:04:06.310Z [DEBUG] "Hook PreToolUse:Write (PreToolUse) error:\n[pre-write] BLOCKED: 目标不在活动 Slice 写集: C:\\Codes\\Contest\\AI_NE_REHEARSAL_01_FULL_KIT\\experiment_lab\\rounds\\round-006-speed-daemon-v313-e2e\\workspace\\workbench\\compute_hashes.py\r\n"
+2026-07-30T19:04:06.310Z [DEBUG] Hook denied tool use for Write
+2026-07-30T19:04:06.311Z [DEBUG] Write tool permission denied
+2026-07-30T19:04:06.343Z [DEBUG] LSP Diagnostics: getLSPDiagnosticAttachments called
+2026-07-30T19:04:06.343Z [DEBUG] LSP Diagnostics: Checking registry - 0 pending
+2026-07-30T19:04:06.344Z [DEBUG] Hooks: Found 0 total hooks in registry
+2026-07-30T19:04:06.344Z [DEBUG] Hooks: checkForNewResponses returning 0 responses
+2026-07-30T19:04:06.345Z [DEBUG] Tool search disabled: ToolSearchTool is not available (may have been disallowed via disallowedTools).
+2026-07-30T19:04:06.347Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.159.c35; cc_entrypoint=sdk-cli; cch=00000;
+2026-07-30T19:04:06.347Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:04:06.347Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:04:06.348Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-07-30T19:04:06.348Z [DEBUG] [API:auth] OAuth token check starting
+2026-07-30T19:04:06.348Z [DEBUG] [API:auth] OAuth token check complete
+2026-07-30T19:04:06.349Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:04:06.349Z [DEBUG] [API:timing] dispatching to firstParty model=mimo-v2.5-pro[1m]
+2026-07-30T19:04:06.350Z [DEBUG] [API REQUEST] /anthropic/v1/messages source=sdk
+2026-07-30T19:04:07.346Z [DEBUG] Stream started - received first chunk
+2026-07-30T19:04:07.346Z [DEBUG] [API:timing] first byte after 998ms
+2026-07-30T19:04:19.680Z [DEBUG] Hook output does not start with {, treating as plain text
+2026-07-30T19:04:19.682Z [INFO] [Stall] tool_dispatch_start tool=Bash toolUseId=call_6eccc4616f714f6c92385b0a permissionDecisionMs=2
+2026-07-30T19:04:19.683Z [DEBUG] Spawning shell without login (-l flag skipped)
+2026-07-30T19:04:19.788Z [WARN] [Stall] tool_dispatch_end tool=Bash toolUseId=call_6eccc4616f714f6c92385b0a outcome=error durationMs=106
+2026-07-30T19:04:19.789Z [DEBUG] Bash tool error (106ms): Shell command failed
+2026-07-30T19:04:19.791Z [DEBUG] LSP Diagnostics: getLSPDiagnosticAttachments called
+2026-07-30T19:04:19.791Z [DEBUG] LSP Diagnostics: Checking registry - 0 pending
+2026-07-30T19:04:19.791Z [DEBUG] Hooks: Found 0 total hooks in registry
+2026-07-30T19:04:19.792Z [DEBUG] Hooks: checkForNewResponses returning 0 responses
+2026-07-30T19:04:19.793Z [DEBUG] Tool search disabled: ToolSearchTool is not available (may have been disallowed via disallowedTools).
+2026-07-30T19:04:19.794Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.159.c35; cc_entrypoint=sdk-cli; cch=00000;
+2026-07-30T19:04:19.795Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:04:19.795Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:04:19.795Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-07-30T19:04:19.796Z [DEBUG] [API:auth] OAuth token check starting
+2026-07-30T19:04:19.796Z [DEBUG] [API:auth] OAuth token check complete
+2026-07-30T19:04:19.796Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:04:19.797Z [DEBUG] [API:timing] dispatching to firstParty model=mimo-v2.5-pro[1m]
+2026-07-30T19:04:19.798Z [DEBUG] [API REQUEST] /anthropic/v1/messages source=sdk
+2026-07-30T19:04:20.601Z [DEBUG] Stream started - received first chunk
+2026-07-30T19:04:20.601Z [DEBUG] [API:timing] first byte after 805ms
+2026-07-30T19:04:22.494Z [DEBUG] Hook output does not start with {, treating as plain text
+2026-07-30T19:04:22.494Z [DEBUG] "Hook PreToolUse:Bash (PreToolUse) error:\n[pre-bash] BLOCKED: 只允许确定性内核包装命令；不允许管道、串联、重定向或任意 Shell\r\n"
+2026-07-30T19:04:22.495Z [DEBUG] Hook denied tool use for Bash
+2026-07-30T19:04:22.495Z [DEBUG] Bash tool permission denied
+2026-07-30T19:04:22.509Z [DEBUG] LSP Diagnostics: getLSPDiagnosticAttachments called
+2026-07-30T19:04:22.510Z [DEBUG] LSP Diagnostics: Checking registry - 0 pending
+2026-07-30T19:04:22.510Z [DEBUG] Hooks: Found 0 total hooks in registry
+2026-07-30T19:04:22.510Z [DEBUG] Hooks: checkForNewResponses returning 0 responses
+2026-07-30T19:04:22.511Z [DEBUG] Tool search disabled: ToolSearchTool is not available (may have been disallowed via disallowedTools).
+2026-07-30T19:04:22.512Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.159.c35; cc_entrypoint=sdk-cli; cch=00000;
+2026-07-30T19:04:22.512Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:04:22.512Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:04:22.513Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-07-30T19:04:22.513Z [DEBUG] [API:auth] OAuth token check starting
+2026-07-30T19:04:22.513Z [DEBUG] [API:auth] OAuth token check complete
+2026-07-30T19:04:22.514Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:04:22.514Z [DEBUG] [API:timing] dispatching to firstParty model=mimo-v2.5-pro[1m]
+2026-07-30T19:04:22.515Z [DEBUG] [API REQUEST] /anthropic/v1/messages source=sdk
+2026-07-30T19:04:23.703Z [DEBUG] Stream started - received first chunk
+2026-07-30T19:04:23.703Z [DEBUG] [API:timing] first byte after 1190ms
+2026-07-30T19:04:29.149Z [DEBUG] Hook output does not start with {, treating as plain text
+2026-07-30T19:04:29.149Z [DEBUG] "Hook PreToolUse:Bash (PreToolUse) error:\n[pre-bash] BLOCKED: 只允许确定性内核包装命令；不允许管道、串联、重定向或任意 Shell\r\n"
+2026-07-30T19:04:29.150Z [DEBUG] Hook denied tool use for Bash
+2026-07-30T19:04:29.150Z [DEBUG] Bash tool permission denied
+2026-07-30T19:04:29.201Z [DEBUG] LSP Diagnostics: getLSPDiagnosticAttachments called
+2026-07-30T19:04:29.201Z [DEBUG] LSP Diagnostics: Checking registry - 0 pending
+2026-07-30T19:04:29.201Z [DEBUG] Hooks: Found 0 total hooks in registry
+2026-07-30T19:04:29.201Z [DEBUG] Hooks: checkForNewResponses returning 0 responses
+2026-07-30T19:04:29.202Z [DEBUG] Tool search disabled: ToolSearchTool is not available (may have been disallowed via disallowedTools).
+2026-07-30T19:04:29.203Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.159.c35; cc_entrypoint=sdk-cli; cch=00000;
+2026-07-30T19:04:29.203Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:04:29.204Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:04:29.204Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-07-30T19:04:29.204Z [DEBUG] [API:auth] OAuth token check starting
+2026-07-30T19:04:29.204Z [DEBUG] [API:auth] OAuth token check complete
+2026-07-30T19:04:29.205Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:04:29.205Z [DEBUG] [API:timing] dispatching to firstParty model=mimo-v2.5-pro[1m]
+2026-07-30T19:04:29.206Z [DEBUG] [API REQUEST] /anthropic/v1/messages source=sdk
+2026-07-30T19:04:31.704Z [DEBUG] Stream started - received first chunk
+2026-07-30T19:04:31.705Z [DEBUG] [API:timing] first byte after 2500ms
+2026-07-30T19:04:32.668Z [DEBUG] Hook output does not start with {, treating as plain text
+2026-07-30T19:04:32.668Z [DEBUG] "Hook PreToolUse:Bash (PreToolUse) error:\n[pre-bash] BLOCKED: 只允许确定性内核包装命令；不允许管道、串联、重定向或任意 Shell\r\n"
+2026-07-30T19:04:32.668Z [DEBUG] Hook denied tool use for Bash
+2026-07-30T19:04:32.669Z [DEBUG] Bash tool permission denied
+2026-07-30T19:04:32.705Z [DEBUG] LSP Diagnostics: getLSPDiagnosticAttachments called
+2026-07-30T19:04:32.705Z [DEBUG] LSP Diagnostics: Checking registry - 0 pending
+2026-07-30T19:04:32.706Z [DEBUG] Hooks: Found 0 total hooks in registry
+2026-07-30T19:04:32.706Z [DEBUG] Hooks: checkForNewResponses returning 0 responses
+2026-07-30T19:04:32.707Z [DEBUG] Tool search disabled: ToolSearchTool is not available (may have been disallowed via disallowedTools).
+2026-07-30T19:04:32.708Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.159.c35; cc_entrypoint=sdk-cli; cch=00000;
+2026-07-30T19:04:32.709Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:04:32.709Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:04:32.709Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-07-30T19:04:32.710Z [DEBUG] [API:auth] OAuth token check starting
+2026-07-30T19:04:32.710Z [DEBUG] [API:auth] OAuth token check complete
+2026-07-30T19:04:32.710Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:04:32.711Z [DEBUG] [API:timing] dispatching to firstParty model=mimo-v2.5-pro[1m]
+2026-07-30T19:04:32.712Z [DEBUG] [API REQUEST] /anthropic/v1/messages source=sdk
+2026-07-30T19:04:34.251Z [DEBUG] Stream started - received first chunk
+2026-07-30T19:04:34.251Z [DEBUG] [API:timing] first byte after 1541ms
+2026-07-30T19:04:51.290Z [DEBUG] Write tool validation error: File has not been read yet. Read it first before writing to it.
+2026-07-30T19:04:51.402Z [DEBUG] LSP Diagnostics: getLSPDiagnosticAttachments called
+2026-07-30T19:04:51.403Z [DEBUG] LSP Diagnostics: Checking registry - 0 pending
+2026-07-30T19:04:51.403Z [DEBUG] Hooks: Found 0 total hooks in registry
+2026-07-30T19:04:51.403Z [DEBUG] Hooks: checkForNewResponses returning 0 responses
+2026-07-30T19:04:51.404Z [DEBUG] Tool search disabled: ToolSearchTool is not available (may have been disallowed via disallowedTools).
+2026-07-30T19:04:51.405Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.159.c35; cc_entrypoint=sdk-cli; cch=00000;
+2026-07-30T19:04:51.406Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:04:51.406Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:04:51.406Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-07-30T19:04:51.407Z [DEBUG] [API:auth] OAuth token check starting
+2026-07-30T19:04:51.407Z [DEBUG] [API:auth] OAuth token check complete
+2026-07-30T19:04:51.407Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:04:51.408Z [DEBUG] [API:timing] dispatching to firstParty model=mimo-v2.5-pro[1m]
+2026-07-30T19:04:51.409Z [DEBUG] [API REQUEST] /anthropic/v1/messages source=sdk
+2026-07-30T19:04:56.486Z [DEBUG] Stream started - received first chunk
+2026-07-30T19:04:56.486Z [DEBUG] [API:timing] first byte after 5079ms
+2026-07-30T19:05:02.125Z [DEBUG] Hook output does not start with {, treating as plain text
+2026-07-30T19:05:02.127Z [INFO] [Stall] tool_dispatch_start tool=Read toolUseId=call_f9323c3290ae4d26a25dc9a5 permissionDecisionMs=2
+2026-07-30T19:05:02.128Z [INFO] [Stall] tool_dispatch_end tool=Read toolUseId=call_f9323c3290ae4d26a25dc9a5 outcome=ok durationMs=1
+2026-07-30T19:05:02.193Z [DEBUG] Hook output does not start with {, treating as plain text
+2026-07-30T19:05:02.197Z [DEBUG] LSP Diagnostics: getLSPDiagnosticAttachments called
+2026-07-30T19:05:02.197Z [DEBUG] LSP Diagnostics: Checking registry - 0 pending
+2026-07-30T19:05:02.197Z [DEBUG] Hooks: Found 0 total hooks in registry
+2026-07-30T19:05:02.198Z [DEBUG] Hooks: checkForNewResponses returning 0 responses
+2026-07-30T19:05:02.200Z [DEBUG] Tool search disabled: ToolSearchTool is not available (may have been disallowed via disallowedTools).
+2026-07-30T19:05:02.201Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.159.c35; cc_entrypoint=sdk-cli; cch=00000;
+2026-07-30T19:05:02.201Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:05:02.201Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:05:02.202Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-07-30T19:05:02.202Z [DEBUG] [API:auth] OAuth token check starting
+2026-07-30T19:05:02.202Z [DEBUG] [API:auth] OAuth token check complete
+2026-07-30T19:05:02.203Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:05:02.203Z [DEBUG] [API:timing] dispatching to firstParty model=mimo-v2.5-pro[1m]
+2026-07-30T19:05:02.204Z [DEBUG] [API REQUEST] /anthropic/v1/messages source=sdk
+2026-07-30T19:05:03.197Z [DEBUG] Stream started - received first chunk
+2026-07-30T19:05:03.197Z [DEBUG] [API:timing] first byte after 994ms
+2026-07-30T19:05:23.384Z [DEBUG] Write tool validation error: File has not been read yet. Read it first before writing to it.
+2026-07-30T19:05:23.503Z [DEBUG] LSP Diagnostics: getLSPDiagnosticAttachments called
+2026-07-30T19:05:23.504Z [DEBUG] LSP Diagnostics: Checking registry - 0 pending
+2026-07-30T19:05:23.504Z [DEBUG] Hooks: Found 0 total hooks in registry
+2026-07-30T19:05:23.504Z [DEBUG] Hooks: checkForNewResponses returning 0 responses
+2026-07-30T19:05:23.505Z [DEBUG] Tool search disabled: ToolSearchTool is not available (may have been disallowed via disallowedTools).
+2026-07-30T19:05:23.507Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.159.c35; cc_entrypoint=sdk-cli; cch=00000;
+2026-07-30T19:05:23.507Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:05:23.507Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:05:23.508Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-07-30T19:05:23.508Z [DEBUG] [API:auth] OAuth token check starting
+2026-07-30T19:05:23.508Z [DEBUG] [API:auth] OAuth token check complete
+2026-07-30T19:05:23.509Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:05:23.509Z [DEBUG] [API:timing] dispatching to firstParty model=mimo-v2.5-pro[1m]
+2026-07-30T19:05:23.510Z [DEBUG] [API REQUEST] /anthropic/v1/messages source=sdk
+2026-07-30T19:05:24.487Z [DEBUG] Stream started - received first chunk
+2026-07-30T19:05:24.488Z [DEBUG] [API:timing] first byte after 979ms
+2026-07-30T19:05:43.339Z [DEBUG] Hook output does not start with {, treating as plain text
+2026-07-30T19:05:43.341Z [INFO] [Stall] tool_dispatch_start tool=Bash toolUseId=call_3efe88d6497e434f95762293 permissionDecisionMs=1
+2026-07-30T19:05:43.342Z [DEBUG] Spawning shell without login (-l flag skipped)
+2026-07-30T19:05:43.438Z [WARN] [Stall] tool_dispatch_end tool=Bash toolUseId=call_3efe88d6497e434f95762293 outcome=error durationMs=97
+2026-07-30T19:05:43.439Z [DEBUG] Bash tool error (97ms): Shell command failed
+2026-07-30T19:05:43.442Z [DEBUG] LSP Diagnostics: getLSPDiagnosticAttachments called
+2026-07-30T19:05:43.442Z [DEBUG] LSP Diagnostics: Checking registry - 0 pending
+2026-07-30T19:05:43.442Z [DEBUG] Hooks: Found 0 total hooks in registry
+2026-07-30T19:05:43.442Z [DEBUG] Hooks: checkForNewResponses returning 0 responses
+2026-07-30T19:05:43.443Z [DEBUG] Tool search disabled: ToolSearchTool is not available (may have been disallowed via disallowedTools).
+2026-07-30T19:05:43.444Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.159.c35; cc_entrypoint=sdk-cli; cch=00000;
+2026-07-30T19:05:43.445Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:05:43.445Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:05:43.445Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-07-30T19:05:43.445Z [DEBUG] [API:auth] OAuth token check starting
+2026-07-30T19:05:43.446Z [DEBUG] [API:auth] OAuth token check complete
+2026-07-30T19:05:43.446Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:05:43.446Z [DEBUG] [API:timing] dispatching to firstParty model=mimo-v2.5-pro[1m]
+2026-07-30T19:05:43.447Z [DEBUG] [API REQUEST] /anthropic/v1/messages source=sdk
+2026-07-30T19:05:44.589Z [DEBUG] Stream started - received first chunk
+2026-07-30T19:05:44.590Z [DEBUG] [API:timing] first byte after 1144ms
+2026-07-30T19:05:49.905Z [DEBUG] Hook output does not start with {, treating as plain text
+2026-07-30T19:05:49.907Z [INFO] [Stall] tool_dispatch_start tool=Bash toolUseId=call_a39e9e790e2e47b1aaf70a29 permissionDecisionMs=1
+2026-07-30T19:05:49.907Z [DEBUG] Spawning shell without login (-l flag skipped)
+2026-07-30T19:05:50.007Z [INFO] [Stall] tool_dispatch_end tool=Bash toolUseId=call_a39e9e790e2e47b1aaf70a29 outcome=ok durationMs=100
+2026-07-30T19:05:50.069Z [DEBUG] Hook output does not start with {, treating as plain text
+2026-07-30T19:05:50.072Z [DEBUG] LSP Diagnostics: getLSPDiagnosticAttachments called
+2026-07-30T19:05:50.073Z [DEBUG] LSP Diagnostics: Checking registry - 0 pending
+2026-07-30T19:05:50.073Z [DEBUG] Hooks: Found 0 total hooks in registry
+2026-07-30T19:05:50.073Z [DEBUG] Hooks: checkForNewResponses returning 0 responses
+2026-07-30T19:05:50.074Z [DEBUG] Tool search disabled: ToolSearchTool is not available (may have been disallowed via disallowedTools).
+2026-07-30T19:05:50.075Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.159.c35; cc_entrypoint=sdk-cli; cch=00000;
+2026-07-30T19:05:50.075Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:05:50.075Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:05:50.075Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-07-30T19:05:50.076Z [DEBUG] [API:auth] OAuth token check starting
+2026-07-30T19:05:50.076Z [DEBUG] [API:auth] OAuth token check complete
+2026-07-30T19:05:50.076Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:05:50.077Z [DEBUG] [API:timing] dispatching to firstParty model=mimo-v2.5-pro[1m]
+2026-07-30T19:05:50.078Z [DEBUG] [API REQUEST] /anthropic/v1/messages source=sdk
+2026-07-30T19:05:52.398Z [DEBUG] Stream started - received first chunk
+2026-07-30T19:05:52.399Z [DEBUG] [API:timing] first byte after 2322ms
+2026-07-30T19:06:10.111Z [DEBUG] Hook output does not start with {, treating as plain text
+2026-07-30T19:06:10.113Z [INFO] [Stall] tool_dispatch_start tool=Bash toolUseId=call_975ab423fbe54e5b9d7e35fb permissionDecisionMs=1
+2026-07-30T19:06:10.115Z [DEBUG] Spawning shell without login (-l flag skipped)
+2026-07-30T19:06:10.218Z [WARN] [Stall] tool_dispatch_end tool=Bash toolUseId=call_975ab423fbe54e5b9d7e35fb outcome=error durationMs=105
+2026-07-30T19:06:10.218Z [DEBUG] Bash tool error (105ms): Shell command failed
+2026-07-30T19:06:10.221Z [DEBUG] LSP Diagnostics: getLSPDiagnosticAttachments called
+2026-07-30T19:06:10.221Z [DEBUG] LSP Diagnostics: Checking registry - 0 pending
+2026-07-30T19:06:10.222Z [DEBUG] Hooks: Found 0 total hooks in registry
+2026-07-30T19:06:10.222Z [DEBUG] Hooks: checkForNewResponses returning 0 responses
+2026-07-30T19:06:10.223Z [DEBUG] Tool search disabled: ToolSearchTool is not available (may have been disallowed via disallowedTools).
+2026-07-30T19:06:10.224Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.159.c35; cc_entrypoint=sdk-cli; cch=00000;
+2026-07-30T19:06:10.224Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:06:10.225Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:06:10.225Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-07-30T19:06:10.225Z [DEBUG] [API:auth] OAuth token check starting
+2026-07-30T19:06:10.226Z [DEBUG] [API:auth] OAuth token check complete
+2026-07-30T19:06:10.226Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:06:10.227Z [DEBUG] [API:timing] dispatching to firstParty model=mimo-v2.5-pro[1m]
+2026-07-30T19:06:10.228Z [DEBUG] [API REQUEST] /anthropic/v1/messages source=sdk
+2026-07-30T19:06:11.067Z [DEBUG] Stream started - received first chunk
+2026-07-30T19:06:11.068Z [DEBUG] [API:timing] first byte after 841ms
+2026-07-30T19:06:23.011Z [DEBUG] Hook output does not start with {, treating as plain text
+2026-07-30T19:06:23.013Z [INFO] [Stall] tool_dispatch_start tool=Bash toolUseId=call_c5df502b8034478e909df64b permissionDecisionMs=1
+2026-07-30T19:06:23.014Z [DEBUG] Spawning shell without login (-l flag skipped)
+2026-07-30T19:06:23.117Z [WARN] [Stall] tool_dispatch_end tool=Bash toolUseId=call_c5df502b8034478e909df64b outcome=error durationMs=104
+2026-07-30T19:06:23.117Z [DEBUG] Bash tool error (104ms): Shell command failed
+2026-07-30T19:06:23.130Z [DEBUG] LSP Diagnostics: getLSPDiagnosticAttachments called
+2026-07-30T19:06:23.130Z [DEBUG] LSP Diagnostics: Checking registry - 0 pending
+2026-07-30T19:06:23.130Z [DEBUG] Hooks: Found 0 total hooks in registry
+2026-07-30T19:06:23.130Z [DEBUG] Hooks: checkForNewResponses returning 0 responses
+2026-07-30T19:06:23.132Z [DEBUG] Tool search disabled: ToolSearchTool is not available (may have been disallowed via disallowedTools).
+2026-07-30T19:06:23.133Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.159.c35; cc_entrypoint=sdk-cli; cch=00000;
+2026-07-30T19:06:23.133Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:06:23.133Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:06:23.134Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-07-30T19:06:23.134Z [DEBUG] [API:auth] OAuth token check starting
+2026-07-30T19:06:23.134Z [DEBUG] [API:auth] OAuth token check complete
+2026-07-30T19:06:23.135Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:06:23.135Z [DEBUG] [API:timing] dispatching to firstParty model=mimo-v2.5-pro[1m]
+2026-07-30T19:06:23.136Z [DEBUG] [API REQUEST] /anthropic/v1/messages source=sdk
+2026-07-30T19:06:24.129Z [DEBUG] Stream started - received first chunk
+2026-07-30T19:06:24.129Z [DEBUG] [API:timing] first byte after 995ms
+2026-07-30T19:06:42.270Z [DEBUG] Hook output does not start with {, treating as plain text
+2026-07-30T19:06:42.272Z [INFO] [Stall] tool_dispatch_start tool=Bash toolUseId=call_5e23ebd47ecd4b879d7a23e8 permissionDecisionMs=1
+2026-07-30T19:06:42.273Z [DEBUG] Spawning shell without login (-l flag skipped)
+2026-07-30T19:06:42.382Z [WARN] [Stall] tool_dispatch_end tool=Bash toolUseId=call_5e23ebd47ecd4b879d7a23e8 outcome=error durationMs=110
+2026-07-30T19:06:42.382Z [DEBUG] Bash tool error (110ms): Shell command failed
+2026-07-30T19:06:42.386Z [DEBUG] LSP Diagnostics: getLSPDiagnosticAttachments called
+2026-07-30T19:06:42.386Z [DEBUG] LSP Diagnostics: Checking registry - 0 pending
+2026-07-30T19:06:42.386Z [DEBUG] Hooks: Found 0 total hooks in registry
+2026-07-30T19:06:42.387Z [DEBUG] Hooks: checkForNewResponses returning 0 responses
+2026-07-30T19:06:42.388Z [DEBUG] Tool search disabled: ToolSearchTool is not available (may have been disallowed via disallowedTools).
+2026-07-30T19:06:42.389Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.159.c35; cc_entrypoint=sdk-cli; cch=00000;
+2026-07-30T19:06:42.389Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:06:42.390Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:06:42.390Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-07-30T19:06:42.390Z [DEBUG] [API:auth] OAuth token check starting
+2026-07-30T19:06:42.391Z [DEBUG] [API:auth] OAuth token check complete
+2026-07-30T19:06:42.391Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:06:42.391Z [DEBUG] [API:timing] dispatching to firstParty model=mimo-v2.5-pro[1m]
+2026-07-30T19:06:42.392Z [DEBUG] [API REQUEST] /anthropic/v1/messages source=sdk
+2026-07-30T19:06:43.548Z [DEBUG] Stream started - received first chunk
+2026-07-30T19:06:43.548Z [DEBUG] [API:timing] first byte after 1157ms
+2026-07-30T19:07:02.518Z [DEBUG] Hook output does not start with {, treating as plain text
+2026-07-30T19:07:02.520Z [INFO] [Stall] tool_dispatch_start tool=Bash toolUseId=call_1cb28c39f1884a3f8ce52e4c permissionDecisionMs=1
+2026-07-30T19:07:02.521Z [DEBUG] Spawning shell without login (-l flag skipped)
+2026-07-30T19:07:02.628Z [WARN] [Stall] tool_dispatch_end tool=Bash toolUseId=call_1cb28c39f1884a3f8ce52e4c outcome=error durationMs=108
+2026-07-30T19:07:02.628Z [DEBUG] Bash tool error (108ms): Shell command failed
+2026-07-30T19:07:02.631Z [DEBUG] LSP Diagnostics: getLSPDiagnosticAttachments called
+2026-07-30T19:07:02.632Z [DEBUG] LSP Diagnostics: Checking registry - 0 pending
+2026-07-30T19:07:02.632Z [DEBUG] Hooks: Found 0 total hooks in registry
+2026-07-30T19:07:02.632Z [DEBUG] Hooks: checkForNewResponses returning 0 responses
+2026-07-30T19:07:02.633Z [DEBUG] Tool search disabled: ToolSearchTool is not available (may have been disallowed via disallowedTools).
+2026-07-30T19:07:02.635Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.159.c35; cc_entrypoint=sdk-cli; cch=00000;
+2026-07-30T19:07:02.635Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:07:02.635Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:07:02.636Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-07-30T19:07:02.636Z [DEBUG] [API:auth] OAuth token check starting
+2026-07-30T19:07:02.636Z [DEBUG] [API:auth] OAuth token check complete
+2026-07-30T19:07:02.637Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:07:02.637Z [DEBUG] [API:timing] dispatching to firstParty model=mimo-v2.5-pro[1m]
+2026-07-30T19:07:02.638Z [DEBUG] [API REQUEST] /anthropic/v1/messages source=sdk
+2026-07-30T19:07:03.793Z [DEBUG] Stream started - received first chunk
+2026-07-30T19:07:03.793Z [DEBUG] [API:timing] first byte after 1157ms
+2026-07-30T19:07:18.879Z [DEBUG] Write tool validation error: File has not been read yet. Read it first before writing to it.
+2026-07-30T19:07:19.000Z [DEBUG] LSP Diagnostics: getLSPDiagnosticAttachments called
+2026-07-30T19:07:19.000Z [DEBUG] LSP Diagnostics: Checking registry - 0 pending
+2026-07-30T19:07:19.001Z [DEBUG] Hooks: Found 0 total hooks in registry
+2026-07-30T19:07:19.001Z [DEBUG] Hooks: checkForNewResponses returning 0 responses
+2026-07-30T19:07:19.006Z [DEBUG] Tool search disabled: ToolSearchTool is not available (may have been disallowed via disallowedTools).
+2026-07-30T19:07:19.008Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.159.c35; cc_entrypoint=sdk-cli; cch=00000;
+2026-07-30T19:07:19.008Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:07:19.009Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:07:19.009Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-07-30T19:07:19.009Z [DEBUG] [API:auth] OAuth token check starting
+2026-07-30T19:07:19.010Z [DEBUG] [API:auth] OAuth token check complete
+2026-07-30T19:07:19.010Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:07:19.010Z [DEBUG] [API:timing] dispatching to firstParty model=mimo-v2.5-pro[1m]
+2026-07-30T19:07:19.011Z [DEBUG] [API REQUEST] /anthropic/v1/messages source=sdk
+2026-07-30T19:07:19.904Z [DEBUG] Stream started - received first chunk
+2026-07-30T19:07:19.904Z [DEBUG] [API:timing] first byte after 894ms
+2026-07-30T19:07:29.371Z [DEBUG] Hook output does not start with {, treating as plain text
+2026-07-30T19:07:29.373Z [INFO] [Stall] tool_dispatch_start tool=Bash toolUseId=call_ab111005823b48fa8b959124 permissionDecisionMs=2
+2026-07-30T19:07:29.374Z [DEBUG] Spawning shell without login (-l flag skipped)
+2026-07-30T19:07:29.483Z [WARN] [Stall] tool_dispatch_end tool=Bash toolUseId=call_ab111005823b48fa8b959124 outcome=error durationMs=110
+2026-07-30T19:07:29.483Z [DEBUG] Bash tool error (110ms): Shell command failed
+2026-07-30T19:07:29.487Z [DEBUG] LSP Diagnostics: getLSPDiagnosticAttachments called
+2026-07-30T19:07:29.487Z [DEBUG] LSP Diagnostics: Checking registry - 0 pending
+2026-07-30T19:07:29.487Z [DEBUG] Hooks: Found 0 total hooks in registry
+2026-07-30T19:07:29.488Z [DEBUG] Hooks: checkForNewResponses returning 0 responses
+2026-07-30T19:07:29.490Z [DEBUG] Tool search disabled: ToolSearchTool is not available (may have been disallowed via disallowedTools).
+2026-07-30T19:07:29.491Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.159.c35; cc_entrypoint=sdk-cli; cch=00000;
+2026-07-30T19:07:29.492Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:07:29.492Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:07:29.493Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-07-30T19:07:29.493Z [DEBUG] [API:auth] OAuth token check starting
+2026-07-30T19:07:29.493Z [DEBUG] [API:auth] OAuth token check complete
+2026-07-30T19:07:29.494Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:07:29.494Z [DEBUG] [API:timing] dispatching to firstParty model=mimo-v2.5-pro[1m]
+2026-07-30T19:07:29.495Z [DEBUG] [API REQUEST] /anthropic/v1/messages source=sdk
+2026-07-30T19:07:30.297Z [DEBUG] Stream started - received first chunk
+2026-07-30T19:07:30.298Z [DEBUG] [API:timing] first byte after 804ms
+2026-07-30T19:07:37.628Z [DEBUG] Hook output does not start with {, treating as plain text
+2026-07-30T19:07:37.629Z [INFO] [Stall] tool_dispatch_start tool=Bash toolUseId=call_7235e45686a44c80b914756c permissionDecisionMs=0
+2026-07-30T19:07:37.630Z [DEBUG] Spawning shell without login (-l flag skipped)
+2026-07-30T19:07:37.732Z [INFO] [Stall] tool_dispatch_end tool=Bash toolUseId=call_7235e45686a44c80b914756c outcome=ok durationMs=103
+2026-07-30T19:07:37.801Z [DEBUG] Hook output does not start with {, treating as plain text
+2026-07-30T19:07:37.804Z [DEBUG] LSP Diagnostics: getLSPDiagnosticAttachments called
+2026-07-30T19:07:37.804Z [DEBUG] LSP Diagnostics: Checking registry - 0 pending
+2026-07-30T19:07:37.804Z [DEBUG] Hooks: Found 0 total hooks in registry
+2026-07-30T19:07:37.804Z [DEBUG] Hooks: checkForNewResponses returning 0 responses
+2026-07-30T19:07:37.805Z [DEBUG] Tool search disabled: ToolSearchTool is not available (may have been disallowed via disallowedTools).
+2026-07-30T19:07:37.806Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.159.c35; cc_entrypoint=sdk-cli; cch=00000;
+2026-07-30T19:07:37.807Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:07:37.807Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:07:37.807Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-07-30T19:07:37.808Z [DEBUG] [API:auth] OAuth token check starting
+2026-07-30T19:07:37.808Z [DEBUG] [API:auth] OAuth token check complete
+2026-07-30T19:07:37.808Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:07:37.809Z [DEBUG] [API:timing] dispatching to firstParty model=mimo-v2.5-pro[1m]
+2026-07-30T19:07:37.810Z [DEBUG] [API REQUEST] /anthropic/v1/messages source=sdk
+2026-07-30T19:07:39.821Z [DEBUG] Stream started - received first chunk
+2026-07-30T19:07:39.821Z [DEBUG] [API:timing] first byte after 2013ms
+2026-07-30T19:08:02.737Z [DEBUG] Hook output does not start with {, treating as plain text
+2026-07-30T19:08:02.739Z [INFO] [Stall] tool_dispatch_start tool=Bash toolUseId=call_470b3380810442f5a4530263 permissionDecisionMs=1
+2026-07-30T19:08:02.740Z [DEBUG] Spawning shell without login (-l flag skipped)
+2026-07-30T19:08:02.847Z [WARN] [Stall] tool_dispatch_end tool=Bash toolUseId=call_470b3380810442f5a4530263 outcome=error durationMs=108
+2026-07-30T19:08:02.847Z [DEBUG] Bash tool error (108ms): Shell command failed
+2026-07-30T19:08:02.850Z [DEBUG] LSP Diagnostics: getLSPDiagnosticAttachments called
+2026-07-30T19:08:02.850Z [DEBUG] LSP Diagnostics: Checking registry - 0 pending
+2026-07-30T19:08:02.850Z [DEBUG] Hooks: Found 0 total hooks in registry
+2026-07-30T19:08:02.850Z [DEBUG] Hooks: checkForNewResponses returning 0 responses
+2026-07-30T19:08:02.851Z [DEBUG] Tool search disabled: ToolSearchTool is not available (may have been disallowed via disallowedTools).
+2026-07-30T19:08:02.853Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.159.c35; cc_entrypoint=sdk-cli; cch=00000;
+2026-07-30T19:08:02.853Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:08:02.853Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:08:02.854Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-07-30T19:08:02.854Z [DEBUG] [API:auth] OAuth token check starting
+2026-07-30T19:08:02.854Z [DEBUG] [API:auth] OAuth token check complete
+2026-07-30T19:08:02.855Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:08:02.855Z [DEBUG] [API:timing] dispatching to firstParty model=mimo-v2.5-pro[1m]
+2026-07-30T19:08:02.856Z [DEBUG] [API REQUEST] /anthropic/v1/messages source=sdk
+2026-07-30T19:08:05.412Z [DEBUG] Stream started - received first chunk
+2026-07-30T19:08:05.412Z [DEBUG] [API:timing] first byte after 2557ms
+2026-07-30T19:08:12.680Z [DEBUG] Skipping retention cleanup: userSettings source is disabled (--setting-sources) and no enabled source provides cleanupPeriodDays.
+2026-07-30T19:08:24.025Z [DEBUG] Hook output does not start with {, treating as plain text
+2026-07-30T19:08:24.025Z [DEBUG] "Hook PreToolUse:Bash (PreToolUse) error:\n[pre-bash] BLOCKED: 只允许确定性内核包装命令；不允许管道、串联、重定向或任意 Shell\r\n"
+2026-07-30T19:08:24.026Z [DEBUG] Hook denied tool use for Bash
+2026-07-30T19:08:24.026Z [DEBUG] Bash tool permission denied
+2026-07-30T19:08:24.065Z [DEBUG] LSP Diagnostics: getLSPDiagnosticAttachments called
+2026-07-30T19:08:24.065Z [DEBUG] LSP Diagnostics: Checking registry - 0 pending
+2026-07-30T19:08:24.065Z [DEBUG] Hooks: Found 0 total hooks in registry
+2026-07-30T19:08:24.065Z [DEBUG] Hooks: checkForNewResponses returning 0 responses
+2026-07-30T19:08:24.067Z [DEBUG] Tool search disabled: ToolSearchTool is not available (may have been disallowed via disallowedTools).
+2026-07-30T19:08:24.068Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.159.c35; cc_entrypoint=sdk-cli; cch=00000;
+2026-07-30T19:08:24.069Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:08:24.069Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:08:24.069Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-07-30T19:08:24.069Z [DEBUG] [API:auth] OAuth token check starting
+2026-07-30T19:08:24.070Z [DEBUG] [API:auth] OAuth token check complete
+2026-07-30T19:08:24.070Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:08:24.071Z [DEBUG] [API:timing] dispatching to firstParty model=mimo-v2.5-pro[1m]
+2026-07-30T19:08:24.072Z [DEBUG] [API REQUEST] /anthropic/v1/messages source=sdk
+2026-07-30T19:08:24.856Z [DEBUG] Stream started - received first chunk
+2026-07-30T19:08:24.856Z [DEBUG] [API:timing] first byte after 786ms
+2026-07-30T19:08:52.333Z [DEBUG] Write tool validation error: File has not been read yet. Read it first before writing to it.
+2026-07-30T19:08:52.441Z [DEBUG] LSP Diagnostics: getLSPDiagnosticAttachments called
+2026-07-30T19:08:52.442Z [DEBUG] LSP Diagnostics: Checking registry - 0 pending
+2026-07-30T19:08:52.442Z [DEBUG] Hooks: Found 0 total hooks in registry
+2026-07-30T19:08:52.442Z [DEBUG] Hooks: checkForNewResponses returning 0 responses
+2026-07-30T19:08:52.443Z [DEBUG] Tool search disabled: ToolSearchTool is not available (may have been disallowed via disallowedTools).
+2026-07-30T19:08:52.445Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.159.c35; cc_entrypoint=sdk-cli; cch=00000;
+2026-07-30T19:08:52.445Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:08:52.446Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:08:52.446Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-07-30T19:08:52.446Z [DEBUG] [API:auth] OAuth token check starting
+2026-07-30T19:08:52.446Z [DEBUG] [API:auth] OAuth token check complete
+2026-07-30T19:08:52.447Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:08:52.447Z [DEBUG] [API:timing] dispatching to firstParty model=mimo-v2.5-pro[1m]
+2026-07-30T19:08:52.448Z [DEBUG] [API REQUEST] /anthropic/v1/messages source=sdk
+2026-07-30T19:08:56.404Z [DEBUG] Stream started - received first chunk
+2026-07-30T19:08:56.405Z [DEBUG] [API:timing] first byte after 3958ms
+2026-07-30T19:09:21.777Z [DEBUG] Hook output does not start with {, treating as plain text
+2026-07-30T19:09:21.779Z [INFO] [Stall] tool_dispatch_start tool=Bash toolUseId=call_a824f807c2fc43bcb8befdb5 permissionDecisionMs=1
+2026-07-30T19:09:21.780Z [DEBUG] Spawning shell without login (-l flag skipped)
+2026-07-30T19:09:21.881Z [INFO] [Stall] tool_dispatch_end tool=Bash toolUseId=call_a824f807c2fc43bcb8befdb5 outcome=ok durationMs=102
+2026-07-30T19:09:21.944Z [DEBUG] Hook output does not start with {, treating as plain text
+2026-07-30T19:09:21.948Z [DEBUG] LSP Diagnostics: getLSPDiagnosticAttachments called
+2026-07-30T19:09:21.948Z [DEBUG] LSP Diagnostics: Checking registry - 0 pending
+2026-07-30T19:09:21.949Z [DEBUG] Hooks: Found 0 total hooks in registry
+2026-07-30T19:09:21.949Z [DEBUG] Hooks: checkForNewResponses returning 0 responses
+2026-07-30T19:09:21.950Z [DEBUG] Tool search disabled: ToolSearchTool is not available (may have been disallowed via disallowedTools).
+2026-07-30T19:09:21.951Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.159.c35; cc_entrypoint=sdk-cli; cch=00000;
+2026-07-30T19:09:21.951Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:09:21.952Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:09:21.952Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-07-30T19:09:21.952Z [DEBUG] [API:auth] OAuth token check starting
+2026-07-30T19:09:21.953Z [DEBUG] [API:auth] OAuth token check complete
+2026-07-30T19:09:21.953Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:09:21.953Z [DEBUG] [API:timing] dispatching to firstParty model=mimo-v2.5-pro[1m]
+2026-07-30T19:09:21.954Z [DEBUG] [API REQUEST] /anthropic/v1/messages source=sdk
+2026-07-30T19:09:22.780Z [DEBUG] Stream started - received first chunk
+2026-07-30T19:09:22.780Z [DEBUG] [API:timing] first byte after 827ms
+2026-07-30T19:09:39.140Z [DEBUG] Hook output does not start with {, treating as plain text
+2026-07-30T19:09:39.141Z [INFO] [Stall] tool_dispatch_start tool=Bash toolUseId=call_08717751535044468f02fccb permissionDecisionMs=1
+2026-07-30T19:09:39.142Z [DEBUG] Spawning shell without login (-l flag skipped)
+2026-07-30T19:09:39.248Z [WARN] [Stall] tool_dispatch_end tool=Bash toolUseId=call_08717751535044468f02fccb outcome=error durationMs=107
+2026-07-30T19:09:39.248Z [DEBUG] Bash tool error (107ms): Shell command failed
+2026-07-30T19:09:39.250Z [DEBUG] LSP Diagnostics: getLSPDiagnosticAttachments called
+2026-07-30T19:09:39.250Z [DEBUG] LSP Diagnostics: Checking registry - 0 pending
+2026-07-30T19:09:39.251Z [DEBUG] Hooks: Found 0 total hooks in registry
+2026-07-30T19:09:39.251Z [DEBUG] Hooks: checkForNewResponses returning 0 responses
+2026-07-30T19:09:39.252Z [DEBUG] Tool search disabled: ToolSearchTool is not available (may have been disallowed via disallowedTools).
+2026-07-30T19:09:39.254Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.159.c35; cc_entrypoint=sdk-cli; cch=00000;
+2026-07-30T19:09:39.254Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:09:39.254Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:09:39.255Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-07-30T19:09:39.255Z [DEBUG] [API:auth] OAuth token check starting
+2026-07-30T19:09:39.255Z [DEBUG] [API:auth] OAuth token check complete
+2026-07-30T19:09:39.256Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:09:39.256Z [DEBUG] [API:timing] dispatching to firstParty model=mimo-v2.5-pro[1m]
+2026-07-30T19:09:39.257Z [DEBUG] [API REQUEST] /anthropic/v1/messages source=sdk
+2026-07-30T19:09:40.230Z [DEBUG] Stream started - received first chunk
+2026-07-30T19:09:40.230Z [DEBUG] [API:timing] first byte after 975ms
+2026-07-30T19:09:54.949Z [DEBUG] Hook output does not start with {, treating as plain text
+2026-07-30T19:09:54.951Z [INFO] [Stall] tool_dispatch_start tool=Read toolUseId=call_7ebba7155cc44d778a27612e permissionDecisionMs=2
+2026-07-30T19:09:54.951Z [INFO] [Stall] tool_dispatch_end tool=Read toolUseId=call_7ebba7155cc44d778a27612e outcome=ok durationMs=0
+2026-07-30T19:09:55.016Z [DEBUG] Hook output does not start with {, treating as plain text
+2026-07-30T19:09:55.020Z [DEBUG] LSP Diagnostics: getLSPDiagnosticAttachments called
+2026-07-30T19:09:55.021Z [DEBUG] LSP Diagnostics: Checking registry - 0 pending
+2026-07-30T19:09:55.021Z [DEBUG] Hooks: Found 0 total hooks in registry
+2026-07-30T19:09:55.021Z [DEBUG] Hooks: checkForNewResponses returning 0 responses
+2026-07-30T19:09:55.022Z [DEBUG] Tool search disabled: ToolSearchTool is not available (may have been disallowed via disallowedTools).
+2026-07-30T19:09:55.024Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.159.c35; cc_entrypoint=sdk-cli; cch=00000;
+2026-07-30T19:09:55.024Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:09:55.024Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:09:55.025Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-07-30T19:09:55.025Z [DEBUG] [API:auth] OAuth token check starting
+2026-07-30T19:09:55.025Z [DEBUG] [API:auth] OAuth token check complete
+2026-07-30T19:09:55.026Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:09:55.026Z [DEBUG] [API:timing] dispatching to firstParty model=mimo-v2.5-pro[1m]
+2026-07-30T19:09:55.027Z [DEBUG] [API REQUEST] /anthropic/v1/messages source=sdk
+2026-07-30T19:09:55.976Z [DEBUG] Stream started - received first chunk
+2026-07-30T19:09:55.976Z [DEBUG] [API:timing] first byte after 950ms
+2026-07-30T19:10:17.841Z [DEBUG] Hook output does not start with {, treating as plain text
+2026-07-30T19:10:17.843Z [INFO] [Stall] tool_dispatch_start tool=Bash toolUseId=call_79fd20d7a99a488bb61a53bb permissionDecisionMs=1
+2026-07-30T19:10:17.844Z [DEBUG] Spawning shell without login (-l flag skipped)
+2026-07-30T19:10:17.950Z [WARN] [Stall] tool_dispatch_end tool=Bash toolUseId=call_79fd20d7a99a488bb61a53bb outcome=error durationMs=107
+2026-07-30T19:10:17.950Z [DEBUG] Bash tool error (107ms): Shell command failed
+2026-07-30T19:10:17.953Z [DEBUG] LSP Diagnostics: getLSPDiagnosticAttachments called
+2026-07-30T19:10:17.953Z [DEBUG] LSP Diagnostics: Checking registry - 0 pending
+2026-07-30T19:10:17.953Z [DEBUG] Hooks: Found 0 total hooks in registry
+2026-07-30T19:10:17.954Z [DEBUG] Hooks: checkForNewResponses returning 0 responses
+2026-07-30T19:10:17.954Z [DEBUG] Tool search disabled: ToolSearchTool is not available (may have been disallowed via disallowedTools).
+2026-07-30T19:10:17.956Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.159.c35; cc_entrypoint=sdk-cli; cch=00000;
+2026-07-30T19:10:17.956Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:10:17.956Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:10:17.957Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-07-30T19:10:17.957Z [DEBUG] [API:auth] OAuth token check starting
+2026-07-30T19:10:17.958Z [DEBUG] [API:auth] OAuth token check complete
+2026-07-30T19:10:17.958Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:10:17.958Z [DEBUG] [API:timing] dispatching to firstParty model=mimo-v2.5-pro[1m]
+2026-07-30T19:10:17.959Z [DEBUG] [API REQUEST] /anthropic/v1/messages source=sdk
+2026-07-30T19:10:19.955Z [DEBUG] Stream started - received first chunk
+2026-07-30T19:10:19.956Z [DEBUG] [API:timing] first byte after 1998ms
+2026-07-30T19:10:37.198Z [DEBUG] Hook output does not start with {, treating as plain text
+2026-07-30T19:10:37.200Z [INFO] [Stall] tool_dispatch_start tool=Read toolUseId=call_78b19a485a894127870c90ee permissionDecisionMs=1
+2026-07-30T19:10:37.201Z [INFO] [Stall] tool_dispatch_end tool=Read toolUseId=call_78b19a485a894127870c90ee outcome=ok durationMs=1
+2026-07-30T19:10:37.266Z [DEBUG] Hook output does not start with {, treating as plain text
+2026-07-30T19:10:37.271Z [DEBUG] LSP Diagnostics: getLSPDiagnosticAttachments called
+2026-07-30T19:10:37.271Z [DEBUG] LSP Diagnostics: Checking registry - 0 pending
+2026-07-30T19:10:37.272Z [DEBUG] Hooks: Found 0 total hooks in registry
+2026-07-30T19:10:37.272Z [DEBUG] Hooks: checkForNewResponses returning 0 responses
+2026-07-30T19:10:37.274Z [DEBUG] Tool search disabled: ToolSearchTool is not available (may have been disallowed via disallowedTools).
+2026-07-30T19:10:37.276Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.159.c35; cc_entrypoint=sdk-cli; cch=00000;
+2026-07-30T19:10:37.276Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:10:37.277Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:10:37.277Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-07-30T19:10:37.277Z [DEBUG] [API:auth] OAuth token check starting
+2026-07-30T19:10:37.278Z [DEBUG] [API:auth] OAuth token check complete
+2026-07-30T19:10:37.278Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:10:37.278Z [DEBUG] [API:timing] dispatching to firstParty model=mimo-v2.5-pro[1m]
+2026-07-30T19:10:37.280Z [DEBUG] [API REQUEST] /anthropic/v1/messages source=sdk
+2026-07-30T19:10:45.249Z [DEBUG] Stream started - received first chunk
+2026-07-30T19:10:45.250Z [DEBUG] [API:timing] first byte after 7972ms
+2026-07-30T19:11:01.991Z [DEBUG] Hook output does not start with {, treating as plain text
+2026-07-30T19:11:01.993Z [INFO] [Stall] tool_dispatch_start tool=Read toolUseId=call_a48bc6fedca04be0b4499d24 permissionDecisionMs=1
+2026-07-30T19:11:01.994Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-07-30T19:11:01.994Z [DEBUG] [API:auth] OAuth token check starting
+2026-07-30T19:11:01.995Z [DEBUG] [API:auth] OAuth token check complete
+2026-07-30T19:11:01.995Z [DEBUG] [API REQUEST] /anthropic/v1/messages/count_tokens source=count_tokens
+2026-07-30T19:11:02.324Z [ERROR] "countTokens API call failed: 404 <html>\r\n<head><title>404 Not Found</title></head>\r\n<body>\r\n<center><h1>404 Not Found</h1></center>\r\n<hr><center>openresty</center>\r\n</body>\r\n</html>\r\n"
+2026-07-30T19:11:02.324Z [INFO] [Stall] tool_dispatch_end tool=Read toolUseId=call_a48bc6fedca04be0b4499d24 outcome=ok durationMs=331
+2026-07-30T19:11:02.388Z [DEBUG] Hook output does not start with {, treating as plain text
+2026-07-30T19:11:02.393Z [DEBUG] LSP Diagnostics: getLSPDiagnosticAttachments called
+2026-07-30T19:11:02.393Z [DEBUG] LSP Diagnostics: Checking registry - 0 pending
+2026-07-30T19:11:02.394Z [DEBUG] Hooks: Found 0 total hooks in registry
+2026-07-30T19:11:02.394Z [DEBUG] Hooks: checkForNewResponses returning 0 responses
+2026-07-30T19:11:02.396Z [DEBUG] Tool search disabled: ToolSearchTool is not available (may have been disallowed via disallowedTools).
+2026-07-30T19:11:02.398Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.159.c35; cc_entrypoint=sdk-cli; cch=00000;
+2026-07-30T19:11:02.398Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:11:02.398Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:11:02.399Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-07-30T19:11:02.399Z [DEBUG] [API:auth] OAuth token check starting
+2026-07-30T19:11:02.399Z [DEBUG] [API:auth] OAuth token check complete
+2026-07-30T19:11:02.399Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:11:02.400Z [DEBUG] [API:timing] dispatching to firstParty model=mimo-v2.5-pro[1m]
+2026-07-30T19:11:02.401Z [DEBUG] [API REQUEST] /anthropic/v1/messages source=sdk
+2026-07-30T19:11:03.719Z [DEBUG] Stream started - received first chunk
+2026-07-30T19:11:03.719Z [DEBUG] [API:timing] first byte after 1320ms
+2026-07-30T19:11:08.189Z [DEBUG] Hook output does not start with {, treating as plain text
+2026-07-30T19:11:08.191Z [INFO] [Stall] tool_dispatch_start tool=Read toolUseId=call_e8b71b87c99a4ac2b15ec600 permissionDecisionMs=1
+2026-07-30T19:11:08.191Z [INFO] [Stall] tool_dispatch_end tool=Read toolUseId=call_e8b71b87c99a4ac2b15ec600 outcome=ok durationMs=0
+2026-07-30T19:11:08.252Z [DEBUG] Hook output does not start with {, treating as plain text
+2026-07-30T19:11:08.275Z [DEBUG] LSP Diagnostics: getLSPDiagnosticAttachments called
+2026-07-30T19:11:08.275Z [DEBUG] LSP Diagnostics: Checking registry - 0 pending
+2026-07-30T19:11:08.275Z [DEBUG] Hooks: Found 0 total hooks in registry
+2026-07-30T19:11:08.276Z [DEBUG] Hooks: checkForNewResponses returning 0 responses
+2026-07-30T19:11:08.277Z [DEBUG] Tool search disabled: ToolSearchTool is not available (may have been disallowed via disallowedTools).
+2026-07-30T19:11:08.278Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.159.c35; cc_entrypoint=sdk-cli; cch=00000;
+2026-07-30T19:11:08.279Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:11:08.279Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:11:08.279Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-07-30T19:11:08.280Z [DEBUG] [API:auth] OAuth token check starting
+2026-07-30T19:11:08.280Z [DEBUG] [API:auth] OAuth token check complete
+2026-07-30T19:11:08.280Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:11:08.281Z [DEBUG] [API:timing] dispatching to firstParty model=mimo-v2.5-pro[1m]
+2026-07-30T19:11:08.282Z [DEBUG] [API REQUEST] /anthropic/v1/messages source=sdk
+2026-07-30T19:11:11.946Z [DEBUG] Stream started - received first chunk
+2026-07-30T19:11:11.946Z [DEBUG] [API:timing] first byte after 3666ms
+2026-07-30T19:11:37.882Z [DEBUG] Hook output does not start with {, treating as plain text
+2026-07-30T19:11:37.883Z [DEBUG] "Hook PreToolUse:Bash (PreToolUse) error:\n[pre-bash] BLOCKED: agent_name='navigator' 与活动 Role='integrator' 不匹配\r\n"
+2026-07-30T19:11:37.883Z [DEBUG] Hook denied tool use for Bash
+2026-07-30T19:11:37.883Z [DEBUG] Bash tool permission denied
+2026-07-30T19:11:37.900Z [DEBUG] LSP Diagnostics: getLSPDiagnosticAttachments called
+2026-07-30T19:11:37.900Z [DEBUG] LSP Diagnostics: Checking registry - 0 pending
+2026-07-30T19:11:37.900Z [DEBUG] Hooks: Found 0 total hooks in registry
+2026-07-30T19:11:37.900Z [DEBUG] Hooks: checkForNewResponses returning 0 responses
+2026-07-30T19:11:37.902Z [DEBUG] Tool search disabled: ToolSearchTool is not available (may have been disallowed via disallowedTools).
+2026-07-30T19:11:37.903Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.159.c35; cc_entrypoint=sdk-cli; cch=00000;
+2026-07-30T19:11:37.903Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:11:37.904Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:11:37.904Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-07-30T19:11:37.904Z [DEBUG] [API:auth] OAuth token check starting
+2026-07-30T19:11:37.905Z [DEBUG] [API:auth] OAuth token check complete
+2026-07-30T19:11:37.905Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:11:37.905Z [DEBUG] [API:timing] dispatching to firstParty model=mimo-v2.5-pro[1m]
+2026-07-30T19:11:37.906Z [DEBUG] [API REQUEST] /anthropic/v1/messages source=sdk
+2026-07-30T19:11:38.800Z [DEBUG] Stream started - received first chunk
+2026-07-30T19:11:38.800Z [DEBUG] [API:timing] first byte after 895ms
+2026-07-30T19:11:47.170Z [DEBUG] Hook output does not start with {, treating as plain text
+2026-07-30T19:11:47.170Z [DEBUG] "Hook Stop (Stop) success:\n[stop-report] 本阶段存在阻止事件: {\"events\": 620, \"blocked\": 30, \"missing_agent_name\": 1, \"read_pass\": 43, \"write_pass\": 161, \"bash_pass\": 161}\r\n"
+2026-07-30T19:11:47.171Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-07-30T19:11:47.172Z [DEBUG] LSP server manager shut down successfully
+2026-07-30T19:11:47.173Z [DEBUG] Cleaned up session snapshot: C:\Users\11492\.claude\shell-snapshots\snapshot-bash-1785437907269-th7kwy.sh

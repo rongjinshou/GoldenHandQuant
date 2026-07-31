@@ -1,0 +1,4 @@
+interface:
+  display_name: "纠偏公共合同"
+  short_description: "Correct public-evidence mistakes or organizer clarifications"
+  default_prompt: "Use $change-contract only for an evidence-backed contract correction or explicit organizer clarification."

@@ -1,0 +1,40 @@
+{
+  "schema_version": 3,
+  "checks": {
+    "environment-python": {
+      "kind": "environment",
+      "argv": ["python", "--version"],
+      "cwd": ".",
+      "timeout_seconds": 30,
+      "repetitions": 1,
+      "protocol": "exit-code",
+      "requirement_ids": []
+    },
+    "official-public": {
+      "kind": "official",
+      "argv": ["REPLACE_WITH_OFFICIAL_COMMAND"],
+      "cwd": ".",
+      "timeout_seconds": 300,
+      "repetitions": 1,
+      "protocol": "exit-code",
+      "requirement_ids": ["R-001"]
+    },
+    "derived-contract": {
+      "kind": "derived",
+      "argv": ["REPLACE_WITH_DERIVED_COMMAND"],
+      "cwd": ".",
+      "timeout_seconds": 120,
+      "repetitions": 1,
+      "protocol": "json",
+      "result_file": "workbench/artifacts/derived-contract-result.json",
+      "require_sensitivity": true,
+      "sensitivity": {
+        "negative_control_argv": ["REPLACE_WITH_NEGATIVE_CONTROL_COMMAND"],
+        "cwd": ".",
+        "timeout_seconds": 120,
+        "expected_exit": "nonzero"
+      },
+      "requirement_ids": ["R-001"]
+    }
+  }
+}

@@ -1,0 +1,951 @@
+{
+  "schema_version": 3,
+  "problem_id": "protohackers-6-speed-daemon",
+  "project_mode": "GREENFIELD",
+  "status": "READY",
+  "baseline_sha256": "faf8e96db4aea9fc6c5ded51744e9c2928430c9ad8224a587c1c27f01d07e426",
+  "architecture": {
+    "build_order": [
+      "M-WIRE-CODEC",
+      "M-DISPATCHER",
+      "M-DETECTOR",
+      "M-SESSION",
+      "M-SERVER"
+    ],
+    "composition_roots": [
+      {
+        "path": "src/speed_daemon/__main__.py",
+        "responsibility": "Parses --host/--port, creates Detector + DispatcherRegistry + Server, wires session factory, starts asyncio event loop",
+        "module_ids": [
+          "M-SERVER",
+          "M-SESSION",
+          "M-DETECTOR",
+          "M-DISPATCHER",
+          "M-WIRE-CODEC"
+        ]
+      }
+    ],
+    "decisions": [
+      {
+        "id": "AD-001",
+        "decision": "Use asyncio for concurrency",
+        "rationale": "Stdlib-only constraint; single-threaded event loop avoids shared-state locking for 150+ connections",
+        "requirement_ids": [
+          "R-001",
+          "R-011"
+        ],
+        "evidence_kind": "INFERRED"
+      },
+      {
+        "id": "AD-002",
+        "decision": "Layered module structure (not full DDD)",
+        "rationale": "Problem is a single bounded context with clear data flow; DDD overhead not justified",
+        "requirement_ids": [
+          "R-010"
+        ],
+        "evidence_kind": "SPEC"
+      },
+      {
+        "id": "AD-003",
+        "decision": "Greedy multi-ticket strategy for day-spanning",
+        "rationale": "Spec says either behavior acceptable; maximizing tickets is explicitly suggested",
+        "requirement_ids": [
+          "R-009"
+        ],
+        "evidence_kind": "SPEC"
+      }
+    ],
+    "dependency_rules": [
+      {
+        "from_module_id": "M-SERVER",
+        "may_depend_on": [
+          "M-SESSION"
+        ],
+        "must_not_depend_on": [
+          "M-WIRE-CODEC",
+          "M-DETECTOR",
+          "M-DISPATCHER"
+        ],
+        "rationale": "Server only creates sessions on accept"
+      },
+      {
+        "from_module_id": "M-SESSION",
+        "may_depend_on": [
+          "M-WIRE-CODEC",
+          "M-DETECTOR",
+          "M-DISPATCHER"
+        ],
+        "must_not_depend_on": [
+          "M-SERVER"
+        ],
+        "rationale": "Session orchestrates codec, detector, dispatcher but never reaches back to server"
+      },
+      {
+        "from_module_id": "M-DETECTOR",
+        "may_depend_on": [
+          "M-DISPATCHER"
+        ],
+        "must_not_depend_on": [
+          "M-SESSION",
+          "M-SERVER",
+          "M-WIRE-CODEC"
+        ],
+        "rationale": "Detector routes tickets through dispatcher interface only"
+      },
+      {
+        "from_module_id": "M-WIRE-CODEC",
+        "may_depend_on": [],
+        "must_not_depend_on": [
+          "M-SESSION",
+          "M-DETECTOR",
+          "M-DISPATCHER",
+          "M-SERVER"
+        ],
+        "rationale": "Leaf module, no production dependencies"
+      },
+      {
+        "from_module_id": "M-DISPATCHER",
+        "may_depend_on": [],
+        "must_not_depend_on": [
+          "M-SESSION",
+          "M-DETECTOR",
+          "M-WIRE-CODEC",
+          "M-SERVER"
+        ],
+        "rationale": "Leaf module, no production dependencies"
+      }
+    ],
+    "directory_plan": [
+      {
+        "id": "DP-001",
+        "path": "src/speed_daemon/",
+        "kind": "directory",
+        "purpose": "Production source root",
+        "module_ids": [
+          "M-WIRE-CODEC",
+          "M-SESSION",
+          "M-DETECTOR",
+          "M-DISPATCHER",
+          "M-SERVER"
+        ],
+        "requirement_ids": [
+          "R-010"
+        ],
+        "evidence_kind": "SPEC",
+        "status": "PLANNED"
+      },
+      {
+        "id": "DP-002",
+        "path": "src/speed_daemon/__init__.py",
+        "kind": "file",
+        "purpose": "Package marker",
+        "module_ids": [
+          "M-SERVER"
+        ],
+        "requirement_ids": [
+          "R-010"
+        ],
+        "evidence_kind": "SPEC",
+        "status": "PLANNED"
+      },
+      {
+        "id": "DP-003",
+        "path": "src/speed_daemon/__main__.py",
+        "kind": "file",
+        "purpose": "Composition root and CLI entry",
+        "module_ids": [
+          "M-SERVER"
+        ],
+        "requirement_ids": [
+          "R-010",
+          "R-011"
+        ],
+        "evidence_kind": "SPEC",
+        "status": "PLANNED"
+      },
+      {
+        "id": "DP-004",
+        "path": "src/speed_daemon/codec.py",
+        "kind": "file",
+        "purpose": "Wire protocol codec",
+        "module_ids": [
+          "M-WIRE-CODEC"
+        ],
+        "requirement_ids": [
+          "R-002",
+          "R-003"
+        ],
+        "evidence_kind": "INFERRED",
+        "status": "PLANNED"
+      },
+      {
+        "id": "DP-005",
+        "path": "src/speed_daemon/session.py",
+        "kind": "file",
+        "purpose": "Connection session state machine",
+        "module_ids": [
+          "M-SESSION"
+        ],
+        "requirement_ids": [
+          "R-003",
+          "R-004",
+          "R-005"
+        ],
+        "evidence_kind": "INFERRED",
+        "status": "PLANNED"
+      },
+      {
+        "id": "DP-006",
+        "path": "src/speed_daemon/detector.py",
+        "kind": "file",
+        "purpose": "Observation storage and violation detection",
+        "module_ids": [
+          "M-DETECTOR"
+        ],
+        "requirement_ids": [
+          "R-006",
+          "R-008",
+          "R-009"
+        ],
+        "evidence_kind": "INFERRED",
+        "status": "PLANNED"
+      },
+      {
+        "id": "DP-007",
+        "path": "src/speed_daemon/dispatcher.py",
+        "kind": "file",
+        "purpose": "Dispatcher registry and ticket delivery",
+        "module_ids": [
+          "M-DISPATCHER"
+        ],
+        "requirement_ids": [
+          "R-007"
+        ],
+        "evidence_kind": "INFERRED",
+        "status": "PLANNED"
+      },
+      {
+        "id": "DP-008",
+        "path": "src/speed_daemon/server.py",
+        "kind": "file",
+        "purpose": "Asyncio TCP server",
+        "module_ids": [
+          "M-SERVER"
+        ],
+        "requirement_ids": [
+          "R-001"
+        ],
+        "evidence_kind": "INFERRED",
+        "status": "PLANNED"
+      }
+    ],
+    "rationale": "GREENFIELD project. Single bounded context (speed enforcement). Layered architecture with clear module boundaries: wire codec at bottom, dispatcher/detector as domain, session as orchestration, server as I/O adapter. Asyncio chosen for stdlib-only concurrency.",
+    "strategy": "GREENFIELD"
+  },
+  "business_chains": [
+    {
+      "id": "CHAIN-001",
+      "name": "E2E Ticket Generation and Delivery",
+      "description": "Full lifecycle: camera connects -> identifies -> sends plate observations -> server detects speed violation -> generates ticket -> routes to dispatcher -> delivers once",
+      "entrypoint": "tcp-server accept",
+      "requirement_ids": [
+        "R-001",
+        "R-002",
+        "R-005",
+        "R-006",
+        "R-007",
+        "R-008",
+        "R-009"
+      ],
+      "acceptance_check_ids": [
+        "public-rehearsal"
+      ],
+      "module_ids": [
+        "M-SERVER",
+        "M-WIRE-CODEC",
+        "M-SESSION",
+        "M-DETECTOR",
+        "M-DISPATCHER"
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "module": "M-SERVER",
+          "action": "Accept TCP connection, create session"
+        },
+        {
+          "step": 2,
+          "module": "M-WIRE-CODEC",
+          "action": "Decode IAmCamera(road, mile, limit)"
+        },
+        {
+          "step": 3,
+          "module": "M-SESSION",
+          "action": "Set role=CAMERA, store road/mile/limit"
+        },
+        {
+          "step": 4,
+          "module": "M-WIRE-CODEC",
+          "action": "Decode Plate(plate, timestamp)"
+        },
+        {
+          "step": 5,
+          "module": "M-SESSION",
+          "action": "Forward observation to detector"
+        },
+        {
+          "step": 6,
+          "module": "M-DETECTOR",
+          "action": "Store observation; check all existing observations for same plate+road; compute average speed"
+        },
+        {
+          "step": 7,
+          "module": "M-DETECTOR",
+          "action": "If speed > limit + 0.5 mph and no ticket for plate on those days, generate Ticket"
+        },
+        {
+          "step": 8,
+          "module": "M-DISPATCHER",
+          "action": "Route ticket to connected dispatcher for road, or queue if none"
+        },
+        {
+          "step": 9,
+          "module": "M-WIRE-CODEC",
+          "action": "Encode Ticket(0x21) message"
+        },
+        {
+          "step": 10,
+          "module": "M-SERVER",
+          "action": "Write encoded ticket to dispatcher socket"
+        }
+      ]
+    },
+    {
+      "id": "CHAIN-002",
+      "name": "Error-and-Close Flow",
+      "description": "Client sends illegal or out-of-role message; server sends Error and disconnects",
+      "entrypoint": "any client message",
+      "requirement_ids": [
+        "R-002",
+        "R-003",
+        "R-004",
+        "R-005"
+      ],
+      "acceptance_check_ids": [
+        "public-rehearsal"
+      ],
+      "module_ids": [
+        "M-WIRE-CODEC",
+        "M-SESSION"
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "module": "M-WIRE-CODEC",
+          "action": "Decode incoming message"
+        },
+        {
+          "step": 2,
+          "module": "M-SESSION",
+          "action": "Detect protocol violation (unknown type, role violation, duplicate heartbeat, etc.)"
+        },
+        {
+          "step": 3,
+          "module": "M-WIRE-CODEC",
+          "action": "Encode Error(0x10) message"
+        },
+        {
+          "step": 4,
+          "module": "M-SESSION",
+          "action": "Write error, close connection, clean up session"
+        }
+      ]
+    },
+    {
+      "id": "CHAIN-003",
+      "name": "Heartbeat Flow",
+      "description": "Client requests heartbeats; server emits Heartbeat at specified interval",
+      "entrypoint": "WantHeartbeat message",
+      "requirement_ids": [
+        "R-002",
+        "R-004"
+      ],
+      "acceptance_check_ids": [
+        "public-rehearsal"
+      ],
+      "module_ids": [
+        "M-WIRE-CODEC",
+        "M-SESSION"
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "module": "M-WIRE-CODEC",
+          "action": "Decode WantHeartbeat(interval)"
+        },
+        {
+          "step": 2,
+          "module": "M-SESSION",
+          "action": "Schedule periodic heartbeat timer at interval deciseconds"
+        },
+        {
+          "step": 3,
+          "module": "M-SESSION",
+          "action": "On timer tick, encode and send Heartbeat(0x41)"
+        }
+      ]
+    },
+    {
+      "id": "CHAIN-004",
+      "name": "Dispatcher Registration and Pending Ticket Delivery",
+      "description": "Dispatcher connects, identifies roads; pending tickets for those roads are delivered",
+      "entrypoint": "IAmDispatcher message",
+      "requirement_ids": [
+        "R-002",
+        "R-005",
+        "R-007"
+      ],
+      "acceptance_check_ids": [
+        "public-rehearsal"
+      ],
+      "module_ids": [
+        "M-WIRE-CODEC",
+        "M-SESSION",
+        "M-DISPATCHER"
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "module": "M-WIRE-CODEC",
+          "action": "Decode IAmDispatcher(numroads, roads)"
+        },
+        {
+          "step": 2,
+          "module": "M-SESSION",
+          "action": "Set role=DISPATCHER"
+        },
+        {
+          "step": 3,
+          "module": "M-DISPATCHER",
+          "action": "Register dispatcher for roads"
+        },
+        {
+          "step": 4,
+          "module": "M-DISPATCHER",
+          "action": "Deliver any pending tickets for registered roads"
+        },
+        {
+          "step": 5,
+          "module": "M-WIRE-CODEC",
+          "action": "Encode and send each pending Ticket"
+        }
+      ]
+    }
+  ],
+  "contract_sha256": "424df6e49448fd18bb36cbd4c2083dab1448cea4f01997700a21fc7dd71b056a",
+  "dependencies": [
+    {
+      "id": "DEP-001",
+      "from_module_id": "M-SERVER",
+      "to_module_id": "M-SESSION",
+      "kind": "imports",
+      "evidence_kind": "INFERRED"
+    },
+    {
+      "id": "DEP-002",
+      "from_module_id": "M-SESSION",
+      "to_module_id": "M-WIRE-CODEC",
+      "kind": "imports",
+      "evidence_kind": "INFERRED"
+    },
+    {
+      "id": "DEP-003",
+      "from_module_id": "M-SESSION",
+      "to_module_id": "M-DETECTOR",
+      "kind": "imports",
+      "evidence_kind": "INFERRED"
+    },
+    {
+      "id": "DEP-004",
+      "from_module_id": "M-SESSION",
+      "to_module_id": "M-DISPATCHER",
+      "kind": "imports",
+      "evidence_kind": "INFERRED"
+    },
+    {
+      "id": "DEP-005",
+      "from_module_id": "M-DETECTOR",
+      "to_module_id": "M-DISPATCHER",
+      "kind": "imports",
+      "evidence_kind": "INFERRED"
+    }
+  ],
+  "event_chains": [
+    {
+      "id": "EVT-001",
+      "name": "Observation Received",
+      "trigger": "Camera sends Plate message",
+      "events": [
+        "observation_stored",
+        "speed_pairs_checked",
+        "ticket_generated",
+        "ticket_routed"
+      ],
+      "module_ids": [
+        "M-SESSION",
+        "M-DETECTOR",
+        "M-DISPATCHER"
+      ]
+    },
+    {
+      "id": "EVT-002",
+      "name": "Dispatcher Connected",
+      "trigger": "Dispatcher sends IAmDispatcher message",
+      "events": [
+        "dispatcher_registered",
+        "pending_tickets_delivered"
+      ],
+      "module_ids": [
+        "M-SESSION",
+        "M-DISPATCHER"
+      ]
+    },
+    {
+      "id": "EVT-003",
+      "name": "Protocol Violation",
+      "trigger": "Client sends illegal message",
+      "events": [
+        "error_sent",
+        "connection_closed",
+        "session_cleaned_up"
+      ],
+      "module_ids": [
+        "M-SESSION",
+        "M-WIRE-CODEC"
+      ]
+    }
+  ],
+  "interfaces": [
+    {
+      "id": "IF-WIRE-CODEC",
+      "name": "WireCodec",
+      "contract": "Encode/decode all wire protocol types. decode_messages returns (list[Message], remaining_buffer). encode returns bytes for a Message.",
+      "provider_module_id": "M-WIRE-CODEC",
+      "consumer_module_ids": [
+        "M-SESSION"
+      ]
+    },
+    {
+      "id": "IF-VIOLATION-DETECTOR",
+      "name": "ViolationDetector",
+      "contract": "on_observation(plate, road, mile, timestamp, limit) returns list[Ticket]. get_tickets_for_road(road) returns pending tickets.",
+      "provider_module_id": "M-DETECTOR",
+      "consumer_module_ids": [
+        "M-SESSION"
+      ]
+    },
+    {
+      "id": "IF-DISPATCHER-REGISTRY",
+      "name": "DispatcherRegistry",
+      "contract": "register/unregister dispatchers by conn+roads. choose_dispatcher(road) returns conn or None. enqueue_ticket stores for future delivery. deliver_pending sends queued tickets.",
+      "provider_module_id": "M-DISPATCHER",
+      "consumer_module_ids": [
+        "M-SESSION",
+        "M-DETECTOR"
+      ]
+    }
+  ],
+  "modules": [
+    {
+      "id": "M-WIRE-CODEC",
+      "name": "wire-codec",
+      "file": "src/speed_daemon/codec.py",
+      "paths": [
+        "src/speed_daemon/codec.py"
+      ],
+      "responsibility": "Encode/decode all wire protocol types (u8, u16, u32, str, message types). Buffer partial TCP reads. Detect unknown message type bytes.",
+      "owns_state": false,
+      "is_leaf": true,
+      "depends_on": [],
+      "status": "PLANNED"
+    },
+    {
+      "id": "M-DISPATCHER",
+      "name": "dispatcher-delivery",
+      "file": "src/speed_daemon/dispatcher.py",
+      "paths": [
+        "src/speed_daemon/dispatcher.py"
+      ],
+      "responsibility": "Track connected dispatchers by road number. Queue undelivered tickets. When dispatcher connects for a road, deliver pending tickets. Never deliver same ticket twice.",
+      "owns_state": true,
+      "is_leaf": true,
+      "depends_on": [],
+      "status": "PLANNED"
+    },
+    {
+      "id": "M-DETECTOR",
+      "name": "observation-ticket",
+      "file": "src/speed_daemon/detector.py",
+      "paths": [
+        "src/speed_daemon/detector.py"
+      ],
+      "responsibility": "Store plate observations. For each new observation, check all prior observations for same plate on same road. Compute average speed. Generate ticket if speed > limit + 0.5 mph. Enforce 1 ticket per plate per day. Order ticket fields by timestamp. Handle multi-day spanning.",
+      "owns_state": true,
+      "is_leaf": false,
+      "depends_on": [
+        "M-DISPATCHER"
+      ],
+      "status": "PLANNED"
+    },
+    {
+      "id": "M-SESSION",
+      "name": "connection-session",
+      "file": "src/speed_daemon/session.py",
+      "paths": [
+        "src/speed_daemon/session.py"
+      ],
+      "responsibility": "Manage per-connection lifecycle: role state machine (UNIDENTIFIED -> CAMERA/DISPATCHER -> ERROR_CLOSED), heartbeat scheduling, message routing, error handling.",
+      "owns_state": true,
+      "is_leaf": false,
+      "depends_on": [
+        "M-WIRE-CODEC",
+        "M-DETECTOR",
+        "M-DISPATCHER"
+      ],
+      "status": "PLANNED"
+    },
+    {
+      "id": "M-SERVER",
+      "name": "tcp-server",
+      "file": "src/speed_daemon/server.py",
+      "paths": [
+        "src/speed_daemon/server.py"
+      ],
+      "responsibility": "Asyncio TCP server. Accept connections, create sessions, manage connection lifecycle, support 150+ concurrent clients.",
+      "owns_state": true,
+      "is_leaf": false,
+      "depends_on": [
+        "M-SESSION"
+      ],
+      "status": "PLANNED"
+    }
+  ],
+  "public_coverage": [
+    {
+      "requirement_id": "R-001",
+      "status": "PARTIAL",
+      "check_ids": [
+        "public-rehearsal"
+      ],
+      "business_chain_ids": [
+        "CHAIN-001"
+      ],
+      "notes": "150 concurrent clients not explicitly tested by public tests"
+    },
+    {
+      "requirement_id": "R-002",
+      "status": "COVERED",
+      "check_ids": [
+        "public-rehearsal"
+      ],
+      "business_chain_ids": [
+        "CHAIN-001",
+        "CHAIN-002",
+        "CHAIN-003"
+      ]
+    },
+    {
+      "requirement_id": "R-003",
+      "status": "COVERED",
+      "check_ids": [
+        "public-rehearsal"
+      ],
+      "business_chain_ids": [
+        "CHAIN-002"
+      ]
+    },
+    {
+      "requirement_id": "R-004",
+      "status": "COVERED",
+      "check_ids": [
+        "public-rehearsal"
+      ],
+      "business_chain_ids": [
+        "CHAIN-003"
+      ]
+    },
+    {
+      "requirement_id": "R-005",
+      "status": "COVERED",
+      "check_ids": [
+        "public-rehearsal"
+      ],
+      "business_chain_ids": [
+        "CHAIN-001",
+        "CHAIN-002"
+      ]
+    },
+    {
+      "requirement_id": "R-006",
+      "status": "COVERED",
+      "check_ids": [
+        "public-rehearsal"
+      ],
+      "business_chain_ids": [
+        "CHAIN-001"
+      ]
+    },
+    {
+      "requirement_id": "R-007",
+      "status": "COVERED",
+      "check_ids": [
+        "public-rehearsal"
+      ],
+      "business_chain_ids": [
+        "CHAIN-001",
+        "CHAIN-004"
+      ]
+    },
+    {
+      "requirement_id": "R-008",
+      "status": "COVERED",
+      "check_ids": [
+        "public-rehearsal"
+      ],
+      "business_chain_ids": [
+        "CHAIN-001"
+      ]
+    },
+    {
+      "requirement_id": "R-009",
+      "status": "PARTIAL",
+      "check_ids": [
+        "public-rehearsal"
+      ],
+      "business_chain_ids": [
+        "CHAIN-001"
+      ],
+      "notes": "No public test exercises 1-ticket-per-day or multi-day spanning constraint"
+    },
+    {
+      "requirement_id": "R-010",
+      "status": "COVERED",
+      "check_ids": [
+        "public-rehearsal"
+      ],
+      "business_chain_ids": [
+        "CHAIN-001"
+      ]
+    },
+    {
+      "requirement_id": "R-011",
+      "status": "COVERED",
+      "check_ids": [
+        "public-rehearsal"
+      ],
+      "business_chain_ids": [
+        "CHAIN-001"
+      ]
+    }
+  ],
+  "risks": [
+    {
+      "id": "RISK-001",
+      "description": "Partial TCP reads causing codec to stall or misparse concatenated messages",
+      "severity": "HIGH",
+      "mitigation": "Buffer-based codec that accumulates bytes until full frame available",
+      "evidence_kind": "INFERRED",
+      "basis": "Wire protocol has no delimiters; TCP delivers bytes in arbitrary chunks",
+      "blocking": false,
+      "affected_ids": [
+        "M-WIRE-CODEC",
+        "M-SESSION"
+      ]
+    },
+    {
+      "id": "RISK-002",
+      "description": "Shared observation/dispatcher state corruption from concurrent asyncio tasks",
+      "severity": "LOW",
+      "mitigation": "Single-threaded asyncio event loop ensures no true parallelism; await points chosen carefully",
+      "evidence_kind": "INFERRED",
+      "basis": "Asyncio single-threaded but tasks interleave at await points",
+      "blocking": false,
+      "affected_ids": [
+        "M-DETECTOR",
+        "M-DISPATCHER"
+      ]
+    },
+    {
+      "id": "RISK-003",
+      "description": "Hidden checker tests edge cases not in public statement",
+      "severity": "MEDIUM",
+      "mitigation": "Defensive error handling, robust codec, high connection count support",
+      "evidence_kind": "INFERRED",
+      "basis": "Protohackers remote checker not distributed; unknown test scenarios",
+      "blocking": false,
+      "affected_ids": [
+        "M-SESSION",
+        "M-WIRE-CODEC"
+      ]
+    },
+    {
+      "id": "RISK-004",
+      "description": "Day-spanning ticket strategy may not match hidden checker expectations",
+      "severity": "MEDIUM",
+      "mitigation": "Implement greedy multi-ticket strategy as explicitly suggested in spec",
+      "evidence_kind": "INFERRED",
+      "basis": "Spec says either behavior acceptable but does not specify checker preference",
+      "blocking": false,
+      "affected_ids": [
+        "M-DETECTOR"
+      ]
+    },
+    {
+      "id": "RISK-005",
+      "description": "Write to disconnected dispatcher causes broken pipe exception",
+      "severity": "MEDIUM",
+      "mitigation": "Catch write errors, unregister dispatcher, ticket is lost per spec",
+      "evidence_kind": "INFERRED",
+      "basis": "Spec explicitly states ticket gets lost if dispatcher disconnects",
+      "blocking": false,
+      "affected_ids": [
+        "M-DISPATCHER",
+        "M-SESSION"
+      ]
+    }
+  ],
+  "scope_sha256": "9c47403fe19e660941a5f49853c7b2550f0c0ab94f23e653f234a0c51f194804",
+  "state_machines": [
+    {
+      "id": "SM-CONN-ROLE",
+      "name": "ConnectionRole",
+      "module_id": "M-SESSION",
+      "states": [
+        "UNIDENTIFIED",
+        "CAMERA",
+        "DISPATCHER",
+        "ERROR_CLOSED"
+      ],
+      "transitions": [
+        {
+          "from": "UNIDENTIFIED",
+          "event": "IAmCamera",
+          "to": "CAMERA"
+        },
+        {
+          "from": "UNIDENTIFIED",
+          "event": "IAmDispatcher",
+          "to": "DISPATCHER"
+        },
+        {
+          "from": "UNIDENTIFIED",
+          "event": "Plate/other",
+          "to": "ERROR_CLOSED"
+        },
+        {
+          "from": "CAMERA",
+          "event": "IAmCamera/IAmDispatcher",
+          "to": "ERROR_CLOSED"
+        },
+        {
+          "from": "CAMERA",
+          "event": "Plate",
+          "to": "CAMERA"
+        },
+        {
+          "from": "CAMERA",
+          "event": "WantHeartbeat(1st)",
+          "to": "CAMERA"
+        },
+        {
+          "from": "DISPATCHER",
+          "event": "IAmCamera/IAmDispatcher",
+          "to": "ERROR_CLOSED"
+        },
+        {
+          "from": "any",
+          "event": "second WantHeartbeat",
+          "to": "ERROR_CLOSED"
+        },
+        {
+          "from": "any",
+          "event": "unknown msg type",
+          "to": "ERROR_CLOSED"
+        },
+        {
+          "from": "any",
+          "event": "malformed data",
+          "to": "ERROR_CLOSED"
+        }
+      ],
+      "invariant": "Role set exactly once per connection; immutable after identification"
+    },
+    {
+      "id": "SM-HEARTBEAT",
+      "name": "HeartbeatState",
+      "module_id": "M-SESSION",
+      "states": [
+        "INACTIVE",
+        "ACTIVE"
+      ],
+      "transitions": [
+        {
+          "from": "INACTIVE",
+          "event": "WantHeartbeat(interval>0)",
+          "to": "ACTIVE"
+        },
+        {
+          "from": "ACTIVE",
+          "event": "WantHeartbeat(any)",
+          "to": "ERROR_CLOSED"
+        },
+        {
+          "from": "ACTIVE",
+          "event": "connection close",
+          "to": "INACTIVE"
+        }
+      ],
+      "invariant": "At most one heartbeat timer per connection"
+    }
+  ],
+  "transaction_boundaries": [
+    {
+      "id": "TB-OBS-PROC",
+      "name": "observation-processing",
+      "description": "Each Plate message triggers a check against all stored observations for that plate on that road. This is an atomic decision: store observation, check pairs, generate tickets, route to dispatchers. No partial commit.",
+      "boundary": "Single asyncio task processes one Plate at a time end-to-end",
+      "module_ids": [
+        "M-DETECTOR",
+        "M-DISPATCHER"
+      ],
+      "invariants": [
+        "INV-001",
+        "INV-002",
+        "INV-003",
+        "INV-004",
+        "INV-007"
+      ]
+    },
+    {
+      "id": "TB-DISP-REG",
+      "name": "dispatcher-registration",
+      "description": "IAmDispatcher triggers registration and immediate delivery of all pending tickets for the dispatcher's roads. Atomic: register then deliver all pending.",
+      "boundary": "Single asyncio task registers dispatcher then delivers all pending",
+      "module_ids": [
+        "M-DISPATCHER"
+      ],
+      "invariants": [
+        "INV-001"
+      ]
+    }
+  ],
+  "unknowns": [
+    {
+      "blocking": false,
+      "evidence": [],
+      "id": "PM-U-001",
+      "question": "Exact behavior of hidden Protohackers checker beyond public statement is unknown",
+      "status": "OPEN"
+    }
+  ]
+}

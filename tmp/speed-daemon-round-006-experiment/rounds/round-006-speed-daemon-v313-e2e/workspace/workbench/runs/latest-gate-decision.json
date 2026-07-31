@@ -1,0 +1,13 @@
+{
+  "bindings": {},
+  "candidate_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "decision_id": "GATE-49a41f78",
+  "evaluated_at": "2026-07-30T19:21:41.617706+00:00",
+  "issues": [
+    "Baseline verification report 哈希已变化"
+  ],
+  "schema_version": 3,
+  "submittable": false,
+  "verification_report": "workbench/runs/latest-focused-report.json",
+  "verification_report_sha256": "a41495f599bbe9303897280f642d6808aa8d7e073494c3d9ce8d019040669985"
+}

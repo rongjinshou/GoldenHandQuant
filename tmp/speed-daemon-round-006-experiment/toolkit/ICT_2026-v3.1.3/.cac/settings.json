@@ -1,0 +1,84 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(./**/judge/**)",
+      "Read(./**/hidden/**)",
+      "Read(./**/reference_solution/**)",
+      "Edit(./AGENT.md)",
+      "Write(./AGENT.md)",
+      "Edit(./.cac/**)",
+      "Write(./.cac/**)",
+      "Edit(./workbench/runtime-policy.json)",
+      "Write(./workbench/runtime-policy.json)",
+      "Edit(./workbench/runs/**)",
+      "Write(./workbench/runs/**)",
+      "Edit(./workbench/candidates/**)",
+      "Write(./workbench/candidates/**)"
+    ],
+    "allow": [
+      "Read(./**)",
+      "Edit(./**)",
+      "Write(./**)",
+      "Bash(python ./.cac/kernel/scripts/phase_exec.py:*)",
+      "Bash(python ./.cac/kernel/scripts/activate_phase.py:*)",
+      "Bash(python ./.cac/kernel/scripts/discover.py:*)",
+      "Bash(python ./.cac/kernel/scripts/bootstrap_workbench.py:*)",
+      "Bash(python ./.cac/kernel/scripts/record_baseline.py:*)",
+      "Bash(python ./.cac/kernel/scripts/evaluate_slice.py:*)",
+      "Bash(python ./.cac/kernel/scripts/validate_artifact.py:*)",
+      "Bash(python ./.cac/kernel/harness/harness.py:*)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Read|Glob|Grep",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python ./.cac/hooks/guard_read.py"
+          }
+        ]
+      },
+      {
+        "matcher": "Write|Edit|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python ./.cac/hooks/guard_write.py"
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python ./.cac/hooks/guard_bash.py"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Read|Glob|Grep|Write|Edit|MultiEdit|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python ./.cac/hooks/audit_event.py"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python ./.cac/hooks/stop_report.py"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Runtime Policy v3",
+  "type": "object",
+  "required": [
+    "schema_version", "phase_id", "role", "role_names", "slice_sha256",
+    "allowed_read_paths", "allowed_write_paths", "allowed_check_ids",
+    "max_read_events", "protected_paths"
+  ],
+  "properties": {
+    "schema_version": {"const": 3},
+    "phase_id": {"type": "string"},
+    "role": {"enum": ["navigator", "integrator", "hunter"]},
+    "role_names": {"type": "array", "items": {"type": "string"}},
+    "slice_sha256": {"pattern": "^[0-9a-f]{64}$"},
+    "allowed_read_paths": {"type": "array", "items": {"type": "string"}},
+    "allowed_write_paths": {"type": "array", "items": {"type": "string"}},
+    "allowed_check_ids": {"type": "array", "items": {"type": "string"}},
+    "max_read_events": {"type": "integer", "minimum": 1},
+    "protected_paths": {"type": "array", "items": {"type": "string"}}
+  }
+}

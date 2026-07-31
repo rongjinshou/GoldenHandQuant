@@ -1,0 +1,1 @@
+"""Protohackers Speed Daemon implementation."""

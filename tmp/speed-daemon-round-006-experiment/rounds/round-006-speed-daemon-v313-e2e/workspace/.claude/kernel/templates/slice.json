@@ -1,0 +1,33 @@
+{
+  "schema_version": 3,
+  "slice_id": "SLICE-001",
+  "role": "integrator",
+  "contract_sha256": "REPLACE_WITH_SHA256",
+  "baseline_sha256": "REPLACE_WITH_SHA256",
+  "problem_model_sha256": "REPLACE_WITH_SHA256",
+  "slice_backlog_sha256": "REPLACE_WITH_SHA256",
+  "backlog_item_id": "ITEM-001",
+  "predecessor_candidate_sha256": null,
+  "context_pack": "workbench/active/context-pack.json",
+  "context_pack_sha256": "REPLACE_WITH_SHA256",
+  "requirement_ids": ["R-001"],
+  "module_ids": ["MOD-001"],
+  "business_chain_ids": ["CHAIN-001"],
+  "forbidden_requirement_ids": [],
+  "allowed_read_paths": ["REPLACE_WITH_CONTEXT_FILE"],
+  "allowed_write_paths": ["REPLACE_WITH_CANDIDATE_FILE"],
+  "allowed_check_ids": ["REPLACE_WITH_CHECK_ID"],
+  "focused_check_ids": ["REPLACE_WITH_CHECK_ID"],
+  "regression_check_ids": ["REPLACE_WITH_CHECK_ID"],
+  "behavior_delta": {
+    "mode": "required",
+    "allowed_change_check_ids": ["REPLACE_WITH_CHECK_ID"],
+    "baseline_file": "workbench/artifacts/behavior-baseline.json"
+  },
+  "diff_budget": {
+    "max_files_changed": 3,
+    "max_additions": 160,
+    "max_deletions": 80,
+    "allow_full_rewrite": false
+  }
+}

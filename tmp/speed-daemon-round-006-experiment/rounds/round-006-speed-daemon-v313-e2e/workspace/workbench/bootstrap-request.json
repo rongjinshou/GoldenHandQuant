@@ -1,0 +1,17 @@
+{
+  "schema_version": 3,
+  "problem_id": "protohackers-6-speed-daemon",
+  "project_mode": "GREENFIELD",
+  "candidate_files": [],
+  "candidate_roots": ["src/speed_daemon"],
+  "protected_paths": ["README.md", "docs", "run_public_tests.py"],
+  "derived_test_roots": ["workbench/derived-tests"],
+  "official_material_paths": ["README.md", "docs", "run_public_tests.py"],
+  "official_command": {
+    "check_id": "public-rehearsal",
+    "argv": ["python", "run_public_tests.py"],
+    "cwd": "."
+  },
+  "official_timeout_seconds": 120,
+  "navigation_max_read_events": 120
+}

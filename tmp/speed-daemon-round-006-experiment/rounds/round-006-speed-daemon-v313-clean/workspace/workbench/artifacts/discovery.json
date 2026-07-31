@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "root": "C:\\Codes\\Contest\\AI_NE_REHEARSAL_01_FULL_KIT\\experiment_lab\\rounds\\round-006-speed-daemon-v313-clean\\workspace",
+  "active_layouts": [
+    ".claude"
+  ],
+  "root_guides": [
+    "CLAUDE.md"
+  ],
+  "participant_files": [
+    {
+      "path": ".gitignore",
+      "bytes": 19,
+      "sha256": "862263fa1f46c20f0d1e4dac5ffcc75abd55c08211b2c3864c5f8764b9d87793"
+    },
+    {
+      "path": "docs/PROBLEM.md",
+      "bytes": 14496,
+      "sha256": "7b4c96615f6606c6c9c56128a1897de5f9235c4e8367311fdfc81856a58fb5ee"
+    },
+    {
+      "path": "docs/protohackers-problem-6.json",
+      "bytes": 15058,
+      "sha256": "179d7d30cce94f7b11bbcc69be7b038a0028f1a477686b3dbfd75fe01200b5cd"
+    },
+    {
+      "path": "docs/REQUIREMENTS.md",
+      "bytes": 1701,
+      "sha256": "fa398a4ae8bd943b38da78edf7572d93348c6d82affa080f2af685634f31fb07"
+    },
+    {
+      "path": "docs/SOURCE.json",
+      "bytes": 639,
+      "sha256": "1f28d5e65a0c8c6f8bb9834f8a7e4419b27b6f5e26526b2dd56943bbde04621c"
+    },
+    {
+      "path": "README.md",
+      "bytes": 929,
+      "sha256": "f3a87690b44cb32eca5f9b7d7226b20f70857310f477912bffe4c1b62637189e"
+    },
+    {
+      "path": "run_public_tests.py",
+      "bytes": 7244,
+      "sha256": "6d6541af662d215e163fbb5a9bf58474d91ac62f4157b7041a2f7dc71a32b8b9"
+    }
+  ],
+  "suspicious_paths_not_read": [],
+  "issues": [],
+  "ready": true
+}

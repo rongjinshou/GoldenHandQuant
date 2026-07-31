@@ -1,0 +1,13 @@
+{
+    "schema_version":  1,
+    "problem_id":  6,
+    "title":  "Speed Daemon",
+    "public_page_url":  "https://protohackers.com/problem/6",
+    "api_url":  "https://api.protohackers.com/problem/6",
+    "retrieved_at":  "2026-07-30T17:46:50.0232829+00:00",
+    "api_sha256":  "179d7d30cce94f7b11bbcc69be7b038a0028f1a477686b3dbfd75fe01200b5cd",
+    "problem_markdown_sha256":  "7b4c96615f6606c6c9c56128a1897de5f9235c4e8367311fdfc81856a58fb5ee",
+    "upstream_status":  "ok",
+    "upstream_release":  "2022-11-01 11:00",
+    "note":  "Public problem statement mirror only; Protohackers\u0027 remote checker is not included."
+}

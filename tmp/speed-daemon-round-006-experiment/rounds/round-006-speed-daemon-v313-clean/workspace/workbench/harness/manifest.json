@@ -1,0 +1,39 @@
+{
+  "files": {
+    "active_context": "workbench/active/context-pack.json",
+    "active_slice": "workbench/active/slice.json",
+    "baseline": "workbench/baseline.json",
+    "capabilities": "workbench/capabilities.json",
+    "contract": "workbench/contract.json",
+    "findings_dir": "workbench/findings",
+    "problem_model": "workbench/problem-model.json",
+    "scope": "workbench/scope-manifest.json",
+    "slice_backlog": "workbench/slice-backlog.json",
+    "slice_evaluation": "workbench/artifacts/slice-evaluation.json",
+    "toolkit_manifest": ".claude/kernel/toolkit-manifest.json"
+  },
+  "fresh_process_repetitions": 2,
+  "levels": {
+    "candidate": [
+      "environment-python",
+      "public-rehearsal"
+    ],
+    "focused": [
+      "environment-python"
+    ],
+    "task": [
+      "environment-python",
+      "public-rehearsal"
+    ]
+  },
+  "official_public": {
+    "argv": [
+      "python",
+      "run_public_tests.py"
+    ],
+    "check_id": "public-rehearsal"
+  },
+  "problem_id": "protohackers-6-speed-daemon",
+  "schema_version": 3,
+  "sensitivity_required_for": []
+}
