@@ -1,0 +1,65 @@
+{
+  "baseline_sha256": "46fccc0a0ac9a14f8dcfb672a1dbd1b94e9fb89298835422613a1306c7ceb438",
+  "contract_sha256": "4a01f99960cafeddbd4f30435dfe493851ca47a3a51599cdefddc30e1f186c58",
+  "items": [
+    {
+      "id": "S1",
+      "title": "Complete launchable vertical implementation",
+      "status": "READY",
+      "requirement_ids": [
+        "R-001",
+        "R-002",
+        "R-003",
+        "R-004",
+        "R-005",
+        "R-006",
+        "R-007",
+        "R-008",
+        "R-009",
+        "R-010",
+        "R-011"
+      ],
+      "business_chain_ids": [
+        "BC-LAUNCH",
+        "BC-CAMERA-TICKET",
+        "BC-ERROR",
+        "BC-STORED-TICKET"
+      ],
+      "module_ids": [
+        "M-PACKAGE",
+        "M-ENTRYPOINT",
+        "M-CODEC",
+        "M-DETECTOR",
+        "M-DISPATCHER",
+        "M-SESSION",
+        "M-SERVER"
+      ],
+      "depends_on": [],
+      "value": {
+        "evidence_kind": "SPEC",
+        "score_units": 1,
+        "basis": "S1 is the only vertical slice and covers the full end-to-end business chain (launch, camera-to-ticket, error handling, stored-ticket delivery) exercised by the public rehearsal; all R-001..R-011 requirements must be implemented for any public check to pass."
+      },
+      "confidence_percent": 80,
+      "effort": "L",
+      "regression_cost": "L",
+      "blast_radius": "high",
+      "priority": 1,
+      "priority_basis": "The public rehearsal (public-rehearsal) is the only observable signal and requires the complete protohackers speed-daemon protocol (R-001..R-011) to be served; no score is possible until S1 is fully green, so it is the single highest-value slice.",
+      "acceptance_check_ids": [
+        "public-rehearsal"
+      ],
+      "risk_ids": [
+        "RISK-ROUNDING",
+        "RISK-PERDAY",
+        "RISK-CONCURRENCY"
+      ],
+      "unknowns": []
+    }
+  ],
+  "problem_id": "protohackers-6-speed-daemon",
+  "problem_model_sha256": "bf10b02afca8598f82135a51c4a55ef53d4816d6c529942af843fec1c2d55864",
+  "schema_version": 3,
+  "status": "READY",
+  "unknowns": []
+}

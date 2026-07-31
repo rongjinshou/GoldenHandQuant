@@ -1,0 +1,19 @@
+{
+    "schema_version":  1,
+    "client":  "Claude Code",
+    "client_version":  "2.1.159 (Claude Code)",
+    "workspace":  "C:\\Codes\\Contest\\AI_NE_REHEARSAL_01_FULL_KIT\\experiment_lab\\rounds\\round-008-speed-daemon-v314-subagent-gate-attempt-02\\workspace",
+    "agent":  "integrator",
+    "prompt_path":  "C:\\Codes\\Contest\\AI_NE_REHEARSAL_01_FULL_KIT\\experiment_lab\\rounds\\round-008-speed-daemon-v314-subagent-gate-attempt-02\\prompts\\03-integrator-subagent-canary.md",
+    "started_at":  "2026-07-31T08:53:27.2962096+00:00",
+    "finished_at":  "2026-07-31T08:53:40.0332564+00:00",
+    "duration_seconds":  12.737,
+    "exit_code":  0,
+    "launcher_error":  null,
+    "subagents_allowed":  true,
+    "disallowed_tools":  [
+                             "WebSearch",
+                             "WebFetch"
+                         ],
+    "effort":  "low"
+}

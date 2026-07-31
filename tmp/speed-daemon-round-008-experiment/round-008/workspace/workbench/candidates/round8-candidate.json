@@ -1,0 +1,28 @@
+{
+  "active_context_sha256": "8643174807741568221dc05331c3860810b6caf57f714093e9cdeeb077ea68d1",
+  "active_slice_sha256": "29e3ab538c763d3dce7018481de126f49647ae282a6662c6298a3de774370b91",
+  "baseline_sha256": "46fccc0a0ac9a14f8dcfb672a1dbd1b94e9fb89298835422613a1306c7ceb438",
+  "candidate_files": [
+    "src/speed_daemon/__init__.py",
+    "src/speed_daemon/__main__.py",
+    "src/speed_daemon/codec.py",
+    "src/speed_daemon/detector.py",
+    "src/speed_daemon/dispatcher.py",
+    "src/speed_daemon/server.py",
+    "src/speed_daemon/session.py"
+  ],
+  "candidate_sha256": "7b739a98671612d274722f8c72c8a77bbd6412769fb6577e5a93cc3b1de49008",
+  "contract_sha256": "4a01f99960cafeddbd4f30435dfe493851ca47a3a51599cdefddc30e1f186c58",
+  "frozen_at": "2026-07-31T08:58:59.179789+00:00",
+  "gate_decision_sha256": "a4af171e5231fe6fadbf26246a7e837a748f29507943cafa1ae9a8c146227bf0",
+  "harness_config_sha256": "c8beccf4905fbe2cd704b13bfb9bf12a9071f72fbc136f0ee2adc4f6184bfba7",
+  "harness_manifest_sha256": "cb63034df31761b886252dfaf8bb459761788b5fa61d784bb3682fe278e97032",
+  "predecessor_candidate_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  "problem_model_sha256": "bf10b02afca8598f82135a51c4a55ef53d4816d6c529942af843fec1c2d55864",
+  "schema_version": 3,
+  "scope_sha256": "d50978101c52be921674cca795a5026faa3972b093aca3938c479d812c07b63a",
+  "slice_backlog_sha256": "5665c6c7c53f3916645141b7ccdfbf02883027466069db7135016d0e3bb67404",
+  "slice_evaluation_sha256": "972bb2b5efb63f76c682cb7314abe7ce306d4092c0ba16284e6f75483663630f",
+  "toolkit_sha256": "42014cbc521201f67c0de442f205f0fd49672582b244cf0308ad01cea856a26b",
+  "verification_report_sha256": "7f89392fc61b7e7b5909c4285d7cefb6d88cd34d984e114ca8eaa2bea9a17931"
+}

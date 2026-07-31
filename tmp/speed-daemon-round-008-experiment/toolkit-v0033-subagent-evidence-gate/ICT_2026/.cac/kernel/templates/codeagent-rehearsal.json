@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "rehearsal_id": "REHEARSAL-001",
+  "problem_id": "REPLACE_WITH_PROBLEM_ID",
+  "status": "INFRA_ERROR",
+  "project_mode": "GREENFIELD",
+  "primary_attempt": {
+    "tool": "opencode",
+    "version": "REPLACE_WITH_VERSION",
+    "model": "REPLACE_WITH_MODEL",
+    "status": "INFRA_ERROR",
+    "exit_code": 1,
+    "prompt_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "stdout_path": "workbench/artifacts/codeagent/opencode.stdout.txt",
+    "stdout_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "stderr_path": "workbench/artifacts/codeagent/opencode.stderr.txt",
+    "stderr_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "issues": ["尚未运行"]
+  },
+  "fallback_attempt": null,
+  "workspace": {
+    "initial_candidate_files": [],
+    "changed_files": [],
+    "protected_changes": [],
+    "unexpected_files": []
+  },
+  "architecture": {
+    "modules": [],
+    "directory_plan": [],
+    "dependency_rules": [],
+    "composition_roots": [],
+    "build_order": []
+  },
+  "checks": {
+    "public": {
+      "command": "REPLACE_WITH_PUBLIC_COMMAND",
+      "exit_code": -1,
+      "passed": 0,
+      "total": 0,
+      "status": "NOT_RUN",
+      "evidence_paths": []
+    },
+    "derived": {
+      "command": "REPLACE_WITH_DERIVED_COMMAND",
+      "exit_code": -1,
+      "passed": 0,
+      "total": 0,
+      "status": "NOT_RUN",
+      "evidence_paths": []
+    }
+  },
+  "issues": ["演练尚未完成"],
+  "decision": {
+    "accepted": false,
+    "rationale": "CodeAgent 演练未完成；不得把自报或基础设施错误当作 PASS"
+  },
+  "recorded_at": "REPLACE_WITH_UTC_TIMESTAMP"
+}

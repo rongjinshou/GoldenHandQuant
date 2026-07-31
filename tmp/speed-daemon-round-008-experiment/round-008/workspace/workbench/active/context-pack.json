@@ -1,0 +1,146 @@
+{
+  "schema_version": 3,
+  "problem_id": "protohackers-6-speed-daemon",
+  "slice_id": "S1",
+  "task_id": "S1",
+  "backlog_item_id": "S1",
+  "role": "integrator",
+  "phase": "integrate",
+  "baseline_sha256": "46fccc0a0ac9a14f8dcfb672a1dbd1b94e9fb89298835422613a1306c7ceb438",
+  "contract_sha256": "4a01f99960cafeddbd4f30435dfe493851ca47a3a51599cdefddc30e1f186c58",
+  "problem_model_sha256": "bf10b02afca8598f82135a51c4a55ef53d4816d6c529942af843fec1c2d55864",
+  "slice_backlog_sha256": "5665c6c7c53f3916645141b7ccdfbf02883027466069db7135016d0e3bb67404",
+  "predecessor_green_point": null,
+  "status": "READY",
+  "summary": "S1 builds the complete ProtoHackers Speed Daemon solution from scratch as a modular Python package under src/speed_daemon/, wiring entrypoint, byte-level codec, plate/photo detector, dispatch logic, per-connection sessions and the network server into one end-to-end ticket pipeline.",
+  "goal": "Implement slice S1 so the full business chain (launch server, ingest camera plate/photo + dispatcher heartbeats, detect speeding violations, dispatch, and store/deliver tickets) closes end-to-end and passes the official public-rehearsal check.",
+  "requirement_ids": [
+    "R-001",
+    "R-002",
+    "R-003",
+    "R-004",
+    "R-005",
+    "R-006",
+    "R-007",
+    "R-008",
+    "R-009",
+    "R-010",
+    "R-011"
+  ],
+  "business_chain_ids": [
+    "BC-LAUNCH",
+    "BC-CAMERA-TICKET",
+    "BC-ERROR",
+    "BC-STORED-TICKET"
+  ],
+  "module_ids": [
+    "M-PACKAGE",
+    "M-ENTRYPOINT",
+    "M-CODEC",
+    "M-DETECTOR",
+    "M-DISPATCHER",
+    "M-SESSION",
+    "M-SERVER"
+  ],
+  "interface_ids": [
+    "IFC-CODEC",
+    "IFC-DETECTOR",
+    "IFC-DISPATCHER",
+    "IFC-SESSION",
+    "IFC-SERVER"
+  ],
+  "state_machine_ids": [
+    "SM-CONNECTION-ROLE"
+  ],
+  "transaction_boundary_ids": [
+    "TX-DETECTOR-DISPATCHER",
+    "TX-SESSION-ERROR-CLOSE"
+  ],
+  "event_chain_ids": [
+    "EC-HEARTBEAT",
+    "EC-TICKET-DELIVERED"
+  ],
+  "risk_ids": [
+    "RISK-ROUNDING",
+    "RISK-PERDAY",
+    "RISK-CONCURRENCY"
+  ],
+  "unknowns": [],
+  "references": {
+    "baseline": "workbench/baseline.json",
+    "capabilities": "workbench/capabilities.json",
+    "contract": "workbench/contract.json",
+    "problem_model": "workbench/problem-model.json",
+    "slice_backlog": "workbench/slice-backlog.json"
+  },
+  "acceptance": {
+    "official_check_ids": [
+      "public-rehearsal"
+    ],
+    "derived": [],
+    "focused": []
+  },
+  "allowed_check_ids": [
+    "public-rehearsal"
+  ],
+  "budget": {
+    "max_diff": 800,
+    "max_bytes": 110000,
+    "max_files": 7,
+    "max_read_events": 160
+  },
+  "must_not_change": [
+    "README.md",
+    "docs",
+    "run_public_tests.py",
+    ".claude",
+    "workbench/candidates",
+    "workbench/runs"
+  ],
+  "owns": [
+    "src/speed_daemon/__init__.py",
+    "src/speed_daemon/__main__.py",
+    "src/speed_daemon/codec.py",
+    "src/speed_daemon/detector.py",
+    "src/speed_daemon/dispatcher.py",
+    "src/speed_daemon/server.py",
+    "src/speed_daemon/session.py"
+  ],
+  "context_files": [
+    {
+      "path": "src/speed_daemon/__init__.py",
+      "priority": "high",
+      "reason": "Package marker for the speed_daemon module."
+    },
+    {
+      "path": "src/speed_daemon/__main__.py",
+      "priority": "high",
+      "reason": "Entrypoint wiring the server to the target host/port."
+    },
+    {
+      "path": "src/speed_daemon/codec.py",
+      "priority": "high",
+      "reason": "Byte-level encode/decode of the Speed Daemon protocol messages."
+    },
+    {
+      "path": "src/speed_daemon/detector.py",
+      "priority": "high",
+      "reason": "Detects speeding violations from plate/photo camera observations."
+    },
+    {
+      "path": "src/speed_daemon/dispatcher.py",
+      "priority": "high",
+      "reason": "Tracks dispatcher subscriptions and computes per-route speed limits."
+    },
+    {
+      "path": "src/speed_daemon/server.py",
+      "priority": "high",
+      "reason": "Network server managing client connections and protocol framing."
+    },
+    {
+      "path": "src/speed_daemon/session.py",
+      "priority": "high",
+      "reason": "Per-connection session state machine and role handling."
+    }
+  ]
+}

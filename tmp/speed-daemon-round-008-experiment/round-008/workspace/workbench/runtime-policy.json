@@ -1,0 +1,64 @@
+{
+  "allowed_check_ids": [
+    "public-rehearsal"
+  ],
+  "allowed_read_paths": [
+    ".claude/agents/hunter.md",
+    ".claude/agents/integrator.md",
+    ".claude/agents/navigator.md",
+    ".claude/settings.json",
+    ".claude/skills/change-contract/SKILL.md",
+    ".claude/skills/implement-feature-slice/SKILL.md",
+    ".claude/skills/verify-change/SKILL.md",
+    "CLAUDE.md",
+    "VERSION.json",
+    "src/speed_daemon/__init__.py",
+    "src/speed_daemon/__main__.py",
+    "src/speed_daemon/codec.py",
+    "src/speed_daemon/detector.py",
+    "src/speed_daemon/dispatcher.py",
+    "src/speed_daemon/server.py",
+    "src/speed_daemon/session.py",
+    "workbench/active/context-pack.json",
+    "workbench/active/slice.json",
+    "workbench/baseline.json",
+    "workbench/capabilities.json",
+    "workbench/contract.json",
+    "workbench/problem-model.json",
+    "workbench/scope-manifest.json",
+    "workbench/slice-backlog.json"
+  ],
+  "allowed_write_paths": [
+    "src/speed_daemon/__init__.py",
+    "src/speed_daemon/__main__.py",
+    "src/speed_daemon/codec.py",
+    "src/speed_daemon/detector.py",
+    "src/speed_daemon/dispatcher.py",
+    "src/speed_daemon/server.py",
+    "src/speed_daemon/session.py"
+  ],
+  "max_read_events": 160,
+  "phase_id": "S1",
+  "protected_paths": [
+    ".claude",
+    "CLAUDE.md",
+    "README.md",
+    "VERSION.json",
+    "docs",
+    "docs/PROBLEM.md",
+    "docs/REQUIREMENTS.md",
+    "docs/SOURCE.json",
+    "run_public_tests.py",
+    "workbench/candidates",
+    "workbench/runs",
+    "workbench/runtime-policy.json",
+    "workbench/submit"
+  ],
+  "role": "integrator",
+  "role_names": [
+    "integrator",
+    "集成员"
+  ],
+  "schema_version": 3,
+  "slice_sha256": "29e3ab538c763d3dce7018481de126f49647ae282a6662c6298a3de774370b91"
+}

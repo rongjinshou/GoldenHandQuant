@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Verification Report v3",
+  "type": "object",
+  "required": [
+    "schema_version", "report_id", "level", "candidate_sha256", "bindings",
+    "results", "candidate_drift", "submittable"
+  ],
+  "properties": {
+    "schema_version": {"const": 3},
+    "report_id": {"type": "string"},
+    "level": {"enum": ["focused", "task", "candidate"]},
+    "candidate_sha256": {"pattern": "^[0-9a-f]{64}$"},
+    "bindings": {"type": "object"},
+    "results": {"type": "array", "minItems": 1, "items": {"type": "object"}},
+    "candidate_drift": {"type": "boolean"},
+    "submittable": {"type": "boolean"}
+  }
+}

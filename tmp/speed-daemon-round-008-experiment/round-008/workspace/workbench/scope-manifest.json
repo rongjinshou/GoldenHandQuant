@@ -1,0 +1,30 @@
+{
+  "candidate_files": [],
+  "candidate_roots": [
+    "src/speed_daemon"
+  ],
+  "derived_test_roots": [
+    "workbench/derived-tests"
+  ],
+  "official_material_paths": [
+    "README.md",
+    "docs/PROBLEM.md",
+    "docs/REQUIREMENTS.md",
+    "docs/SOURCE.json",
+    "run_public_tests.py"
+  ],
+  "problem_id": "protohackers-6-speed-daemon",
+  "protected_paths": [
+    ".claude",
+    "CLAUDE.md",
+    "README.md",
+    "docs",
+    "docs/PROBLEM.md",
+    "docs/REQUIREMENTS.md",
+    "docs/SOURCE.json",
+    "run_public_tests.py",
+    "workbench/candidates",
+    "workbench/runs"
+  ],
+  "schema_version": 3
+}

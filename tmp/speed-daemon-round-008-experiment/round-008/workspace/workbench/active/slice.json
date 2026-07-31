@@ -1,0 +1,102 @@
+{
+  "allowed_check_ids": [
+    "public-rehearsal"
+  ],
+  "allowed_read_paths": [
+    "src/speed_daemon/__init__.py",
+    "src/speed_daemon/__main__.py",
+    "src/speed_daemon/codec.py",
+    "src/speed_daemon/detector.py",
+    "src/speed_daemon/dispatcher.py",
+    "src/speed_daemon/server.py",
+    "src/speed_daemon/session.py"
+  ],
+  "allowed_write_paths": [
+    "src/speed_daemon/__init__.py",
+    "src/speed_daemon/__main__.py",
+    "src/speed_daemon/codec.py",
+    "src/speed_daemon/detector.py",
+    "src/speed_daemon/dispatcher.py",
+    "src/speed_daemon/server.py",
+    "src/speed_daemon/session.py"
+  ],
+  "backlog_item_id": "S1",
+  "baseline_sha256": "46fccc0a0ac9a14f8dcfb672a1dbd1b94e9fb89298835422613a1306c7ceb438",
+  "behavior_delta": {
+    "allowed_change_check_ids": [
+      "public-rehearsal"
+    ],
+    "baseline_file": "workbench/baseline.json",
+    "mode": "required"
+  },
+  "business_chain_ids": [
+    "BC-LAUNCH",
+    "BC-CAMERA-TICKET",
+    "BC-ERROR",
+    "BC-STORED-TICKET"
+  ],
+  "context_pack": "workbench/active/context-pack.json",
+  "context_pack_sha256": "8643174807741568221dc05331c3860810b6caf57f714093e9cdeeb077ea68d1",
+  "contract_sha256": "4a01f99960cafeddbd4f30435dfe493851ca47a3a51599cdefddc30e1f186c58",
+  "diff_budget": {
+    "allow_full_rewrite": false,
+    "max_additions": 800,
+    "max_deletions": 0,
+    "max_files_changed": 7
+  },
+  "focused_check_ids": [
+    "public-rehearsal"
+  ],
+  "forbidden_requirement_ids": [],
+  "module_ids": [
+    "M-PACKAGE",
+    "M-ENTRYPOINT",
+    "M-CODEC",
+    "M-DETECTOR",
+    "M-DISPATCHER",
+    "M-SESSION",
+    "M-SERVER"
+  ],
+  "predecessor_candidate_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  "predecessor_green_point": null,
+  "problem_id": "protohackers-6-speed-daemon",
+  "problem_model_sha256": "bf10b02afca8598f82135a51c4a55ef53d4816d6c529942af843fec1c2d55864",
+  "regression_check_ids": [
+    "public-rehearsal"
+  ],
+  "requirement_ids": [
+    "R-001",
+    "R-002",
+    "R-003",
+    "R-004",
+    "R-005",
+    "R-006",
+    "R-007",
+    "R-008",
+    "R-009",
+    "R-010",
+    "R-011"
+  ],
+  "role": "integrator",
+  "schema_version": 3,
+  "slice_backlog_sha256": "5665c6c7c53f3916645141b7ccdfbf02883027466069db7135016d0e3bb67404",
+  "slice_id": "S1",
+  "snapshot": {
+    "predecessor_candidate_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "predecessor_green_point": null,
+    "requirement_ids": [
+      "R-001",
+      "R-002",
+      "R-003",
+      "R-004",
+      "R-005",
+      "R-006",
+      "R-007",
+      "R-008",
+      "R-009",
+      "R-010",
+      "R-011"
+    ]
+  },
+  "status": "ACTIVE"
+}

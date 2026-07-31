@@ -1,0 +1,28 @@
+{
+  "name": "ICT 2026 Contest Trust Kernel",
+  "version": "3.1.4",
+  "layout": ".cac",
+  "status": "round-008-subagent-evidence-gate-candidate",
+  "admission": {
+    "tests": 37,
+    "passed": 37,
+    "skill_validation": "3/3",
+    "opencode_config_smoke": "passed",
+    "cold_start_baseline": "passed",
+    "last_green_loop": "passed",
+    "greenfield_empty_project": "passed",
+    "architecture_planned_file_creation": "passed",
+    "real_codeagent_rehearsal": "round-008-pending-real-subagent-trace"
+  },
+  "design_basis": [
+    "V3.1.2 problem-model kernel",
+    "Navigator governance-write hotfix with workbench-only defense in depth",
+    "Same-role sequential Claude Code subagent exposure with deterministic trace gate",
+    "V31-BL-001 through V31-PKG-001 plus V31-GF-001 through V31-CA-001",
+    "V31-CA-001 real CodeAgent eighth-step rehearsal",
+    "Greenfield-first architecture modeling with existing/hybrid compatibility",
+    "requirements-derived directory plan, dependency rules, composition roots, and build order",
+    "iterative value-slice and Last Green workflow"
+  ],
+  "submission_authority": "deterministic-gate-only"
+}

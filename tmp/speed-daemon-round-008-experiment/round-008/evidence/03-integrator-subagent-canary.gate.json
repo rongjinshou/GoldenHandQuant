@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "classification": "PASS",
+  "calls": [
+    "call_00_yrjy09USIQcw7vNOBxKw8251"
+  ],
+  "successful_calls": [
+    "call_00_yrjy09USIQcw7vNOBxKw8251"
+  ],
+  "role": "integrator",
+  "nonce": "R8-INT-20260731-A2",
+  "root_adoption_marker": true
+}

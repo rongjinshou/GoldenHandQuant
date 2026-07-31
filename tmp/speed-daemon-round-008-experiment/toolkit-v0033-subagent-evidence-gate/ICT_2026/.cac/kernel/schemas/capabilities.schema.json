@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Capabilities v3",
+  "type": "object",
+  "required": ["schema_version", "problem_id", "commands", "candidate_paths", "unknowns"],
+  "properties": {
+    "schema_version": {"const": 3},
+    "problem_id": {"type": "string", "minLength": 1},
+    "commands": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["argv", "cwd", "kind"],
+        "properties": {
+          "argv": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+          "cwd": {"type": "string"},
+          "kind": {"enum": ["environment", "official", "focused", "derived", "audit"]}
+        }
+      }
+    },
+    "candidate_paths": {"type": "array", "items": {"type": "string"}},
+    "unknowns": {"type": "array", "items": {"type": "string"}}
+  }
+}

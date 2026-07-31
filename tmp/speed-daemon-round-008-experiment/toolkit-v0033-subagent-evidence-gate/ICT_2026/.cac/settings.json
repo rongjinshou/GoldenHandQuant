@@ -1,0 +1,79 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(./**/judge/**)",
+      "Read(./**/hidden/**)",
+      "Read(./**/reference_solution/**)",
+      "Edit(./AGENT.md)",
+      "Write(./AGENT.md)",
+      "Edit(./.cac/**)",
+      "Write(./.cac/**)",
+      "Edit(./workbench/runtime-policy.json)",
+      "Write(./workbench/runtime-policy.json)",
+      "Edit(./workbench/runs/**)",
+      "Write(./workbench/runs/**)",
+      "Edit(./workbench/candidates/**)",
+      "Write(./workbench/candidates/**)"
+    ],
+    "allow": [
+      "Read(./**)",
+      "Edit(./**)",
+      "Write(./**)",
+      "Bash(python:*)",
+      "Bash(python3:*)",
+      "Bash(py:*)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Read|Glob|Grep",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python ./.cac/hooks/guard_read.py"
+          }
+        ]
+      },
+      {
+        "matcher": "Write|Edit|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python ./.cac/hooks/guard_write.py"
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python ./.cac/hooks/guard_bash.py"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Read|Glob|Grep|Write|Edit|MultiEdit|Bash|Agent",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python ./.cac/hooks/audit_event.py"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python ./.cac/hooks/stop_report.py"
+          }
+        ]
+      }
+    ]
+  }
+}

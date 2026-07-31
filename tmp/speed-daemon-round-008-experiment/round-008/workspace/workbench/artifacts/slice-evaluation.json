@@ -1,0 +1,61 @@
+{
+  "schema_version": 3,
+  "classification": "PASS",
+  "issues": [],
+  "changed_files": [
+    {
+      "path": "src/speed_daemon/__init__.py",
+      "additions": 9,
+      "deletions": 0,
+      "binary": false
+    },
+    {
+      "path": "src/speed_daemon/__main__.py",
+      "additions": 51,
+      "deletions": 0,
+      "binary": false
+    },
+    {
+      "path": "src/speed_daemon/codec.py",
+      "additions": 189,
+      "deletions": 0,
+      "binary": false
+    },
+    {
+      "path": "src/speed_daemon/detector.py",
+      "additions": 142,
+      "deletions": 0,
+      "binary": false
+    },
+    {
+      "path": "src/speed_daemon/dispatcher.py",
+      "additions": 90,
+      "deletions": 0,
+      "binary": false
+    },
+    {
+      "path": "src/speed_daemon/server.py",
+      "additions": 37,
+      "deletions": 0,
+      "binary": false
+    },
+    {
+      "path": "src/speed_daemon/session.py",
+      "additions": 164,
+      "deletions": 0,
+      "binary": false
+    }
+  ],
+  "totals": {
+    "files": 7,
+    "additions": 682,
+    "deletions": 0
+  },
+  "behavior_changed_check_ids": [
+    "public-rehearsal"
+  ],
+  "slice_id": "S1",
+  "slice_sha256": "29e3ab538c763d3dce7018481de126f49647ae282a6662c6298a3de774370b91",
+  "candidate_sha256": "7b739a98671612d274722f8c72c8a77bbd6412769fb6577e5a93cc3b1de49008",
+  "predecessor_candidate_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+}
