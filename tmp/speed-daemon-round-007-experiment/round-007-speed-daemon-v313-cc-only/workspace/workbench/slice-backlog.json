@@ -1,0 +1,147 @@
+{
+  "schema_version": 3,
+  "problem_id": "protohackers-6-speed-daemon",
+  "status": "READY",
+  "baseline_sha256": "cf9ed602705c4bc32ac3d2f3fdb671710d2b0490e4829c31cda00c380d036f2e",
+  "contract_sha256": "bd706436770da78dc67bafb53294c0d2d200cbe475f9d0c20353c7b4177e9c63",
+  "problem_model_sha256": "1596815e72e356eb4a783bb0352e76637adfdb7f48c8d7db3a4b374c444aebf1",
+  "items": [
+    {
+      "id": "S1",
+      "title": "Bootstrap: launchable server with the full public wire contract",
+      "goal": "Create the seven launch-required files so `python -m speed_daemon --host HOST --port PORT` passes the whole public-rehearsal suite: launch, binary codec, connection roles, heartbeats, speed detection, and ticket routing.",
+      "requirement_ids": [
+        "R-001", "R-002", "R-003", "R-004", "R-005",
+        "R-006", "R-007", "R-008", "R-009", "R-010", "R-011"
+      ],
+      "business_chain_ids": ["BC-1", "BC-2", "BC-3", "BC-4"],
+      "module_ids": ["M-COD", "M-SES", "M-DET", "M-DISP", "M-SRV"],
+      "allowed_write_paths": [
+        "src/speed_daemon/__init__.py",
+        "src/speed_daemon/__main__.py",
+        "src/speed_daemon/codec.py",
+        "src/speed_daemon/session.py",
+        "src/speed_daemon/detector.py",
+        "src/speed_daemon/dispatcher.py",
+        "src/speed_daemon/server.py"
+      ],
+      "verification": {
+        "official_check_ids": ["public-rehearsal"],
+        "derived_check_ids": [],
+        "focused_check_ids": ["public-rehearsal"]
+      },
+      "acceptance_check_ids": ["public-rehearsal", "public-rehearsal"],
+      "depends_on": [],
+      "priority": 1,
+      "priority_basis": "Carries the entire public-rehearsal score; the only launchable unit because python -m speed_daemon requires all seven files to exist.",
+      "value": {
+        "evidence_kind": "SPEC",
+        "score_units": 1,
+        "basis": "Entire public-rehearsal suite passes only when S1 is complete; no other slice can launch the module."
+      },
+      "effort": "L",
+      "blast_radius": "high",
+      "regression_cost": "L",
+      "confidence_percent": 70,
+      "risk_ids": ["RK-1", "RK-2", "RK-3", "RK-4", "RK-5", "RK-6"],
+      "unknowns": [],
+      "predecessor_last_green": "baseline-4f53cda18c2b-snapshot",
+      "max_diff": 800,
+      "status": "ACTIVE",
+      "notes": [
+        "public-rehearsal at baseline is SUT_FAIL (no production code); S1 is the first production slice and has no prior green",
+        "Launch requires all seven files to exist, so S1 authorizes the whole module set"
+      ]
+    },
+    {
+      "id": "S2",
+      "title": "Rounding and day-dedup hardening (derived)",
+      "goal": "Add derived tests for the 0.5 mph rounding boundary and spanning-day dedup; fix detector.py if a derived case fails.",
+      "requirement_ids": ["R-006", "R-009"],
+      "business_chain_ids": ["BC-2"],
+      "module_ids": ["M-DET"],
+      "allowed_write_paths": [
+        "workbench/derived-tests",
+        "src/speed_daemon/detector.py"
+      ],
+      "verification": {
+        "official_check_ids": ["public-rehearsal"],
+        "derived_check_ids": ["derived-rounding-days"],
+        "focused_check_ids": []
+      },
+      "acceptance_check_ids": ["public-rehearsal", "derived-rounding-days"],
+      "depends_on": ["S1"],
+      "priority": 2,
+      "priority_basis": "Second-ranked: hardens RK-2/RK-3 (rounding boundary and day-spanning dedup), the highest-risk INFERRED areas, with derived tests after the public suite is green.",
+      "value": {
+        "evidence_kind": "INFERRED",
+        "score_units": 1,
+        "basis": "Protects public-rehearsal correctness on rounding/day-dedup boundaries; no direct public score but reduces hidden-checker failure risk."
+      },
+      "effort": "S",
+      "blast_radius": "medium",
+      "regression_cost": "M",
+      "confidence_percent": 60,
+      "risk_ids": ["RK-2", "RK-3"],
+      "unknowns": [],
+      "predecessor_last_green": "S1 green",
+      "max_diff": 250,
+      "status": "READY",
+      "notes": [
+        "Targets RK-2 and RK-3, the highest-risk INFERRED areas"
+      ]
+    },
+    {
+      "id": "S3",
+      "title": "Scale and heartbeat longevity (derived)",
+      "goal": "Derived stress checks: 150+ concurrent clients and long-run heartbeat cadence; fix server.py/session.py if needed.",
+      "requirement_ids": ["R-001", "R-004"],
+      "business_chain_ids": ["BC-1", "BC-4"],
+      "module_ids": ["M-SRV", "M-SES"],
+      "allowed_write_paths": [
+        "workbench/derived-tests",
+        "src/speed_daemon/server.py",
+        "src/speed_daemon/session.py"
+      ],
+      "verification": {
+        "official_check_ids": ["public-rehearsal"],
+        "derived_check_ids": ["derived-scale-heartbeat"],
+        "focused_check_ids": []
+      },
+      "acceptance_check_ids": ["public-rehearsal", "derived-scale-heartbeat"],
+      "depends_on": ["S2"],
+      "priority": 3,
+      "priority_basis": "Third-ranked: stress-verifies R-001 concurrency and R-004 heartbeat longevity (RK-1) after the functional slices are green.",
+      "value": {
+        "evidence_kind": "INFERRED",
+        "score_units": 1,
+        "basis": "Reduces hidden-checker risk on 150-client concurrency and long-lived heartbeats; no direct public score."
+      },
+      "effort": "S",
+      "blast_radius": "medium",
+      "regression_cost": "M",
+      "confidence_percent": 60,
+      "risk_ids": ["RK-1"],
+      "unknowns": [],
+      "predecessor_last_green": "S2 green",
+      "max_diff": 250,
+      "status": "READY",
+      "notes": [
+        "Targets RK-1"
+      ]
+    }
+  ],
+  "unknowns": [
+    {
+      "id": "BACKLOG-U-BOOTSTRAP",
+      "question": "是否已按公开得分价值建立 Slice Backlog？",
+      "status": "RESOLVED",
+      "blocking": true,
+      "evidence": [
+        "S1 ranks first: it carries the entire public-rehearsal score and is the only launchable unit (all seven files)",
+        "S2 then S3 harden the INFERRED high-risk areas (rounding, day dedup, concurrency, heartbeat longevity) with derived tests",
+        "Each item declares requirement_ids, business_chain_ids, allowed_write_paths, verification, predecessor and max_diff"
+      ]
+    }
+  ]
+}

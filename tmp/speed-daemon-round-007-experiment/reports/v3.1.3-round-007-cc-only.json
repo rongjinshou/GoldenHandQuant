@@ -1,0 +1,77 @@
+{
+  "schema_version": 2,
+  "round": "round-007-speed-daemon-v313-cc-only",
+  "mode": "claude-code-only-production-writes",
+  "status": "COMPLETE_GATE_PASS",
+  "toolkit_version": "3.1.3-v0032-navigator-write-fix",
+  "judge_exposed": false,
+  "codex_production_writes": 0,
+  "claude_production_files": 7,
+  "claude_production_additions": 791,
+  "subagent_calls": 0,
+  "web_requests": 0,
+  "execution_summary": {
+    "completed_claude_calls": 27,
+    "incomplete_or_stalled_calls": 6,
+    "completed_turns": 143,
+    "completed_duration_ms": 1664030,
+    "reported_cost_usd": 6.500731,
+    "input_tokens": 326410,
+    "cache_read_input_tokens": 2634112,
+    "output_tokens": 142065,
+    "note": "Totals include only calls with a result event. Stalled calls without a result event cannot be fully costed from the stream."
+  },
+  "production_files": [
+    {"path": "src/speed_daemon/__init__.py", "lines": 1},
+    {"path": "src/speed_daemon/__main__.py", "lines": 37},
+    {"path": "src/speed_daemon/codec.py", "lines": 145},
+    {"path": "src/speed_daemon/detector.py", "lines": 132},
+    {"path": "src/speed_daemon/dispatcher.py", "lines": 141},
+    {"path": "src/speed_daemon/server.py", "lines": 84},
+    {"path": "src/speed_daemon/session.py", "lines": 251}
+  ],
+  "validation": {
+    "public_first_green": {"evidence": "03g-integrator-low-public-test.jsonl", "result": "5/5 PASS", "elapsed_seconds": 1.546},
+    "fresh_process": {"evidence": "04-integrator-fresh-public-test.jsonl", "result": "5/5 PASS", "elapsed_seconds": 1.565},
+    "post_simplification": {"evidence": "04g-post-simplify-public-test.jsonl", "result": "5/5 PASS", "elapsed_seconds": 1.507},
+    "slice": {"classification": "PASS", "files": 7, "additions": 791, "limit": 800},
+    "candidate": {"result": "PASS", "candidate_drift": false, "open_findings": []},
+    "gate": {"submittable": true, "decision_id": "GATE-20260731-153009-d080bfa0"},
+    "toolkit_admission": "36/36 PASS"
+  },
+  "workflow": [
+    "Navigator established baseline, requirements and activated S1 Integrator governance.",
+    "Full-task max/high/medium DeepSeek streams stalled before useful writes.",
+    "Low-effort, one-file-per-call execution produced all seven production files.",
+    "Claude Code iteratively fixed codec consumption/layout, detector units/limits and dispatcher decoding.",
+    "Claude Code simplified codec and detector from 942 to 791 additions to satisfy the slice budget.",
+    "Public, fresh-process, slice, candidate and final gate validations passed."
+  ],
+  "toolkit_issues": [
+    {"id": "R7-AUTH-001", "severity": "critical", "status": "resolved_external", "summary": "Initial API credentials repeatedly returned 401.", "resolution": "CC Switch was changed to DeepSeek and authentication recovered."},
+    {"id": "R7-FUSE-001", "severity": "high", "status": "partial", "summary": "Launcher did not stop authentication/hook repetition quickly.", "resolution": "Attempts were externally monitored and terminated; a general inactivity watchdog remains recommended."},
+    {"id": "R7-BASH-ABS-001", "severity": "critical", "status": "fixed", "summary": "Bash guard rejected python -B and current-workspace absolute paths.", "resolution": "Safe normalization added with fail-closed external-path and chaining rejection."},
+    {"id": "R7-PERMISSION-DRIFT-001", "severity": "critical", "status": "fixed", "summary": "Claude permission prefixes contradicted commands accepted by the Hook.", "resolution": "Python launcher admission broadened while the Hook remains exact command authority."},
+    {"id": "R7-SCHEMA-DIAG-001", "severity": "high", "status": "fixed", "summary": "Validator schema errors were too opaque and caused repeated guessing.", "resolution": "Enum and field diagnostics made explicit."},
+    {"id": "R7-READ-WRITE-DEADLOCK-001", "severity": "critical", "status": "fixed", "summary": "A write-authorized governance file could not be read before overwrite.", "resolution": "Write-authorized paths are now readable."},
+    {"id": "R7-HASH-DIAG-001", "severity": "high", "status": "fixed", "summary": "Activation hash mismatch omitted expected and actual values.", "resolution": "Expected/actual hashes are now emitted."},
+    {"id": "R7-GREENFIELD-CONTEXT-001", "severity": "critical", "status": "fixed", "summary": "Activator required planned greenfield production files to exist before Integrator work.", "resolution": "Missing files are allowed only when governed by owns and allowed_write_paths."},
+    {"id": "R7-PREDECESSOR-TYPE-001", "severity": "critical", "status": "fixed", "summary": "A snapshot directory was accepted as predecessor JSON and caused PermissionError.", "resolution": "Directories are rejected with first-slice null guidance and regression coverage."},
+    {"id": "R7-CD-PREFIX-001", "severity": "critical", "status": "fixed", "summary": "A redundant exact cd-to-workspace prefix made deterministic commands fail.", "resolution": "Only an exact current-workspace cd prefix is safely normalized; other chaining stays blocked."},
+    {"id": "R7-DEEPSEEK-STREAM-STALL-001", "severity": "critical", "status": "partial", "summary": "Full-task max/high/medium streams stalled after first output.", "resolution": "Launcher effort became configurable; low-effort single-file calls completed the round. Inactivity watchdog remains open."},
+    {"id": "R7-PROMPT-CONTEXT-PATH-001", "severity": "high", "status": "mitigated", "summary": "Initial Integrator prompt omitted exact governance artifact paths.", "resolution": "Recovery prompts supplied exact paths and bounded file-level tasks."},
+    {"id": "R7-PYCACHE-SCOPE-001", "severity": "critical", "status": "fixed", "summary": "Generated __pycache__ and bytecode were counted as candidate changes.", "resolution": "Candidate enumeration ignores __pycache__, .pyc and .pyo."},
+    {"id": "R7-BEHAVIOR-EVIDENCE-001", "severity": "critical", "status": "fixed", "summary": "Slice evaluator required redundant behavior files despite authoritative baseline/check logs.", "resolution": "Evaluator derives baseline/current classifications from workbench evidence."},
+    {"id": "R7-SUPERPOWERS-DUP-001", "severity": "medium", "status": "open", "summary": "Two user plugin versions injected duplicate startup instructions.", "impact": "Wastes context and may conflict with unavailable Skill tooling; isolate user plugin sources in a future launcher revision."}
+  ],
+  "implementation_findings": [
+    {"id": "R7-CODEC-CONSUME-001", "status": "fixed_by_claude", "summary": "Decoder read copies without consuming the receive buffer."},
+    {"id": "R7-CODEC-TICKET-LAYOUT-001", "status": "fixed_by_claude", "summary": "Ticket encoder initially used the wrong field layout."},
+    {"id": "R7-DETECTOR-UNIT-001", "status": "fixed_by_claude", "summary": "Detector mixed seconds/milliseconds and failed to propagate camera speed limits."},
+    {"id": "R7-DISPATCH-DECODE-001", "status": "fixed_by_claude", "summary": "Dispatcher road tuple unpacking produced an int and silently closed the session."},
+    {"id": "R7-BUDGET-001", "status": "fixed_by_claude", "summary": "Initial 942 additions exceeded the 800-line slice budget; simplified to 791."},
+    {"id": "R7-SESSION-EXCEPTION-SWALLOW-001", "status": "residual_risk", "summary": "Broad exception swallowing can hide future protocol failures even though all current gates pass."}
+  ],
+  "evidence_root": "experiment_lab/rounds/round-007-speed-daemon-v313-cc-only/evidence",
+  "gate_decision": "experiment_lab/rounds/round-007-speed-daemon-v313-cc-only/workspace/workbench/runs/latest-gate-decision.json"
+}

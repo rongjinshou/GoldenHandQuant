@@ -1,0 +1,8 @@
+{
+  "events": 825,
+  "blocked": 163,
+  "missing_agent_name": 2,
+  "read_pass": 79,
+  "write_pass": 160,
+  "bash_pass": 144
+}

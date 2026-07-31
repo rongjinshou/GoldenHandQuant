@@ -1,0 +1,22 @@
+{
+  "candidate_files": [],
+  "candidate_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  "official_command_sha256": "2080eed4ebf87880a5fd59e2db34e0b175e5235ab51ce927ea558eda9c22976d",
+  "problem_id": "protohackers-6-speed-daemon",
+  "recorded_at": "2026-07-31T00:20:26.355217+00:00",
+  "results": [
+    {
+      "check_id": "environment-python",
+      "classification": "PASS"
+    },
+    {
+      "check_id": "public-rehearsal",
+      "classification": "SUT_FAIL"
+    }
+  ],
+  "schema_version": 3,
+  "snapshot_dir": "workbench/candidates/evidence/baseline-4f53cda18c2b-snapshot",
+  "status": "READY",
+  "verification_report": "workbench/runs/latest-baseline-verification-report.json",
+  "verification_report_sha256": "426b75d3a5ad26237db6b7db319debf0672ee4b2f3f27b94ed1bb275f1b4d691"
+}

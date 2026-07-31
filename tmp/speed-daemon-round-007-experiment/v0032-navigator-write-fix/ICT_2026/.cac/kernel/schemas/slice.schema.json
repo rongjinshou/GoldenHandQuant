@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Requirement Slice v3",
+  "type": "object",
+  "required": [
+    "schema_version", "slice_id", "role", "contract_sha256", "baseline_sha256",
+    "problem_model_sha256", "slice_backlog_sha256", "backlog_item_id",
+    "predecessor_candidate_sha256", "context_pack", "context_pack_sha256",
+    "requirement_ids", "module_ids", "business_chain_ids",
+    "forbidden_requirement_ids",
+    "allowed_read_paths", "allowed_write_paths", "allowed_check_ids",
+    "focused_check_ids", "regression_check_ids",
+    "behavior_delta", "diff_budget"
+  ],
+  "properties": {
+    "schema_version": {"const": 3},
+    "slice_id": {"type": "string", "minLength": 1},
+    "role": {"enum": ["navigator", "integrator", "hunter"]},
+    "contract_sha256": {"pattern": "^[0-9a-f]{64}$"},
+    "baseline_sha256": {"pattern": "^[0-9a-f]{64}$"},
+    "problem_model_sha256": {"pattern": "^[0-9a-f]{64}$"},
+    "slice_backlog_sha256": {"pattern": "^[0-9a-f]{64}$"},
+    "backlog_item_id": {"type": "string", "minLength": 1},
+    "predecessor_candidate_sha256": {
+      "type": ["string", "null"],
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "context_pack": {"type": "string"},
+    "context_pack_sha256": {"pattern": "^[0-9a-f]{64}$"},
+    "requirement_ids": {"type": "array", "minItems": 1, "items": {"pattern": "^R-[0-9]{3,}$"}},
+    "module_ids": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+    "business_chain_ids": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+    "forbidden_requirement_ids": {"type": "array", "items": {"pattern": "^R-[0-9]{3,}$"}},
+    "allowed_read_paths": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+    "allowed_write_paths": {"type": "array", "items": {"type": "string"}},
+    "allowed_check_ids": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+    "focused_check_ids": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+    "regression_check_ids": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+    "behavior_delta": {
+      "type": "object",
+      "required": ["mode", "allowed_change_check_ids", "baseline_file"],
+      "properties": {
+        "mode": {"enum": ["required", "best-effort", "disabled"]},
+        "allowed_change_check_ids": {"type": "array", "items": {"type": "string"}},
+        "baseline_file": {"type": ["string", "null"]}
+      }
+    },
+    "diff_budget": {
+      "type": "object",
+      "required": ["max_files_changed", "max_additions", "max_deletions", "allow_full_rewrite"],
+      "properties": {
+        "max_files_changed": {"type": "integer", "minimum": 0},
+        "max_additions": {"type": "integer", "minimum": 0},
+        "max_deletions": {"type": "integer", "minimum": 0},
+        "allow_full_rewrite": {"const": false}
+      }
+    }
+  }
+}

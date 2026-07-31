@@ -1,0 +1,294 @@
+{
+  "schema_version": 3,
+  "problem_id": "protohackers-6-speed-daemon",
+  "conflicts": [],
+  "requirements": [
+    {
+      "id": "R-001",
+      "behavior": "Serve the Speed Daemon binary protocol over TCP and support at least 150 simultaneous clients.",
+      "evidence_kind": "SPEC",
+      "source": "docs/PROBLEM.md Overview; docs/REQUIREMENTS.md R-SD-001",
+      "blocking": true,
+      "boundaries": [
+        "Transport is TCP only; no UDP",
+        "Concurrency must handle at least 150 simultaneous client connections",
+        "Listener bound to --host/--port from R-010"
+      ],
+      "preconditions": [
+        "Server launched per R-010"
+      ],
+      "postconditions": [
+        "At least 150 concurrent TCP clients are accepted and served simultaneously"
+      ],
+      "side_effects": [],
+      "coverage": {
+        "official_check_ids": [
+          "public-rehearsal"
+        ],
+        "derived_check_ids": []
+      }
+    },
+    {
+      "id": "R-002",
+      "behavior": "Decode and encode u8, big-endian u16/u32, length-prefixed ASCII str (length 0..255), and concatenated messages without delimiters; input may arrive fragmented across TCP reads.",
+      "evidence_kind": "SPEC",
+      "source": "docs/PROBLEM.md Data types / Message types; docs/REQUIREMENTS.md R-SD-002",
+      "blocking": true,
+      "boundaries": [
+        "u8, u16, u32 are unsigned big-endian integers",
+        "str is a u8 length followed by that many ASCII bytes",
+        "Messages are concatenated with no padding and no delimiter",
+        "A single TCP read may contain zero, one, or many complete messages",
+        "A message may span multiple TCP reads",
+        "Timestamps are unsigned u32 Unix seconds; no leap seconds"
+      ],
+      "preconditions": [],
+      "postconditions": [
+        "Every valid byte stream decodes into the exact message sequence",
+        "Every message encodes to the exact wire bytes of the public examples"
+      ],
+      "side_effects": [],
+      "coverage": {
+        "official_check_ids": [
+          "public-rehearsal"
+        ],
+        "derived_check_ids": []
+      }
+    },
+    {
+      "id": "R-003",
+      "behavior": "On an illegal message type or an invalid connection state, send an Error (0x10) message and immediately disconnect that client.",
+      "evidence_kind": "SPEC",
+      "source": "docs/PROBLEM.md 0x10 Error and Details; docs/REQUIREMENTS.md R-SD-003",
+      "blocking": true,
+      "boundaries": [
+        "Message type value not listed as Client->Server is an error",
+        "Role violations are errors (e.g. Plate from an unidentified client, second IAmCamera/IAmDispatcher)",
+        "Error message text is free-form; public tests only require non-empty",
+        "After Error the connection must be closed without further messages"
+      ],
+      "preconditions": [],
+      "postconditions": [
+        "Exactly one Error message is sent, then the connection is closed immediately"
+      ],
+      "side_effects": [],
+      "coverage": {
+        "official_check_ids": [
+          "public-rehearsal"
+        ],
+        "derived_check_ids": []
+      }
+    },
+    {
+      "id": "R-004",
+      "behavior": "Accept at most one WantHeartbeat (0x40) per connection; emit Heartbeat (0x41) at the requested u32 interval in deciseconds; interval 0 means none (the default).",
+      "evidence_kind": "SPEC",
+      "source": "docs/PROBLEM.md 0x40 / 0x41; docs/REQUIREMENTS.md R-SD-004",
+      "blocking": true,
+      "boundaries": [
+        "Interval is u32 deciseconds (10 per second); e.g. 25 = every 2.5 seconds",
+        "At most one WantHeartbeat per connection; a second one is an error (R-003)",
+        "Interval 0 disables heartbeats and is the default",
+        "Heartbeats continue until the connection closes"
+      ],
+      "preconditions": [],
+      "postconditions": [
+        "Heartbeat messages arrive at the requested cadence while the connection lives",
+        "A duplicate WantHeartbeat yields Error and close"
+      ],
+      "side_effects": [],
+      "coverage": {
+        "official_check_ids": [
+          "public-rehearsal"
+        ],
+        "derived_check_ids": []
+      }
+    },
+    {
+      "id": "R-005",
+      "behavior": "A connection may identify at most once, as a camera (IAmCamera 0x80: road u16, mile u16, limit u16) or as a dispatcher (IAmDispatcher 0x81: numroads u8 + roads u16[]); only camera connections may send Plate messages.",
+      "evidence_kind": "SPEC",
+      "source": "docs/PROBLEM.md 0x80 / 0x81; docs/REQUIREMENTS.md R-SD-005",
+      "blocking": true,
+      "boundaries": [
+        "Each connection has exactly one identity, set by the first IAmCamera or IAmDispatcher",
+        "IAmCamera after any identity is an error",
+        "IAmDispatcher after any identity is an error",
+        "Plate from an unidentified or dispatcher connection is an error",
+        "Camera limit u16 is the road speed limit in mph"
+      ],
+      "preconditions": [],
+      "postconditions": [
+        "Every connection is bound to zero or one role before any Plate is accepted",
+        "Only camera connections can ingest Plate observations"
+      ],
+      "side_effects": [],
+      "coverage": {
+        "official_check_ids": [
+          "public-rehearsal"
+        ],
+        "derived_check_ids": []
+      }
+    },
+    {
+      "id": "R-006",
+      "behavior": "Detect average speed (speed = distance / time) in excess of the road limit between observation pairs on the same road; order ticket endpoints by timestamp (mile1/timestamp1 earlier, mile2/timestamp2 later); encode speed as u16 hundredths of mph; always ticket when exceeding by 0.5 mph or more, never ticket below the limit.",
+      "evidence_kind": "SPEC",
+      "source": "docs/PROBLEM.md 0x21 Ticket, Example session, Rounding; docs/REQUIREMENTS.md R-SD-006",
+      "blocking": true,
+      "boundaries": [
+        "Speed = distance / time between the two observations, in mph",
+        "Ticket speed field is the average speed times 100, truncated to an integer u16",
+        "mile1/timestamp1 refer to the earlier observation; mile2/timestamp2 to the later one",
+        "Rounding: exceeding the limit by >= 0.5 mph must always be ticketed; < 0.5 mph may be omitted; below the limit must never be ticketed",
+        "Speed values above 655.35 mph are out of scope (public statement)"
+      ],
+      "preconditions": [
+        "Two observations of the same plate on the same road exist (R-008)"
+      ],
+      "postconditions": [
+        "A Ticket message with correct ordered endpoints and speed field is generated exactly when the rounding rule requires it"
+      ],
+      "side_effects": [],
+      "coverage": {
+        "official_check_ids": [
+          "public-rehearsal"
+        ],
+        "derived_check_ids": []
+      }
+    },
+    {
+      "id": "R-007",
+      "behavior": "Route each generated ticket to one connected dispatcher responsible for its road, never send the same ticket twice, and store tickets for roads with no connected dispatcher until one is available.",
+      "evidence_kind": "SPEC",
+      "source": "docs/PROBLEM.md Dispatchers; docs/REQUIREMENTS.md R-SD-007",
+      "blocking": true,
+      "boundaries": [
+        "A dispatcher declares the roads it is responsible for (R-005)",
+        "With multiple connected dispatchers for a road, the server chooses arbitrarily",
+        "A ticket is sent at most once, to a single dispatcher",
+        "No connected dispatcher at generation time: store and deliver once one connects",
+        "If the server sends a ticket but the dispatcher disconnects before receiving it, the ticket is lost (not re-sent)"
+      ],
+      "preconditions": [
+        "Ticket generated by detector (R-006)"
+      ],
+      "postconditions": [
+        "Every ticket is delivered to exactly one dispatcher for its road, or is lost only under the public disconnect clause; no ticket is ever delivered twice"
+      ],
+      "side_effects": [],
+      "coverage": {
+        "official_check_ids": [
+          "public-rehearsal"
+        ],
+        "derived_check_ids": []
+      }
+    },
+    {
+      "id": "R-008",
+      "behavior": "Consider any pair of observations on the same road, including delayed, out-of-order, and non-adjacent observations (cameras may miss number plates).",
+      "evidence_kind": "SPEC",
+      "source": "docs/PROBLEM.md Unreliable cameras, No shortcuts; docs/REQUIREMENTS.md R-SD-008",
+      "blocking": true,
+      "boundaries": [
+        "Observations may arrive in any order relative to their timestamps, even from the same camera",
+        "A car may skip cameras and reappear later; any pair on the same road counts",
+        "Only the road between the two cameras matters (no shortcuts)",
+        "Ignore the local system clock; timestamps come from Plate messages"
+      ],
+      "preconditions": [],
+      "postconditions": [
+        "Ticket detection considers every pair of observations of the same plate on the same road regardless of arrival order or adjacency"
+      ],
+      "side_effects": [],
+      "coverage": {
+        "official_check_ids": [
+          "public-rehearsal"
+        ],
+        "derived_check_ids": []
+      }
+    },
+    {
+      "id": "R-009",
+      "behavior": "Send no more than one ticket per plate per covered day; days are floor(timestamp/86400); a spanning ticket occupies every day from start through end inclusive.",
+      "evidence_kind": "SPEC",
+      "source": "docs/PROBLEM.md Only 1 ticket per car per day; docs/REQUIREMENTS.md R-SD-009",
+      "blocking": true,
+      "boundaries": [
+        "Day index is floor(timestamp / 86400); no leap seconds",
+        "A ticket spanning days covers every day from its start day through its end day, inclusive",
+        "Either one spanning ticket or separate per-day tickets is acceptable for a multi-day speed event"
+      ],
+      "preconditions": [],
+      "postconditions": [
+        "No more than one ticket is sent for any given plate per covered day"
+      ],
+      "side_effects": [],
+      "coverage": {
+        "official_check_ids": [
+          "public-rehearsal"
+        ],
+        "derived_check_ids": []
+      }
+    },
+    {
+      "id": "R-010",
+      "behavior": "Launch with `python -m speed_daemon --host HOST --port PORT` with PYTHONPATH=src, and accept TCP connections promptly (the rehearsal probes within 6 seconds).",
+      "evidence_kind": "OBSERVED",
+      "source": "README.md Local launch contract; run_public_tests.py setUpClass; docs/REQUIREMENTS.md R-SD-010",
+      "blocking": true,
+      "boundaries": [
+        "Module entry point speed_daemon.__main__ exists and parses --host/--port",
+        "The process must not exit and must accept TCP connections within 6 seconds",
+        "PYTHONPATH=src is set by the harness"
+      ],
+      "preconditions": [],
+      "postconditions": [
+        "The public-rehearsal harness can launch the module and probe the listener successfully"
+      ],
+      "side_effects": [],
+      "coverage": {
+        "official_check_ids": [
+          "public-rehearsal"
+        ],
+        "derived_check_ids": []
+      }
+    },
+    {
+      "id": "R-011",
+      "behavior": "Use only the Python standard library so the rehearsal is self-contained.",
+      "evidence_kind": "OBSERVED",
+      "source": "README.md Local launch contract; docs/REQUIREMENTS.md R-SD-011",
+      "blocking": true,
+      "boundaries": [
+        "No third-party packages may be imported by production code",
+        "The candidate tree is src/speed_daemon under PYTHONPATH=src"
+      ],
+      "preconditions": [],
+      "postconditions": [
+        "All production imports resolve from the Python standard library"
+      ],
+      "side_effects": [],
+      "coverage": {
+        "official_check_ids": [
+          "public-rehearsal"
+        ],
+        "derived_check_ids": []
+      }
+    }
+  ],
+  "unknowns": [
+    {
+      "id": "U-BOOTSTRAP",
+      "question": "公开规格是否已完整转化为 Requirement IDs？",
+      "status": "RESOLVED",
+      "blocking": true,
+      "resolution_evidence": [
+        "docs/REQUIREMENTS.md rows R-SD-001..R-SD-011 transcribed into requirements[] with canonical IDs R-001..R-011 and evidence kinds SPEC / LAB_CONTRACT",
+        "docs/PROBLEM.md data types, message types 0x10/0x20/0x21/0x40/0x41/0x80/0x81, example session, and Details sections mapped to requirements",
+        "run_public_tests.py exercises R-002..R-008 through public-rehearsal; R-010/R-011 are LAB_CONTRACT launch constraints",
+        "README.md local launch contract confirms R-010/R-011 wording"
+      ]
+    }
+  ]
+}

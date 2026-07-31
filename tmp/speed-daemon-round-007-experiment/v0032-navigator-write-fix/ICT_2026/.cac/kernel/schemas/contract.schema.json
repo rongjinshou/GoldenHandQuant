@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Executable Contract v3",
+  "type": "object",
+  "required": ["schema_version", "problem_id", "requirements", "conflicts", "unknowns"],
+  "properties": {
+    "schema_version": {"const": 3},
+    "problem_id": {"type": "string", "minLength": 1},
+    "requirements": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id", "evidence_kind", "source", "behavior", "blocking",
+          "preconditions", "postconditions", "side_effects", "boundaries", "coverage"
+        ],
+        "properties": {
+          "id": {"pattern": "^R-[0-9]{3,}$"},
+          "evidence_kind": {"enum": ["SPEC", "OBSERVED", "INFERRED", "UNKNOWN"]},
+          "source": {"type": "string", "minLength": 1},
+          "behavior": {"type": "string", "minLength": 1},
+          "blocking": {"type": "boolean"},
+          "preconditions": {"type": "array", "items": {"type": "string"}},
+          "postconditions": {"type": "array", "items": {"type": "string"}},
+          "side_effects": {"type": "array", "items": {"type": "string"}},
+          "boundaries": {"type": "array", "items": {"type": "string"}},
+          "coverage": {
+            "type": "object",
+            "required": ["official_check_ids", "derived_check_ids"],
+            "properties": {
+              "official_check_ids": {"type": "array", "items": {"type": "string"}},
+              "derived_check_ids": {"type": "array", "items": {"type": "string"}}
+            }
+          }
+        }
+      }
+    },
+    "conflicts": {"type": "array", "items": {"type": "object"}},
+    "unknowns": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "question", "blocking", "status"],
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "question": {"type": "string", "minLength": 1},
+          "blocking": {"type": "boolean"},
+          "status": {"enum": ["OPEN", "RESOLVED"]},
+          "resolution_evidence": {"type": "array", "items": {"type": "string"}}
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "candidate_paths": [
+    "src/speed_daemon"
+  ],
+  "commands": {
+    "environment-python": {
+      "argv": [
+        "python",
+        "--version"
+      ],
+      "cwd": ".",
+      "kind": "environment"
+    },
+    "public-rehearsal": {
+      "argv": [
+        "python",
+        "run_public_tests.py"
+      ],
+      "cwd": ".",
+      "kind": "official"
+    }
+  },
+  "problem_id": "protohackers-6-speed-daemon",
+  "schema_version": 3,
+  "unknowns": [
+    "尚未注册 focused/derived/audit 检查"
+  ]
+}

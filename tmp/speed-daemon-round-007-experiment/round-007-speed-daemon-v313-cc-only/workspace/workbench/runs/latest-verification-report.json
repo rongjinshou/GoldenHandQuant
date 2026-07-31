@@ -1,0 +1,163 @@
+{
+  "bindings": {
+    "active_context_sha256": "f9508c2f2458fccc5132a82d77b4c32f3a9a170b7e78809d145c3fb490d59680",
+    "active_slice_sha256": "56826e6f9247211e0487678e157dd2b3927fad025d4b4db751e1a2a6b628e8cc",
+    "baseline_sha256": "cf9ed602705c4bc32ac3d2f3fdb671710d2b0490e4829c31cda00c380d036f2e",
+    "capabilities_sha256": "8ae8a8d7b2811cea9eb05901d388ca2c7e29dde8053ebba216b2517aa83eb5d6",
+    "contract_sha256": "bd706436770da78dc67bafb53294c0d2d200cbe475f9d0c20353c7b4177e9c63",
+    "harness_config_sha256": "c8beccf4905fbe2cd704b13bfb9bf12a9071f72fbc136f0ee2adc4f6184bfba7",
+    "harness_manifest_sha256": "cb63034df31761b886252dfaf8bb459761788b5fa61d784bb3682fe278e97032",
+    "official_command_sha256": "2080eed4ebf87880a5fd59e2db34e0b175e5235ab51ce927ea558eda9c22976d",
+    "problem_model_sha256": "1596815e72e356eb4a783bb0352e76637adfdb7f48c8d7db3a4b374c444aebf1",
+    "scope_sha256": "d50978101c52be921674cca795a5026faa3972b093aca3938c479d812c07b63a",
+    "slice_backlog_sha256": "1ea35091f704d0b766e40fe086a5b51692776765088e04774f6318342ec950c1",
+    "slice_evaluation_sha256": "96b3a0ced3e7e75f26c5b505aa6965aa6b7eec935bfdf369d2cdc3df2acbb22b",
+    "toolkit_sha256": "3c904e0ae7914ba4e3c66f6b09ca4eafcf185aa24ac357fcad816be1349af39c"
+  },
+  "blocking_contract_issues": [],
+  "candidate_drift": false,
+  "candidate_files": [
+    "src/speed_daemon/__init__.py",
+    "src/speed_daemon/__main__.py",
+    "src/speed_daemon/codec.py",
+    "src/speed_daemon/detector.py",
+    "src/speed_daemon/dispatcher.py",
+    "src/speed_daemon/server.py",
+    "src/speed_daemon/session.py"
+  ],
+  "candidate_sha256": "39aae343c0f89c7d37f782e9678e68d7ce303a4bcd8dbd93a421c5370ef64765",
+  "created_at": "2026-07-31T07:30:12.669486+00:00",
+  "finding_errors": [],
+  "gate_eligible": true,
+  "integrity_sha256": "48569d6ad9ded8fc32c1c88bd5380fee74e2d3dea1d29b1b5a3836ccfa8cd208",
+  "level": "candidate",
+  "open_findings": [],
+  "report_id": "20260731-153009-d080bfa0",
+  "results": [
+    {
+      "check_id": "environment-python",
+      "classification": "PASS",
+      "fresh_process_distinct": true,
+      "repetitions": [
+        {
+          "candidate_sha256": "39aae343c0f89c7d37f782e9678e68d7ce303a4bcd8dbd93a421c5370ef64765",
+          "check_id": "environment-python",
+          "classification": "PASS",
+          "error": null,
+          "exit_code": 0,
+          "fresh_process": {
+            "cleanup_ok": true,
+            "finished_at": "2026-07-31T07:30:09.428416+00:00",
+            "runner_pid": 32992,
+            "started_at": "2026-07-31T07:30:09.412042+00:00"
+          },
+          "kind": "environment",
+          "oracle_source": "registered environment check",
+          "protocol": "exit-code",
+          "requirement_ids": [],
+          "schema_version": 3,
+          "sensitivity": null,
+          "stderr_path": "workbench/runs/20260731-153009-d080bfa0/environment-python.1.stderr.txt",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_path": "workbench/runs/20260731-153009-d080bfa0/environment-python.1.stdout.txt",
+          "stdout_sha256": "caf3877bb231557891c554fa06e2a6b49f375d86aa6e1425db3f0bcacf7062a1",
+          "test_sha256": "a2af4c8660969cde25a290e04f2c1904607aab0fff22331bf0dc1e21354115fb"
+        },
+        {
+          "candidate_sha256": "39aae343c0f89c7d37f782e9678e68d7ce303a4bcd8dbd93a421c5370ef64765",
+          "check_id": "environment-python",
+          "classification": "PASS",
+          "error": null,
+          "exit_code": 0,
+          "fresh_process": {
+            "cleanup_ok": true,
+            "finished_at": "2026-07-31T07:30:09.444074+00:00",
+            "runner_pid": 46908,
+            "started_at": "2026-07-31T07:30:09.430093+00:00"
+          },
+          "kind": "environment",
+          "oracle_source": "registered environment check",
+          "protocol": "exit-code",
+          "requirement_ids": [],
+          "schema_version": 3,
+          "sensitivity": null,
+          "stderr_path": "workbench/runs/20260731-153009-d080bfa0/environment-python.2.stderr.txt",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_path": "workbench/runs/20260731-153009-d080bfa0/environment-python.2.stdout.txt",
+          "stdout_sha256": "caf3877bb231557891c554fa06e2a6b49f375d86aa6e1425db3f0bcacf7062a1",
+          "test_sha256": "a2af4c8660969cde25a290e04f2c1904607aab0fff22331bf0dc1e21354115fb"
+        }
+      ],
+      "runner_pids": [
+        32992,
+        46908
+      ]
+    },
+    {
+      "check_id": "public-rehearsal",
+      "classification": "PASS",
+      "fresh_process_distinct": true,
+      "repetitions": [
+        {
+          "candidate_sha256": "39aae343c0f89c7d37f782e9678e68d7ce303a4bcd8dbd93a421c5370ef64765",
+          "check_id": "public-rehearsal",
+          "classification": "PASS",
+          "error": null,
+          "exit_code": 0,
+          "fresh_process": {
+            "cleanup_ok": true,
+            "finished_at": "2026-07-31T07:30:11.051103+00:00",
+            "runner_pid": 39780,
+            "started_at": "2026-07-31T07:30:09.446038+00:00"
+          },
+          "kind": "official",
+          "oracle_source": "official public command",
+          "protocol": "exit-code",
+          "requirement_ids": [
+            "R-001"
+          ],
+          "schema_version": 3,
+          "sensitivity": null,
+          "stderr_path": "workbench/runs/20260731-153009-d080bfa0/public-rehearsal.1.stderr.txt",
+          "stderr_sha256": "634ab48163db8c18ec14761eec0d4c63a3d3836214e0afb70e3348a281af4ffe",
+          "stdout_path": "workbench/runs/20260731-153009-d080bfa0/public-rehearsal.1.stdout.txt",
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "test_sha256": "40a6020192823ce4f4cd1a291c8e6a0cfb7f5b2657bff214a95cc112728b4861"
+        },
+        {
+          "candidate_sha256": "39aae343c0f89c7d37f782e9678e68d7ce303a4bcd8dbd93a421c5370ef64765",
+          "check_id": "public-rehearsal",
+          "classification": "PASS",
+          "error": null,
+          "exit_code": 0,
+          "fresh_process": {
+            "cleanup_ok": true,
+            "finished_at": "2026-07-31T07:30:12.657662+00:00",
+            "runner_pid": 26904,
+            "started_at": "2026-07-31T07:30:11.052620+00:00"
+          },
+          "kind": "official",
+          "oracle_source": "official public command",
+          "protocol": "exit-code",
+          "requirement_ids": [
+            "R-001"
+          ],
+          "schema_version": 3,
+          "sensitivity": null,
+          "stderr_path": "workbench/runs/20260731-153009-d080bfa0/public-rehearsal.2.stderr.txt",
+          "stderr_sha256": "b355b4075d03c36a292e06a856ec94fa01e9ee57c6cbeebb14ad89075a439745",
+          "stdout_path": "workbench/runs/20260731-153009-d080bfa0/public-rehearsal.2.stdout.txt",
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "test_sha256": "40a6020192823ce4f4cd1a291c8e6a0cfb7f5b2657bff214a95cc112728b4861"
+        }
+      ],
+      "runner_pids": [
+        39780,
+        26904
+      ]
+    }
+  ],
+  "run_dir": "workbench/runs/20260731-153009-d080bfa0",
+  "schema_version": 3,
+  "submittable": false
+}
