@@ -112,4 +112,4 @@ ruff check src/
 - `docs/feat/0611-dashboard/` — 投研驾驶舱设计/计划
 - `docs/feat/0611-realtime-order/` — 实时行情 + 受控单笔（首单回执）
 - `docs/feat/0611-closed-loop/` — 全闭环 v1：自动交易/留痕/驾驶舱扩展（设计/计划/晨间手册）
-- `CLAUDE.md` — AI 协作约定（Claude Code）
+- `AGENTS.md` — AI 协作约定与常用命令手册

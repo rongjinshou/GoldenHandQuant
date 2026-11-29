@@ -1,4 +1,0 @@
-interface:
-  display_name: "实现功能切片"
-  short_description: "Build one planned vertical slice, including new files"
-  default_prompt: "Use $implement-feature-slice to implement one verified backlog slice, creating only architecture-planned directories and files for its authorized modules."

@@ -5,7 +5,7 @@
 历史上因此整目录被 `--ignore` 连坐, 30 个覆盖实盘防腐层的用例从不进验收链。
 
 守卫语义: xtquant 可导入(Windows Python) → 全跑; 不可导入(WSL) → 优雅跳过。
-标准命令已去掉 --ignore, 见 CLAUDE.md。
+标准命令已去掉 --ignore, 见 AGENTS.md。
 """
 
 import pytest

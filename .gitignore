@@ -8,11 +8,14 @@ libs/xtquant/
 .trae/
 .idea/
 *.egg-info/
-.claude/
 .omc/
 .conda/
 resources/backtest.yaml
 resources/backtest_multi_factor.yaml
+.pytest_cache/
 .pytest_tmp/
+.pytest_tmp_verify_*/
+.ruff_cache/
 .codegraph/
 logs/
+tmp/
