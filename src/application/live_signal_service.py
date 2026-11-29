@@ -239,9 +239,16 @@ class LiveSignalService:
         runner.prime_index_data(index_bars, now)
         # check_gate 纯读幂等: 先判留痕, evaluate 内同一 gate 同结果
         gate_passed = runner.system_gate.check_gate(now).pass_buy
-        targets, prices = runner.evaluate(DayContext(
-            current_time=now, symbols=symbols, base_timeframe=Timeframe.DAY_1,
-        ))
+        try:
+            targets, prices = runner.evaluate(DayContext(
+                current_time=now, symbols=symbols, base_timeframe=Timeframe.DAY_1,
+            ))
+        except DataHealthError as exc:
+            self._snapshot_fault(
+                now, strategy_name, symbols, str(exc),
+                fundamental_rows=len(rows), index_bars_count=len(index_bars),
+            )
+            raise
 
         # 快照的持仓/资产与 runner 决策同源(trade_gateway; dry_run 透传真账户)
         live_positions = self.trade_gateway.get_positions()

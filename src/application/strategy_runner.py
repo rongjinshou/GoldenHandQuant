@@ -19,8 +19,10 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta
 from typing import TYPE_CHECKING
 
+from src.application.data_health import DataHealthError
 from src.domain.backtest.value_objects.bar_window import make_bar_window
 from src.domain.market.interfaces.gateways.market_gateway import IMarketGateway
+from src.domain.market.services.fundamental_registry import FundamentalRegistry
 from src.domain.market.value_objects.bar import Bar
 from src.domain.market.value_objects.suspension import StockStatusRegistry
 from src.domain.market.value_objects.timeframe import Timeframe
@@ -147,7 +149,7 @@ class CrossSectionalStrategyRunner(StrategyRunner):
         sizer: IPositionSizer,
         market_gateway: IMarketGateway,
         trade_gateway: ITradeGateway,
-        fundamental_registry=None,
+        fundamental_registry: FundamentalRegistry | None = None,
         index_symbol: str = "000852.SH",
         risk_settings: RiskSettings | None = None,
         circuit_breaker: CircuitBreaker | None = None,
@@ -194,6 +196,12 @@ class CrossSectionalStrategyRunner(StrategyRunner):
         self._index_cache_date = as_of
 
     def evaluate(self, context: DayContext) -> tuple[list[OrderTarget], dict[str, float]]:
+        """在严格历史截面上决策；无可执行行情窗口时仅预热。
+
+        Raises:
+            DataHealthError: 有可执行窗口但缺历史基本面或原始截面为空。
+                不进入策略/风控信号/sizer，避免把数据故障解释成清仓。
+        """
         # 熔断器检查: TRIGGERED 时直接返回空
         if self.circuit_breaker and self.circuit_breaker.state.blocks_all_trading:
             return [], {}
@@ -218,32 +226,36 @@ class CrossSectionalStrategyRunner(StrategyRunner):
             windows[sym] = [*window.info_bars, window.exec_bar]
             exec_bars[sym] = window.exec_bar      # execution/valuation: T day
 
-        universe = []
-        if self.fundamental_registry:
-            # 基本面 as-of T-1(C1): market_cap/PE/PB 由 T 收盘派生, T 开盘执行时
-            # 不可知; 就近回退还使单日基本面缺口不再产生空宇宙(空宇宙会触发
-            # sizer 的防御性清仓)。实盘装配 alias T-1→now, 此取法两侧同值。
-            fund_date = self.fundamental_registry.latest_date_at_or_before(
-                context.current_time - timedelta(days=1)
+        # 首根行情不足以形成 T-1/T 窗口，正常预热，不进入目标组合计算。
+        if not exec_bars:
+            return [], {}
+
+        # None 在 Builder 中表示“沿用当日”，不能用它表达“没有历史数据”。
+        # 数据故障必须在策略/风控/sizer 之前中止；空目标在等权 sizer 中代表清仓。
+        cutoff = context.current_time - timedelta(days=1)
+        fund_date = (
+            self.fundamental_registry.latest_date_at_or_before(cutoff)
+            if self.fundamental_registry is not None else None
+        )
+        if self.fundamental_registry is None or fund_date is None:
+            raise DataHealthError(
+                f"{context.current_time.date()} 无 <= {cutoff.date()} 的历史基本面，拒绝决策"
             )
-            if self.strategy.uses_bar_history:
-                # B7: 技术指标走 feature_source(feature_engine 统一口径), 替手写 _compute_bar_metrics
-                precomputed = self.feature_source.features_for(
-                    context.current_time, list(windows.keys()), windows
-                )
-                universe = CrossSectionBuilder.build_cross_section(
-                    context.current_time, bars, self.fundamental_registry,
-                    precomputed_features=precomputed,
-                    fundamental_date=fund_date,
-                    status_registry=self.status_registry,
-                )
-            else:
-                # 策略不需技术指标 → 不算特征(性能, 见 uses_bar_history)
-                universe = CrossSectionBuilder.build_cross_section(
-                    context.current_time, bars, self.fundamental_registry,
-                    fundamental_date=fund_date,
-                    status_registry=self.status_registry,
-                )
+
+        # B7: 策略需要技术指标才计算；基本面始终严格使用最近可得的历史日期。
+        precomputed = (
+            self.feature_source.features_for(context.current_time, list(windows.keys()), windows)
+            if self.strategy.uses_bar_history else None
+        )
+        universe = CrossSectionBuilder.build_cross_section(
+            context.current_time, bars, self.fundamental_registry,
+            precomputed_features=precomputed, fundamental_date=fund_date,
+            status_registry=self.status_registry,
+        )
+        if not universe:
+            raise DataHealthError(
+                f"{context.current_time.date()} 历史基本面与行情的原始截面为空，拒绝决策"
+            )
 
         gate = self.system_gate.check_gate(context.current_time)
 

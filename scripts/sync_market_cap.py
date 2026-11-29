@@ -11,8 +11,8 @@ import re
 import sys
 from pathlib import Path
 
+import demjson3
 import requests
-from akshare.utils import demjson
 
 REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO))
@@ -112,7 +112,7 @@ def _fetch_sina(
                     timeout=15,
                 )
                 response.raise_for_status()
-                batch = demjson.decode(response.text)
+                batch = demjson3.decode(response.text)
                 if not isinstance(batch, list):
                     raise ValueError(f"第 {page} 页响应不是列表")
                 rows.extend(batch)

@@ -16,6 +16,8 @@ dependencies = [
     "pyyaml>=6.0",
     "tqdm>=4.65",
     "tushare>=1.2.0",
+    "requests>=2.31",
+    "demjson3==3.0.6",  # 新浪宽松 JSON；不依赖 AkShare 整包初始化
     "rich>=13.0",
 ]
 classifiers = [
@@ -31,6 +33,7 @@ dev = [
     "httpx",
 ]
 qmt = ["xtquant"]  # Windows/WSL only
+market-data = ["akshare>=1.18"]  # 可选的东方财富市值兜底源
 api = ["fastapi", "uvicorn"]
 ml = [
     "lightgbm>=4.0",

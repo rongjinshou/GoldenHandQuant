@@ -39,8 +39,11 @@ python -m src.interfaces.cli.run_backtest
 ## 常用命令
 
 ```bash
-# 一键验收链（推荐: ruff全仓 + pytest全量 + 前端产物哈希 + 数据质量门禁, ~30s;
-# --frontend 附加 vitest/typecheck; 全绿退出 0）
+# 日常离线工程验收（依赖一致性/ruff/文档/全量pytest/前端哈希 + vitest/typecheck）
+# -s 排除用户级包；无需生产数据/QMT在线，但不是网络沙箱
+$WIN_PYTHON -s scripts/verify_all.py --offline --frontend
+# 完整就绪检查：默认额外执行只读生产数据门禁，缺库/过期退出 1，不自动刷新
+# --skip-data 是 --offline 的兼容别名；离线通过不代表研究/交易可以运行
 $WIN_PYTHON scripts/verify_all.py
 
 # 运行全部测试（gateway 测试已回归标准命令: Windows 下全跑,

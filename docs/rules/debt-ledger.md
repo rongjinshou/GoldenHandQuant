@@ -16,6 +16,7 @@
 
 | 债务 | 描述 | 位置 | 登记日期 | 备注 |
 |---|---|---|---|---|
+| ASOF-1 历史影响审计 | runner 无历史日期回退当日的代码缺陷已修复，但旧保存回测是否触发及成绩影响尚未审计 | `docs/feat/0913-runner-asof-guard/` | 2026-09-13 | 冻结同口径基线时核查输入窗口与首个有效决策日；不得自动认定旧成绩无效或未受影响 |
 | 债 D2 | 判决闸门阈值在 `verdict.py`、前端 `gates.ts`、CLI 输出三处独立硬编码，无单一真相源 | `docs/feat/0705-verdict-cards/2026-07-05-verdict-cards-design.md` §11 | 2026-06-11 | **✅ 2026-07-05 已核销**: 创建 `gates_config.py` 作为单一真相源，`verdict.py` 改为 import，新增 `/api/meta/gates` 端点，`gates.ts` 改为从 API 动态获取。**⚠️ 2026-07-05 全项目排查复核发现遗留缺口，已修复(commit `d958e12`)**：`judge_factor()` 的 IC 正率闸(§7.2 一致性)当时仍是硬编码字面量 `0.52`，压根没 import `IC_POSITIVE_RATE_MIN`——7 道闸门只迁移了 6 道。数值凑巧一致(都是0.52)所以无现症，但下次调阈值只改 `gates_config.py` 会静默漏改这一道。新增 `monkeypatch` 回归测试防再犯 |
 | 真单前置 | `cancel_order` 撤单接口自 R1(0628) 补入协议后，从未经过真实盘中撤单验证 | `docs/feat/0704-live-prereqs/2026-07-04-live-prereqs-report.md` | 2026-07-04 | **🔧 2026-07-05 已增强**: 增加详细日志和 ValueError 分支处理，补充文档注释说明首次真单撤单需人工确认。仍需真实盘中验证 |
 | TD-03 | `NotificationFactory.create_notification_gateway()` 无论配置几个通知渠道，永远只取 `notifiers[0]` | `src/infrastructure/notification/factory.py:38` | 2026-05-31 | **✅ 2026-07-05 已核销**: 创建 `CompositeNotificationGateway`，factory 改为遍历所有 notifiers 组合 |
@@ -43,7 +44,7 @@
 | 债 D3 | 调度器时段判断（9:25）与安全闸时段判断（9:30）用两套独立定义 | 同上 | 2026-06-11 | **✅ 2026-07-05 已核销**: 抽取共享 `src/domain/trade/services/trading_sessions.py`（`CONTINUOUS_SESSIONS` 9:30 起 / `SCHEDULER_SESSIONS` 9:25 起，两套定义集中一处并写明差异原因），`trading_scheduler.py`/`pre_trade_checks.py` 均已改用；刻意保留 5 分钟差异（调度预备 vs 下单强制闸），非"统一成一个值" |
 | 债 D4 | 自动循环逐信号候选串行调用行情订阅，每单最坏 3 秒，未批量拉取 | 同上 | 2026-06-11 | **✅ 2026-07-05 已核销**: `run_cycle` 循环前一次性 `get_quotes(symbols)` 批量拉取（已有的批量接口，此前未被此处调用），`_execute_guarded` 改从预取字典查询；批量调用本身包一层 try/except 退化空字典（不炸穿整循环）；测试改用下单网关注入异常验证单笔隔离（原用报价异常，批量后不再适用） |
 | 债 D5 | 驾驶舱实盘页每 5 秒全量拉取 5 个端点并全量重渲染；`/backtests` 净值曲线未分页 | 同上 | 2026-06-11 | "runs>30 后处理" |
-| 债 D7 | factor-test 相关测试直连真实 `market.duckdb`，与 `data refresh` 并发写锁冲突产生环境性假失败 | `docs/rules/testing.md` §7 | 2026-06-11 | **✅ 已核销(非本轮修复，发现时已解决)**: 2026-07-05 逐一核实全仓引用 `MarketDataStore(`/`DuckDBHistoryDataFetcher(` 的测试文件，全部已用 `tmp_path`/`:memory:` 隔离，无一处直连默认 `data/market.duckdb`。应是后续测试重构顺带解决，未见对应文档专门标注关闭 |
+| 债 D7 | factor-test CLI 测试经真实 wiring 默认打开生产 `market.duckdb` 写连接，初始化可执行 DDL/迁移 | `docs/rules/testing.md` §7；`tests/interfaces/cli/test_factor_test_cli.py` | 2026-06-11 | **✅ 2026-09-13 重新核销**：07-05 仅扫描直接仓储引用的旧核销不成立，runner 切片曾排除这 4 项。现已隔离 wiring/universe/数据/判决存储并保留 DB/SDK 哨兵，4 个安全反例先红后绿，恢复完整验收。证据 `docs/feat/0913-offline-verification/` |
 | TD-05 | `StockSnapshot` 用 `__slots__` + `__getattr__`/`__setattr__` 兼容层维持扁平字段访问 | `src/domain/market/value_objects/stock_snapshot.py` | 2026-05-31 | P2 可维护性债；2026-07-05 已核实仍如此 |
 | TD-07 | `load_backtest_config()`/`load_trading_config()` 手动解析嵌套字典，易与 `AppSettings` 结构脱节 | `src/infrastructure/config/settings.py` | 2026-05-31 | 2026-07-05 已核实函数仍在 |
 | TD-08 | `TrainingPipeline.prepare_dataset()` 隐式依赖 `extract_base_features()` 的字段顺序/来源 | `src/infrastructure/ml_engine/training_pipeline.py` | 2026-05-31 | 2026-07-05 已核实调用仍在 |
@@ -83,6 +84,8 @@
 
 | 债务 | 描述 | 关闭凭证 | 文档滞后说明 |
 |---|---|---|---|
+| DQ-TEST-1 | 内存数据质量测试默认 ATTACH 生产 tushare.duckdb，结果依赖本机数据 | 2026-09-13；`docs/feat/0913-offline-verification/`：7 个反例在 ATTACH 前拦截，8 次调用显式临时路径，9 项通过并保留路径哨兵 | 仅拦数据库构造器不能覆盖 SQL ATTACH；跨源检查仍用受控临时库验证 |
+| ASOF-1 runner 边界 | 无 ≤T−1 基本面时 None 被解释成当日；空数据还可能进入清仓计算 | 2026-09-13；`docs/feat/0913-runner-asof-guard/`，13 个反例先红，41 项专项通过；缺数据显式 fault，合法清仓/alias/预热兼容 | 07-24 factor-test SQL ASOF 修复是另一条路径；历史成绩影响审计仍开放 |
 | 债 D9 | 僵尸编排链 `AutoTradingEngine`/`TradingOrchestrator`/`SignalPipeline` 被旁路 | 0628 R3a，commit `fd89097`；2026-07-05 已用 `find` 核实三文件已不存在 | `0611-closed-loop` 的 design/夜审/晨间手册三份文档（2026-06-11/12）仍标"待归档" |
 | 债 D8 | `LiveSignalService` 注入 `trade_gateway` 未使用；`ITradeGateway` 缺 `cancel_order`/`query_order_status` | 0628 R1，commit `c77d890`；2026-07-05 已读 `trade_gateway.py` 核实三方法均存在 | `0611-closed-loop night-review`（2026-06-11）标"仍开放" |
 | 债 B7 | 回测截面 runner 手写 `_compute_bar_metrics` 与 `stock_features` 口径不一致（`return_20d` bug） | 0614 Spec Phase 2，commit `44d4bed` 等；统一到 `feature_engine` | `0613-f01-investability`（2026-06-13）标"待关闭" |

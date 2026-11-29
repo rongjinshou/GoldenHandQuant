@@ -2,7 +2,7 @@
 
 # GoldenHandQuant 专题文档索引
 
-> Catalog reviewed: 2026-07-24 · 专题 39 个 · 修改 `docs/catalog.yaml` 后重新生成。
+> Catalog reviewed: 2026-09-13 · 专题 41 个 · 修改 `docs/catalog.yaml` 后重新生成。
 
 ## 状态汇总
 
@@ -11,7 +11,7 @@
 | active | 3 |
 | accepted | 0 |
 | draft | 0 |
-| implemented | 29 |
+| implemented | 31 |
 | superseded | 4 |
 | archived | 3 |
 
@@ -56,6 +56,8 @@
 | `0724-cap-source-resilience` | [入口](feat/0724-cap-source-resilience/2026-07-24-cap-source-resilience-design.md) | decision-record | MC-1 新浪第三兜底与完整性闸已落地，07-24 dry-run 影子快照恢复。 |
 | `0724-document-governance` | [入口](feat/0724-document-governance/2026-07-24-document-governance-spec.md) | decision-record | Codex 文档权威链、专题生命周期、自动门禁和仓库级治理 Skill 已落地并全验收。 |
 | `0724-factor-asof` | [入口](feat/0724-factor-asof/2026-07-24-factor-asof-spec.md) | decision-record | C1-b 已按严格 as-of T-1 核销；标准 P0 重判无 PASS/FAIL 翻转。 |
+| `0913-offline-verification` | [入口](feat/0913-offline-verification/2026-09-13-offline-verification-design.md) | decision-record | 完整离线工程验收已恢复，1556 后端及 715 前端测试两次通过；默认生产数据门禁仍因过期失败。 |
+| `0913-runner-asof-guard` | [入口](feat/0913-runner-asof-guard/2026-09-13-runner-asof-guard-design.md) | decision-record | 缺历史基本面拒绝决策已修复；专项及后续全量验收通过，旧成绩影响仍待 ASOF-1 审计。 |
 
 ## 已被替代
 

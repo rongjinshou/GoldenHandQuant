@@ -37,21 +37,27 @@ def test_cross_sectional_runner_feeds_only_past_bars_to_factor(monkeypatch):
     market.set_current_time(t)
 
     captured = {}
+    build_cross_section = CrossSectionBuilder.build_cross_section
 
     def fake_build_cross_section(date, bars, registry, bar_history=None,
                                  precomputed_features=None, fundamental_date=None,
                                  status_registry=None):
         captured["snapshot_bar"] = bars[sym]
         captured["features"] = precomputed_features[sym]
-        return []
+        return build_cross_section(
+            date, bars, registry, precomputed_features=precomputed_features,
+            fundamental_date=fundamental_date, status_registry=status_registry,
+        )
 
     monkeypatch.setattr(CrossSectionBuilder, "build_cross_section",
                         staticmethod(fake_build_cross_section))
 
+    registry = FundamentalRegistry()
+    registry.add(_fund(sym, datetime(2024, 6, 10), market_cap=100.0))
     runner = CrossSectionalStrategyRunner(
         strategy=_EmptyCS(), sizer=EqualWeightSizer(n_symbols=1),
         market_gateway=market, trade_gateway=MockTradeGateway(market, initial_capital=1_000_000),
-        fundamental_registry=FundamentalRegistry(),
+        fundamental_registry=registry,
     )
     runner.evaluate(DayContext(current_time=t, symbols=[sym], base_timeframe=Timeframe.DAY_1))
 
@@ -85,19 +91,25 @@ def test_cross_sectional_runner_skips_bar_history_when_strategy_opts_out(monkeyp
     market.set_current_time(t)
 
     captured = {}
+    build_cross_section = CrossSectionBuilder.build_cross_section
 
     def fake_build_cross_section(date, bars, registry, bar_history=None,
-                                 fundamental_date=None, status_registry=None):
+                                 precomputed_features=None, fundamental_date=None, status_registry=None):
         captured["history"] = bar_history
-        return []
+        return build_cross_section(
+            date, bars, registry, precomputed_features=precomputed_features,
+            fundamental_date=fundamental_date, status_registry=status_registry,
+        )
 
     monkeypatch.setattr(CrossSectionBuilder, "build_cross_section",
                         staticmethod(fake_build_cross_section))
 
+    registry = FundamentalRegistry()
+    registry.add(_fund(sym, t_minus_1, market_cap=100.0))
     runner = CrossSectionalStrategyRunner(
         strategy=_NoHistCS(), sizer=EqualWeightSizer(n_symbols=1),
         market_gateway=market, trade_gateway=MockTradeGateway(market, initial_capital=1_000_000),
-        fundamental_registry=FundamentalRegistry(),
+        fundamental_registry=registry,
     )
     runner.evaluate(DayContext(current_time=t, symbols=[sym], base_timeframe=Timeframe.DAY_1))
 
@@ -202,6 +214,7 @@ def test_fundamental_gap_falls_back_to_latest_available():
 
     registry = FundamentalRegistry()
     registry.add(_fund(sym, t_minus_3, market_cap=88.0))  # 最近可得的是 T-3
+    registry.add(_fund(sym, t, market_cap=999.0))  # 同日值不能覆盖历史回退
 
     strategy = _CaptureUniverseCS()
     runner = CrossSectionalStrategyRunner(

@@ -162,7 +162,7 @@ def _make_cs_registry(symbols: list[str]) -> FundamentalRegistry:
     registry = FundamentalRegistry()
     for i, sym in enumerate(symbols):
         registry.add(FundamentalSnapshot(
-            symbol=sym, date=_FIXED_TUESDAY, name=f"Co{sym}",
+            symbol=sym, date=_FIXED_TUESDAY - timedelta(days=1), name=f"Co{sym}",
             list_date=datetime(2000, 1, 1), market_cap=1e9 + i * 1e8,
             roe_ttm=0.15, ocf_ttm=1e8,
         ))
@@ -448,6 +448,36 @@ def test_scan_stock_bars_all_empty_raises_not_liquidates():
     assert snap.data_health == "fault"
     assert "个股行情" in snap.note
     assert snap.targets == [] and snap.selection == []
+
+
+def test_scan_only_current_fundamentals_records_fault_instead_of_liquidating() -> None:
+    symbols = ["000001.SZ"]
+    market = _make_cs_market(symbols)
+    registry = FundamentalRegistry()
+    registry.add(FundamentalSnapshot(
+        symbol=symbols[0], date=_FIXED_TUESDAY, name="公司", list_date=datetime(2000, 1, 1),
+        market_cap=1e9, roe_ttm=0.15, ocf_ttm=1e8,
+    ))
+    trade = MockTradeGateway(market, initial_capital=1_000_000)
+    trade.positions[symbols[0]] = Position(
+        account_id=trade.asset.account_id, ticker=symbols[0], total_volume=1000,
+        available_volume=1000, average_cost=10.0,
+    )
+    service = _make_guard_service(market, trade, _make_cs_registry(symbols))
+    service.scan(strategy_name="micro_value", symbols=symbols)
+    assert service.last_snapshot.data_health == "ok"
+    service.fundamental_registry = registry
+
+    with pytest.raises(DataHealthError, match="历史基本面"):
+        service.scan(strategy_name="micro_value", symbols=symbols)
+
+    snap = service.last_snapshot
+    assert snap is not None and snap.data_health == "fault"
+    assert "历史基本面" in snap.note
+    assert snap.targets == [] and snap.selection == []
+    assert snap.index_bars_count == 25
+    assert trade.positions[symbols[0]].total_volume == 1000
+    assert trade.list_orders() == []
 
 
 def test_scan_gate_blocked_liquidation_allowed():

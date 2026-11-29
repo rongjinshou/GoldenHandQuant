@@ -1,5 +1,5 @@
 schema_version: 1
-reviewed: 2026-07-24
+reviewed: 2026-09-13
 
 statuses:
   - draft
@@ -10,6 +10,20 @@ statuses:
   - archived
 
 features:
+  - id: 0913-offline-verification
+    status: implemented
+    authority: decision-record
+    entrypoint: docs/feat/0913-offline-verification/2026-09-13-offline-verification-design.md
+    reviewed: 2026-09-13
+    legacy: false
+    note: 完整离线工程验收已恢复，1556 后端及 715 前端测试两次通过；默认生产数据门禁仍因过期失败。
+  - id: 0913-runner-asof-guard
+    status: implemented
+    authority: decision-record
+    entrypoint: docs/feat/0913-runner-asof-guard/2026-09-13-runner-asof-guard-design.md
+    reviewed: 2026-09-13
+    legacy: false
+    note: 缺历史基本面拒绝决策已修复；专项及后续全量验收通过，旧成绩影响仍待 ASOF-1 审计。
   - id: 0502-micro-value-strategy
     status: implemented
     authority: decision-record

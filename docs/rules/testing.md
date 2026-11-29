@@ -57,10 +57,18 @@
 - 运行命令：`python -m pytest tests/`（2026-07-10 起 gateway 测试回归标准命令：
   这些测试本就 mock 掉 SDK，历史 `--ignore` 是 xtquant 导入即崩的连坐；现由
   `tests/infrastructure/gateway/conftest.py` 守卫——Windows 全跑、WSL 优雅跳过）。
-- 一键验收链：`$WIN_PYTHON scripts/verify_all.py`（ruff 全仓 + pytest 全量 +
-  前端产物哈希 + 数据质量门禁；`--frontend` 附加 vitest/typecheck）。
+- 日常离线工程验收：`$WIN_PYTHON -s scripts/verify_all.py --offline --frontend`
+  （依赖一致性、ruff 全仓、文档治理、pytest 全量、前端产物哈希、vitest/typecheck）。
+  不需生产数据/QMT 在线；`--skip-data` 为兼容别名。各 Python 子进程带 `-s`，
+  排除用户级 site-packages；初次安装依赖需联网，离线不是进程网络沙箱。
+- 默认 `verify_all.py` 保留只读生产数据质量门禁，缺库/过期退出 1，不自动刷新或创建库。
+  工程通过与生产数据就绪分别显示，不能据离线工程通过启动实盘。
 - `pyproject.toml` 已配置 `--basetemp=.pytest_tmp`（系统 Temp 下 pytest-of-* 目录
-  ACL 损坏不可用，**勿改回**；`.pytest_tmp/` 已 gitignore）。
+  ACL 损坏不可用，**勿改回**；`.pytest_tmp/` 已 gitignore）。统一验收入口会覆盖为本次独有的
+  `.pytest_tmp_verify_*/pytest` 并自动清理；手工并行运行单测也必须显式使用不同临时目录。
+- Windows 前端由 PowerShell + `npm.cmd` 执行，cwd 按仓库位置计算。若 Codex 沙箱拒绝 Vite
+  缓存写入，申请本次验证权限并重跑，不更改系统执行策略，不将该次失败记成通过。
 - pytest 末尾汇总行偶被终端吞掉，以 **exit code** 为准。
-- `tests/interfaces/cli/test_factor_test_cli.py` 直连真实 `data/market.duckdb`，
-  与 data refresh 写锁互斥时会环境性 ERROR（登记债 D7，非代码问题）。
+- 2026-09-13 测试隔离：factor CLI 测试必须替换 wiring/universe，禁止真实数据库/SDK；
+  数据质量测试必须显式传临时 `ts_db_path`，不能让 SQL ATTACH 回退生产对照库。
+  两处保留 fail-loud 哨兵，具体修复与证据见 `docs/feat/0913-offline-verification/`。

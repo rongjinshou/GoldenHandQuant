@@ -1,20 +1,41 @@
 """数据质量门禁测试（2026-07-10 六西格玛体检 B3）。"""
 
 from datetime import date, datetime
+from pathlib import Path
 
 import pytest
 
 from src.domain.market.services.feature_engine import compute_features
 from src.domain.market.value_objects.bar import Bar
 from src.domain.market.value_objects.timeframe import Timeframe
+from src.infrastructure.persistence import data_quality
 from src.infrastructure.persistence.data_quality import (
     FAIL,
     PASS,
+    SKIP,
     WARN,
     has_failure,
     run_quality_checks,
 )
 from src.infrastructure.persistence.market_data_store import MarketDataStore
+
+
+@pytest.fixture(autouse=True)
+def guard_cross_source_paths(monkeypatch, tmp_path):
+    """在 ATTACH 前拒绝本用例临时目录外的对照库，避免默认路径读取生产数据。"""
+    attach = data_quality._attach_ts
+
+    def guarded_attach(conn, ts_db_path: str, alias: str) -> bool:
+        if not Path(ts_db_path).resolve().is_relative_to(tmp_path.resolve()):
+            pytest.fail(f"对照库必须显式指向测试临时目录: {ts_db_path}")
+        return attach(conn, ts_db_path, alias)
+
+    monkeypatch.setattr(data_quality, "_attach_ts", guarded_attach)
+
+
+@pytest.fixture
+def absent_ts_db(tmp_path):
+    return str(tmp_path / "absent_tushare.duckdb")
 
 
 @pytest.fixture
@@ -59,17 +80,19 @@ def _by_name(results, name):
 
 
 class TestQualityGates:
-    def test_healthy_store_all_pass(self, store):
+    def test_healthy_store_all_pass(self, store, absent_ts_db):
         last = _seed_healthy(store)
 
-        results = run_quality_checks(store, today=last)
+        results = run_quality_checks(store, today=last, ts_db_path=absent_ts_db)
 
         # fundamentals 为空只 WARN, 不构成 FAIL
         assert not has_failure(results)
         assert _by_name(results, "特征成熟区 NULL(固化哨兵)").status == PASS
         assert _by_name(results, "数据新鲜度").status == PASS
+        assert _by_name(results, "市值跨源偏差(C8)").status == SKIP
+        assert _by_name(results, "instruments 名称新鲜度(C9)").status == SKIP
 
-    def test_mature_null_ma20_fails(self, store):
+    def test_mature_null_ma20_fails(self, store, absent_ts_db):
         """固化事故哨兵: 成熟区出现 NULL ma_20 必须 FAIL(零容忍)。"""
         last = _seed_healthy(store)
         store._conn.execute(
@@ -77,36 +100,36 @@ class TestQualityGates:
                WHERE date = (SELECT MAX(date) FROM stock_features)"""
         )
 
-        results = run_quality_checks(store, today=last)
+        results = run_quality_checks(store, today=last, ts_db_path=absent_ts_db)
 
         assert _by_name(results, "特征成熟区 NULL(固化哨兵)").status == FAIL
         assert has_failure(results)
 
-    def test_warmup_nulls_do_not_fail(self, store):
+    def test_warmup_nulls_do_not_fail(self, store, absent_ts_db):
         """预热区(次新股)NULL 合法: 只有 30 天历史的股票整窗 NULL 不触发哨兵。"""
         last = _seed_healthy(store)          # 健康主体
         _seed_new_listing(store, last)       # 次新股, ma_20 天然 NULL
 
-        results = run_quality_checks(store, today=last)
+        results = run_quality_checks(store, today=last, ts_db_path=absent_ts_db)
 
         assert _by_name(results, "特征成熟区 NULL(固化哨兵)").status == PASS
 
-    def test_staleness_warn_then_fail(self, store):
+    def test_staleness_warn_then_fail(self, store, absent_ts_db):
         from datetime import timedelta
         last = _seed_healthy(store)
 
-        warn_results = run_quality_checks(store, today=last + timedelta(days=8))
-        fail_results = run_quality_checks(store, today=last + timedelta(days=12))
+        warn_results = run_quality_checks(store, today=last + timedelta(days=8), ts_db_path=absent_ts_db)
+        fail_results = run_quality_checks(store, today=last + timedelta(days=12), ts_db_path=absent_ts_db)
 
         assert _by_name(warn_results, "数据新鲜度").status == WARN
         assert _by_name(fail_results, "数据新鲜度").status == FAIL
 
-    def test_empty_store_fails_freshness(self, store):
-        results = run_quality_checks(store, today=date(2026, 7, 10))
+    def test_empty_store_fails_freshness(self, store, absent_ts_db):
+        results = run_quality_checks(store, today=date(2026, 7, 10), ts_db_path=absent_ts_db)
 
         assert _by_name(results, "数据新鲜度").status == FAIL
 
-    def test_latest_date_feature_coverage_prevents_global_max_false_green(self, store):
+    def test_latest_date_feature_coverage_prevents_global_max_false_green(self, store, absent_ts_db):
         """两表 MAX(date) 相同不能代表全市场已对齐: 仅少数股票更新也必须 FAIL。"""
         last = _seed_healthy(store, "000001.SZ")
         store.upsert_instruments(
@@ -115,17 +138,17 @@ class TestQualityGates:
         )
         store.upsert_bars(_bars("000002.SZ", "2024-01-01", 400), "qmt")
 
-        results = run_quality_checks(store, today=last)
+        results = run_quality_checks(store, today=last, ts_db_path=absent_ts_db)
 
         assert _by_name(results, "最新交易日特征覆盖率").status == FAIL
         assert has_failure(results)
 
-    def test_latest_date_feature_coverage_excludes_index_not_in_instruments(self, store):
+    def test_latest_date_feature_coverage_excludes_index_not_in_instruments(self, store, absent_ts_db):
         """趋势闸指数只有 bars、没有基本面/特征，不属于可投资股票覆盖分母。"""
         last = _seed_healthy(store, "000001.SZ")
         store.upsert_bars(_bars("000852.SH", "2024-01-01", 400), "qmt")
 
-        results = run_quality_checks(store, today=last)
+        results = run_quality_checks(store, today=last, ts_db_path=absent_ts_db)
 
         assert _by_name(results, "最新交易日特征覆盖率").status == PASS
         assert not has_failure(results)
