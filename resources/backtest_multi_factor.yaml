@@ -42,5 +42,3 @@ costs:
 data:
   cache_dir: "data/"
   history_fetcher: "QmtHistoryDataFetcher"
-  tushare:
-    token: "${TUSHARE_TOKEN}"

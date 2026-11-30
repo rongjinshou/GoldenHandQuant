@@ -37,5 +37,3 @@ costs:
 data:
   history_fetcher: "DuckDBHistoryDataFetcher"
   cache_dir: "data/"
-  tushare:
-    token: "${TUSHARE_TOKEN}"
