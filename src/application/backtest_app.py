@@ -51,6 +51,7 @@ class BacktestAppService:
         evaluator: PerformanceEvaluator,
         history_fetcher: IHistoryDataFetcher | None = None,
         sizer: IPositionSizer | None = None,
+        cross_section_sizer: IPositionSizer | None = None,
         status_registry: StockStatusRegistry | None = None,
         fundamental_registry: FundamentalRegistry | None = None,
         risk_settings: RiskSettings | None = None,
@@ -64,6 +65,7 @@ class BacktestAppService:
         self.evaluator = evaluator
         self.history_fetcher = history_fetcher
         self.sizer = sizer or FixedRatioSizer(ratio=0.2)
+        self.cross_section_sizer = cross_section_sizer
         self.status_registry = status_registry
         self.fundamental_registry = fundamental_registry
         self.risk_settings = risk_settings
@@ -146,7 +148,7 @@ class BacktestAppService:
                 raise ValueError("CrossSectionalStrategy requires fundamental_registry.")
             return CrossSectionalStrategyRunner(
                 strategy=strategy,
-                sizer=self.sizer,
+                sizer=self.cross_section_sizer or self.sizer,
                 market_gateway=self.market_gateway,
                 trade_gateway=self.trade_gateway,
                 fundamental_registry=self.fundamental_registry,

@@ -52,6 +52,10 @@ def build_parser() -> argparse.ArgumentParser:
     p_cmp.add_argument("--strategies", type=str, required=True, help="逗号分隔的策略列表")
     p_cmp.add_argument("--start-date", type=str, default=None)
     p_cmp.add_argument("--end-date", type=str, default=None)
+    p_cmp.add_argument("--symbols", type=str, default=None, help="逗号分隔的标的列表")
+    p_cmp.add_argument("--config", type=str, default=None, help="配置文件路径")
+    p_cmp.add_argument("--params", type=str, default=None, help="策略参数覆盖 (strategy.key=value)")
+    p_cmp.add_argument("--initial-capital", type=float, default=None, help="初始资金覆盖")
     p_cmp.add_argument("--plot", action="store_true")
 
     # --- factor-test ---
@@ -157,6 +161,13 @@ def build_parser() -> argparse.ArgumentParser:
         help="影子盘编排器运行状态文件",
     )
 
+    # --- config ---
+    p_cfg = subparsers.add_parser("config", help="配置文件强类型 Schema 与边界门禁校验")
+    p_cfg.add_argument("config_action", choices=["check"], help="配置子命令")
+    p_cfg.add_argument("--backtest", type=str, default=None, help="指定回测 YAML 路径")
+    p_cfg.add_argument("--trading", type=str, default=None, help="指定实盘/自动交易 YAML 路径")
+    p_cfg.add_argument("--file", action="append", default=None, help="指定任意 YAML 路径 (可重复传入)")
+
     return parser
 
 
@@ -222,6 +233,10 @@ def main() -> None:
             from src.interfaces.cli.commands.shadow_cmd import run_shadow
 
             run_shadow(args)
+        case "config":
+            from src.interfaces.cli.commands.config_cmd import run_config
+
+            run_config(args)
         case "monitor":
             from src.interfaces.cli.monitor import (
                 cmd_pause,

@@ -98,3 +98,30 @@ class TestMain:
         assert "dual_ma" in captured.out
         assert "micro_value" in captured.out
         assert "multi_factor" in captured.out
+
+    def test_config_check_subcommand_passes_on_valid_yaml(self, tmp_path, capsys) -> None:
+        import sys
+
+        valid_yaml = tmp_path / "bt.yaml"
+        valid_yaml.write_text(
+            "backtest:\n  initial_capital: 200000.0\nstrategy:\n  name: micro_value\n  top_n: 10\n",
+            encoding="utf-8",
+        )
+        sys.argv = ["quant", "config", "check", "--file", str(valid_yaml)]
+        main()
+        out = capsys.readouterr().out
+        assert "PASS" in out
+        assert "bt.yaml" in out
+
+    def test_config_check_subcommand_exits_nonzero_on_invalid_yaml(self, tmp_path, capsys) -> None:
+        import sys
+
+        bad_yaml = tmp_path / "bad.yaml"
+        bad_yaml.write_text("backtest:\n  unknown_field: 123\n", encoding="utf-8")
+        sys.argv = ["quant", "config", "check", "--file", str(bad_yaml)]
+        with pytest.raises(SystemExit) as exc_info:
+            main()
+        assert exc_info.value.code == 1
+        out = capsys.readouterr().out
+        assert "FAIL" in out
+        assert "unknown_field" in out

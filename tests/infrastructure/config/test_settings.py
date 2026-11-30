@@ -1,11 +1,18 @@
 import os
 import tempfile
+from pathlib import Path
+
+import pytest
+from pydantic import ValidationError
 
 from src.infrastructure.config.settings import (
+    AppSettings,
     AutoTradeSettings,
     BacktestSettings,
     LiveTradeSettings,
+    PositionSizingSettings,
     QmtSettings,
+    load_app_settings,
     load_backtest_config,
     load_trading_config,
 )
@@ -164,3 +171,72 @@ live_trade:
         assert settings.live_trade.bar_lookback == 200
     finally:
         os.unlink(tmp_path)
+
+
+class TestPydanticStrongTypedValidation:
+    """1130-config-and-wiring: Pydantic v2 强类型校验与 TD-07 核销回归测试。"""
+
+    def test_unknown_key_in_section_raises_validation_error(self, tmp_path):
+        p = tmp_path / "typo.yaml"
+        p.write_text("backtest:\n  inital_capital: 500000.0\n", encoding="utf-8")
+        with pytest.raises(ValidationError, match="inital_capital"):
+            load_backtest_config(str(p))
+
+    def test_unknown_toplevel_section_raises_validation_error(self, tmp_path):
+        p = tmp_path / "typo_top.yaml"
+        p.write_text("unkown_section:\n  enabled: true\n", encoding="utf-8")
+        with pytest.raises(ValidationError, match="unkown_section"):
+            load_trading_config(str(p))
+
+    def test_invalid_domain_bounds_raise_validation_error(self):
+        with pytest.raises(ValidationError):
+            BacktestSettings(initial_capital=0)
+        with pytest.raises(ValidationError):
+            BacktestSettings(initial_capital=-100.0)
+        with pytest.raises(ValidationError):
+            AutoTradeSettings(mode="invalid_mode")  # type: ignore[arg-type]
+        with pytest.raises(ValidationError):
+            PositionSizingSettings(type="UnknownSizer")  # type: ignore[arg-type]
+
+    def test_empty_file_and_null_sections_use_defaults(self, tmp_path):
+        empty = tmp_path / "empty.yaml"
+        empty.write_text("# comment only\n", encoding="utf-8")
+        s_empty = load_app_settings(str(empty))
+        assert s_empty == AppSettings()
+
+        null_sec = tmp_path / "null_sec.yaml"
+        null_sec.write_text("risk:\ndata:\n  tushare:\n", encoding="utf-8")
+        s_null = load_app_settings(str(null_sec))
+        assert s_null.risk.system_gate.ma_period == 20
+        assert s_null.data.tushare.token is None
+
+    def test_env_var_interpolation_in_nested_dict_and_list(self, tmp_path, monkeypatch):
+        monkeypatch.setenv("GHQ_TEST_ACC", "88800011")
+        monkeypatch.setenv("GHQ_TEST_SYM", "600519.SH")
+        p = tmp_path / "env.yaml"
+        p.write_text(
+            'qmt:\n  account_id: "${GHQ_TEST_ACC}"\n'
+            'live_trade:\n  symbols:\n    - "${GHQ_TEST_SYM}"\n'
+            "  strategy_params:\n    top_n: 15\n",
+            encoding="utf-8",
+        )
+        s = load_trading_config(str(p))
+        assert s.qmt.account_id == "88800011"
+        assert s.live_trade.symbols == ["600519.SH"]
+        assert s.live_trade.strategy_params == {"top_n": 15}
+
+    def test_repo_yaml_files_pass_strict_schema(self):
+        repo_root = Path(__file__).resolve().parents[3]
+        candidates = [
+            repo_root / "resources" / "backtest.yaml.example",
+            repo_root / "resources" / "backtest.yaml",
+            repo_root / "resources" / "backtest_multi_factor.yaml",
+            repo_root / "resources" / "trading.yaml",
+        ]
+        checked = 0
+        for yaml_path in candidates:
+            if yaml_path.exists():
+                loaded = load_app_settings(str(yaml_path))
+                assert isinstance(loaded, AppSettings)
+                checked += 1
+        assert checked >= 1

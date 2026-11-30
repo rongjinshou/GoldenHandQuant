@@ -10,6 +10,13 @@ statuses:
   - archived
 
 features:
+  - id: 1130-config-and-wiring
+    status: implemented
+    authority: decision-record
+    entrypoint: docs/feat/1130-config-and-wiring/2026-11-30-config-and-wiring-design.md
+    reviewed: 2026-11-30
+    legacy: false
+    note: 已基于 Pydantic v2 重构强类型配置模块（核销 TD-07 + quant config check），并将全部回测入口收口至统一装配工厂。
   - id: 1130-storage-split
     status: implemented
     authority: decision-record

@@ -48,6 +48,9 @@ python -m pytest tests/domain/trade/test_order.py::TestOrder::test_submit_should
 # 运行 ruff lint（src/tests/scripts 全部纳入门禁）
 ruff check src/ tests/ scripts/
 
+# 配置文件强类型 Schema 与边界门禁校验（Pydantic v2 extra="forbid"，失败退出码 1）
+python -m src.interfaces.cli.quant config check
+
 # 执行回测
 python -m src.interfaces.cli.run_backtest
 

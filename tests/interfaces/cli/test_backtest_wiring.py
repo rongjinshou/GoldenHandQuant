@@ -3,8 +3,29 @@
 from datetime import datetime
 
 import duckdb
+import pytest
 
-from src.interfaces.cli._backtest_wiring import build_backtest_cross_section
+from src.domain.market.services.fundamental_registry import FundamentalRegistry
+from src.domain.market.value_objects.suspension import StockStatusRegistry
+from src.domain.market.value_objects.timeframe import Timeframe
+from src.domain.portfolio.services.equal_weight_sizer import EqualWeightSizer
+from src.domain.portfolio.services.sizers.fixed_ratio_sizer import FixedRatioSizer
+from src.domain.strategy.registry import create_strategy
+from src.infrastructure.config.settings import (
+    AppSettings,
+    PositionSizingSettings,
+    RiskSettings,
+    StrategySettings,
+    SystemGateSettings,
+)
+from src.interfaces.cli._backtest_wiring import (
+    assemble_backtest_runtime,
+    build_backtest_cross_section,
+    build_sizers_from_settings,
+    parse_strategy_params,
+    prepare_backtest_data,
+    resolve_strategy_name,
+)
 
 
 def _seed(path, n_symbols=600):
@@ -96,3 +117,107 @@ def test_max_universe_explicit_cap(tmp_path):
         config_symbols=[], db_path=str(db), max_universe=100,
     )
     assert len(universe) <= 100
+
+
+class _FakeFetcher:
+    def __init__(self, fail: bool = False):
+        self.fail = fail
+        self.closed = False
+        self.fetched: list[str] = []
+
+    def fetch_history_bars(self, symbol: str, timeframe: Timeframe, start_date: str, end_date: str):
+        self.fetched.append(symbol)
+        if self.fail:
+            raise RuntimeError("boom")
+        return []
+
+    def close(self) -> None:
+        self.closed = True
+
+
+class TestUnifiedBacktestWiring:
+    """1130-config-and-wiring: 统一回测装配根契约测试。"""
+
+    def test_resolve_strategy_name_maps_class_and_registry_names(self):
+        assert resolve_strategy_name("DualMaStrategy") == "dual_ma"
+        assert resolve_strategy_name("MicroValueStrategy") == "micro_value"
+        assert resolve_strategy_name("MultiFactorStrategy") == "multi_factor"
+        assert resolve_strategy_name("micro_value") == "micro_value"
+
+    def test_parse_strategy_params_coerces_numbers_and_bools(self):
+        parsed = parse_strategy_params("micro_value.top_n=20,multi_factor.alpha=0.25,dual_ma.fast=true,x.tag=v1")
+        assert parsed == {
+            "micro_value": {"top_n": 20},
+            "multi_factor": {"alpha": 0.25},
+            "dual_ma": {"fast": True},
+            "x": {"tag": "v1"},
+        }
+        assert isinstance(parsed["micro_value"]["top_n"], int)
+
+    def test_build_sizers_honors_equal_weight_and_keeps_single_fixed_ratio(self):
+        settings = AppSettings(
+            strategy=StrategySettings(name="MicroValueStrategy", top_n=20),
+            position_sizing=PositionSizingSettings(type="EqualWeightSizer", ratio=0.15),
+        )
+        single_sizer, cs_sizer = build_sizers_from_settings(settings)
+        assert isinstance(single_sizer, FixedRatioSizer)
+        assert single_sizer.ratio == 0.15
+        assert isinstance(cs_sizer, EqualWeightSizer)
+        assert cs_sizer._n_symbols == 20  # noqa: SLF001
+
+    def test_assemble_runtime_wires_equal_weight_risk_index_and_status_registry(self):
+        settings = AppSettings(
+            strategy=StrategySettings(name="MicroValueStrategy", top_n=15),
+            position_sizing=PositionSizingSettings(type="EqualWeightSizer"),
+            risk=RiskSettings(system_gate=SystemGateSettings(index_symbol="000852.SH", ma_period=20)),
+        )
+        fake_fetcher = _FakeFetcher()
+        fake_status = StockStatusRegistry()
+        fake_reg = FundamentalRegistry()
+
+        runtime = assemble_backtest_runtime(
+            strategy=create_strategy("micro_value", {"top_n": 15}),
+            need_cross_section=True,
+            symbols=["000001.SZ"],
+            start_date="2024-01-01",
+            end_date="2024-06-30",
+            initial_capital=146_000.0,
+            history_fetcher_type="DuckDBHistoryDataFetcher",
+            settings=settings,
+            single_strategy_only=False,
+            fetcher_builder=lambda *_: fake_fetcher,
+            cross_section_builder=lambda *_, **__: (fake_reg, ["000001.SZ", "600000.SH"]),
+            status_loader=lambda **_: fake_status,
+        )
+
+        # 混合对比场景: 单标的 runner 用 FixedRatioSizer, 截面 runner 用 EqualWeightSizer
+        bar_runner = runtime.app._build_runner(create_strategy("dual_ma"))  # noqa: SLF001
+        cs_runner = runtime.app._build_runner(create_strategy("micro_value"))  # noqa: SLF001
+        assert isinstance(bar_runner.sizer, FixedRatioSizer)
+        assert isinstance(cs_runner.sizer, EqualWeightSizer)
+        assert runtime.trade_gateway._stock_status_registry is fake_status  # noqa: SLF001
+        assert runtime.app.risk_settings is settings.risk
+        assert "000852.SH" in runtime.data_symbols
+        assert runtime.backtest_symbols == ["000001.SZ", "600000.SH"]
+
+        prepare_backtest_data(runtime, Timeframe.DAY_1, "2024-01-01", "2024-06-30")
+        assert fake_fetcher.closed is True
+        assert set(fake_fetcher.fetched) == {"000001.SZ", "600000.SH", "000852.SH"}
+
+    def test_prepare_backtest_data_closes_fetcher_even_on_failure(self):
+        failing_fetcher = _FakeFetcher(fail=True)
+        runtime = assemble_backtest_runtime(
+            strategy=create_strategy("dual_ma"),
+            need_cross_section=False,
+            symbols=["000001.SZ"],
+            start_date="2024-01-01",
+            end_date="2024-06-30",
+            initial_capital=100_000.0,
+            history_fetcher_type="DuckDBHistoryDataFetcher",
+            settings=None,
+            fetcher_builder=lambda *_: failing_fetcher,
+            status_loader=lambda **_: StockStatusRegistry(),
+        )
+        with pytest.raises(RuntimeError, match="boom"):
+            prepare_backtest_data(runtime, Timeframe.DAY_1, "2024-01-01", "2024-06-30")
+        assert failing_fetcher.closed is True

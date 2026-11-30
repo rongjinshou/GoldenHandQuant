@@ -80,3 +80,68 @@ class TestCompareStrategies:
         assert "alpha" in captured.out
         assert "beta" in captured.out
         assert "COMPARISON" in captured.out.upper()
+
+    def test_run_comparison_cli_merges_config_params_and_cli_numeric_overrides(
+        self, tmp_path, monkeypatch
+    ):
+        """1130-config-and-wiring: compare_strategies CLI 继承配置文件策略参数并解析数值型 --params。"""
+        from src.domain.portfolio.services.equal_weight_sizer import EqualWeightSizer
+        from src.interfaces.cli import compare_strategies
+
+        cfg = tmp_path / "bt.yaml"
+        cfg.write_text(
+            "backtest:\n"
+            "  symbols:\n    - 000001.SZ\n"
+            "  start_date: '2024-01-01'\n"
+            "  end_date: '2024-01-31'\n"
+            "  initial_capital: 150000.0\n"
+            "strategy:\n"
+            "  name: MultiFactorStrategy\n"
+            "  top_n: 3\n"
+            "  weights:\n    pb_value: 0.6\n    roe: 0.4\n"
+            "position_sizing:\n"
+            "  type: EqualWeightSizer\n",
+            encoding="utf-8",
+        )
+        monkeypatch.setenv("GHQ_NO_STORE", "1")
+
+        captured_call: dict = {}
+        real_assemble = compare_strategies.assemble_backtest_runtime
+
+        def spy_assemble(**kwargs):
+            from src.domain.market.services.fundamental_registry import FundamentalRegistry
+            from src.domain.market.value_objects.suspension import StockStatusRegistry
+
+            rt = real_assemble(
+                **kwargs,
+                fetcher_builder=lambda *_: MagicMock(),
+                cross_section_builder=lambda *_, **__: (FundamentalRegistry(), ["000001.SZ"]),
+                status_loader=lambda **_: StockStatusRegistry(),
+            )
+            captured_call["runtime"] = rt
+            return rt
+
+        def fake_run_comparison(self, **kwargs):
+            captured_call["comparison_kwargs"] = kwargs
+            return ComparisonReportService().build_comparison([
+                _make_report("multi_factor"),
+                _make_report("micro_value"),
+            ])
+
+        monkeypatch.setattr(compare_strategies, "assemble_backtest_runtime", spy_assemble)
+        monkeypatch.setattr(compare_strategies, "prepare_backtest_data", lambda *_, **__: None)
+        monkeypatch.setattr(StrategyComparisonAppService, "run_comparison", fake_run_comparison)
+
+        args = compare_strategies.parse_args([
+            "--strategies", "multi_factor,micro_value",
+            "--config", str(cfg),
+            "--params", "micro_value.top_n=7",
+        ])
+        compare_strategies.run_comparison_cli(args)
+
+        rt = captured_call["runtime"]
+        assert isinstance(rt.app.cross_section_sizer, EqualWeightSizer)
+        assert rt.app.risk_settings is not None
+        sp = captured_call["comparison_kwargs"]["strategy_params"]
+        assert sp["multi_factor"] == {"top_n": 3, "weights": {"pb_value": 0.6, "roe": 0.4}}
+        assert sp["micro_value"] == {"top_n": 7}
