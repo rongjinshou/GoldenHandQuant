@@ -282,3 +282,31 @@ class TestFulfillmentHonesty:
 
         assert not store.missing_ranges(
             "qmt", self.FEAT_TABLE, "000001.SZ", "2024-01-01", "2024-01-30")
+
+    def test_load_panel_on_readonly_store_never_fetches_or_writes(self, tmp_path):
+        """只读行情库走 load_panel 时，即使存在未履约区间也绝不调用外部取数或写库。"""
+        db_path = str(tmp_path / "ro_panel.duckdb")
+        dates = _consecutive_dates("2023-06-01", 220)
+        closes = {d: 10.0 + i * 0.05 for i, d in enumerate(dates)}
+
+        with MarketDataStore(db_path, read_only=False) as rw_store:
+            seed_svc, _ = _build_service(closes, rw_store)
+            refreshed = seed_svc.ensure_bars(["000001.SZ"], "2024-01-01", "2024-01-20")
+            seed_svc.ensure_fundamentals("2024-01-01", "2024-01-20")
+            seed_svc.ensure_features(["000001.SZ"], "2024-01-01", "2024-01-20", refreshed)
+
+        class _ExplodingFetcher:
+            def fetch_history_bars(self, *args, **kwargs):
+                raise AssertionError("只读模式禁止调用 fetch_history_bars")
+
+            def fetch_by_range(self, *args, **kwargs):
+                raise AssertionError("只读模式禁止调用 fetch_by_range")
+
+        with MarketDataStore(db_path) as ro_store:
+            assert ro_store.read_only is True
+            ro_svc = MarketDataAppService(
+                ro_store, _ExplodingFetcher(), _ExplodingFetcher(), source="qmt"  # type: ignore[arg-type]
+            )
+            # 请求区间超出已履约末端 2024-01-20，仍应只读返回已有面板而不触发写锁或拉取
+            panel = ro_svc.load_panel(["000001.SZ"], "2024-01-05", "2024-01-25")
+            assert not panel.df.empty

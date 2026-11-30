@@ -70,6 +70,8 @@ def build_parser() -> argparse.ArgumentParser:
     p_ft.add_argument("--config", type=str, default="resources/backtest.yaml", help="配置文件")
     p_ft.add_argument("--no-store", action="store_true",
                        help="不走市场数据库快路径, 回退旧内存管道")
+    p_ft.add_argument("--refresh", action="store_true",
+                       help="测试前先以写模式补齐行情/基本面/特征缺口（默认纯只读不加锁）")
     p_ft.add_argument("--objective", choices=["long_short", "long_only"],
                        default="long_short",
                        help="判决记分牌: long_short(多空价差/IC-IR) / "
@@ -147,6 +149,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_sh.add_argument("--gate", action="store_true", help="显示过闸判据 G1-G5 + 人工项")
     p_sh.add_argument("--db", default="data/trading.db", help="交易留痕库")
     p_sh.add_argument("--market-db", default="data/market.duckdb", help="市场数据库")
+    p_sh.add_argument("--research-db", default="data/research.db", help="投研实验结果库")
     p_sh.add_argument("--checks-dir", default="data/shadow_checks", help="一致性比对结果目录")
     p_sh.add_argument(
         "--runtime-status",

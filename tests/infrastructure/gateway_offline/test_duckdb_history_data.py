@@ -28,7 +28,7 @@ class _FakeFallback:
 
 def _seeded_db(tmp_path) -> str:
     db = str(tmp_path / "m.duckdb")
-    s = MarketDataStore(db)
+    s = MarketDataStore(db, read_only=False)
     s.upsert_bars(
         [_bar("600000.SH", f"2024-01-{d:02d}", 10.0 + d) for d in range(2, 12)],
         "qmt",

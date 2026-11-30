@@ -66,7 +66,7 @@
 | 微服务拆分 | 评估结论"非紧迫需求"，四阶段迁移计划全部暂缓 | `docs/feat/0601-microservice-assessment/2026-06-01-microservice-assessment-design.md` §9 | 2026-06-01 |
 | `factor_pipeline.py` | 手写高斯消元是风格债，YAGNI 原则下暂不重构，待因子规模扩大出现性能瓶颈再评估 | `docs/feat/0604-spec2-architecture-governance/2026-06-04-architecture-governance-design.md` §七 | 2026-06-04 |
 | 通知不重试 | 风控通知失败静默不重试，是主动设计（"避免通知风暴"），非疏漏 | `docs/feat/0530-system-roadmap/2026-05-31-risk-circuit-breaker-design.md` §3.6 | 2026-05-31 |
-| DuckDB 单写者 | 回测期间不可并发跑 refresh/factor-test，无代码层强制防护，需人工遵守（违反时抛异常非静默） | `docs/rules/data-layer.md` §3 | 2026-06-11 |
+| DuckDB 单写者 | **✅ 2026-11-30 大幅收口（`1130-storage-split`）**：`backtest_runs`/`factor_verdicts`/`research_jobs` 已迁出至 SQLite WAL `data/research.db`，`MarketDataStore` 与 `factor-test` 默认改为 `read_only=True`；回测、因子检验与驾驶舱日常并发已完全无锁。仅 `quant data refresh` 刷库写盘窗口对 `market.duckdb` 持写锁（期间 `/overview` 优雅降级 `market_refreshing=True`） | `docs/feat/1130-storage-split/` | 2026-06-11 / 2026-11-30 |
 | 债 L3 | `excess_ir` 隐含日超额 IID 假设，N 日调仓自相关会使 IR 虚高（估算真值 0.7–0.9，仍超阈值 0.50） | `docs/feat/0611-longonly-rejudge/2026-06-11-longonly-rejudge-design.md` §八.8 | 2026-06-11 |
 | 债 L4 | 基准腿 costless 与 Top 腿扣成本不对称，方向性抬高超额/信息比 | `docs/feat/0611-longonly-rejudge/design.md` §八.7；`0613-f01-investability/report.md` §六.3 | 2026-06-11 / 2026-06-14 |
 | DD-5 | 因子检验（裸因子 costless）与可投性回测（真实成本）非 like-for-like，并排展示须注明区别（已遵循） | `docs/feat/0613-f01-investability/2026-06-13-f01-investability-design.md` DD-5 | 2026-06-13 |

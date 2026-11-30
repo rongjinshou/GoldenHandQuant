@@ -42,10 +42,10 @@ def _fund(symbol: str, date: str, market_cap: float = 1e9) -> FundamentalSnapsho
 class TestDdl:
     def test_reopen_same_file_is_idempotent(self, tmp_path):
         path = str(tmp_path / "m.duckdb")
-        s1 = MarketDataStore(path)
+        s1 = MarketDataStore(path, read_only=False)
         s1.upsert_bars([_bar("A", "2024-01-02", 10.0)], source="qmt")
         s1.close()
-        s2 = MarketDataStore(path)  # CREATE IF NOT EXISTS 再跑一遍
+        s2 = MarketDataStore(path, read_only=False)  # CREATE IF NOT EXISTS 再跑一遍
         df = s2.load_bars_df(["A"], "2024-01-01", "2024-12-31", source="qmt")
         s2.close()
         assert len(df) == 1
@@ -209,102 +209,23 @@ class TestFeatures:
         assert out.empty
 
 
-class TestVerdicts:
-    def _rows(self) -> list[dict]:
-        return [{
-            "factor_id": "F04", "factor_name": "低波动", "expression": "0 - volatility_20d",
-            "ic_mean": 0.05, "ir": 0.31, "ic_positive_rate": 0.62,
-            "monotonicity_score": 1.0, "long_short_return": 0.15,
-            "score": 88.0, "grade": "A",
-            "oos_ic_mean": 0.05, "oos_ir": 0.3, "oos_long_short_return": -0.01,
-            "passed": False, "reasons": ["样本外多空收益<=0"],
-        }]
-
-    def test_insert_and_load_runs_grouped_desc(self, store):
-        store.insert_verdicts("20260611-010000", {"start": "2021-01-01"}, self._rows())
-        store.insert_verdicts("20260611-020000", {"start": "2021-01-01"}, self._rows())
-
-        runs = store.load_verdict_runs()
-
-        assert [r["run_id"] for r in runs] == ["20260611-020000", "20260611-010000"]
-        assert runs[0]["params"]["start"] == "2021-01-01"
-        f = runs[0]["factors"][0]
-        assert f["factor_id"] == "F04"
-        assert f["passed"] is False
-        assert f["reasons"] == ["样本外多空收益<=0"]
-
-    def test_insert_idempotent(self, store):
-        store.insert_verdicts("r1", {}, self._rows())
-        store.insert_verdicts("r1", {}, self._rows())
-        assert len(store.load_verdict_runs()) == 1
-
-    def _longonly_row(self) -> list[dict]:
-        return [{
-            "factor_id": "F01", "factor_name": "小市值", "expression": "0 - log(market_cap)",
-            "ic_mean": 0.03, "ir": 0.1, "ic_positive_rate": 0.55, "monotonicity_score": 0.8,
-            "long_short_return": 0.0, "score": 70.0, "grade": "B",
-            "oos_ic_mean": 0.02, "oos_ir": 0.1, "oos_long_short_return": 0.0,
-            "objective": "long_only", "top_excess_return": 0.06, "oos_top_excess_return": 0.04,
-            "excess_ir": 0.7, "excess_positive_rate": 0.6, "passed": True, "reasons": ["ok"],
-        }]
-
-    def test_longonly_verdict_roundtrip(self, store):
-        store.insert_verdicts("run-lo", {"objective": "long_only"}, self._longonly_row())
-        f = store.load_verdict_runs()[0]["factors"][0]
-        assert f["factor_id"] == "F01"   # 位置切片未错位
-        assert f["top_excess_return"] == 0.06
-        assert f["oos_top_excess_return"] == 0.04
-        assert f["excess_ir"] == 0.7
-        assert f["excess_positive_rate"] == 0.6
-        assert f["objective"] == "long_only"
-
-    def test_delete_existing_run_removes_all_its_factor_rows(self, store):
-        rows_2 = self._rows() + [{**self._rows()[0], "factor_id": "F05"}]
-        store.insert_verdicts("run1", {}, rows_2)
-        store.insert_verdicts("run2", {}, self._rows())
-
-        deleted = store.delete_verdict_run("run1")
-
-        assert deleted == 2
-        assert [r["run_id"] for r in store.load_verdict_runs()] == ["run2"]
-
-    def test_delete_nonexistent_run_returns_zero(self, store):
-        store.insert_verdicts("run1", {}, self._rows())
-
-        assert store.delete_verdict_run("does-not-exist") == 0
-        assert len(store.load_verdict_runs()) == 1
-
-    def test_migration_adds_longonly_columns_to_legacy_table(self, tmp_path):
-        """存量库(无新列)再打开应被幂等迁移加列 + objective 回填 long_short。"""
-        path = str(tmp_path / "legacy.duckdb")
-        con = duckdb.connect(path)
-        con.execute("""CREATE TABLE factor_verdicts (
-            run_id VARCHAR NOT NULL, created_at TIMESTAMP NOT NULL, factor_id VARCHAR NOT NULL,
-            factor_name VARCHAR, expression VARCHAR,
-            ic_mean DOUBLE, ir DOUBLE, ic_positive_rate DOUBLE,
-            monotonicity_score DOUBLE, long_short_return DOUBLE, score DOUBLE, grade VARCHAR,
-            oos_ic_mean DOUBLE, oos_ir DOUBLE, oos_long_short_return DOUBLE,
-            passed BOOLEAN, reasons VARCHAR, params VARCHAR,
-            PRIMARY KEY (run_id, factor_id))""")
-        con.execute(
-            "INSERT INTO factor_verdicts VALUES ('legacy-1', now(), 'F04', '低波动', "
-            "'0 - volatility_20d', 0.05,0.31,0.62,1.0,0.15,88.0,'A',0.05,0.3,-0.01,"
-            "false,'[]','{}')"
-        )
-        con.close()
-
-        store = MarketDataStore(path)  # __init__ 触发迁移
-        f = store.load_verdict_runs()[0]["factors"][0]
-        assert f["factor_id"] == "F04"
-        assert f["objective"] == "long_short"   # 回填
-        assert f["top_excess_return"] is None    # legacy 该列 NULL
-        store.close()
-
-
 class TestReadOnly:
+    def test_file_store_defaults_to_read_only(self, tmp_path):
+        path = str(tmp_path / "m.duckdb")
+        with MarketDataStore(path, read_only=False) as rw:
+            assert rw.read_only is False
+            rw.upsert_bars([_bar("A", "2024-01-02", 10.0)], "qmt")
+
+        with MarketDataStore(path) as default_store:
+            assert default_store.read_only is True
+            df = default_store.load_bars_df(["A"], "2024-01-01", "2024-12-31", "qmt")
+            assert len(df) == 1
+            with pytest.raises(duckdb.InvalidInputException):
+                default_store.upsert_bars([_bar("A", "2024-01-03", 11.0)], "qmt")
+
     def test_read_only_can_read(self, tmp_path):
         path = str(tmp_path / "m.duckdb")
-        rw = MarketDataStore(path)
+        rw = MarketDataStore(path, read_only=False)
         rw.upsert_bars([_bar("A", "2024-01-02", 10.0)], "qmt")
         rw.close()
 

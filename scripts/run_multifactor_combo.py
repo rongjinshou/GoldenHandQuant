@@ -16,6 +16,7 @@ from src.domain.market.services.feature_engine import FEATURE_VERSION  # noqa: E
 from src.domain.strategy.factor_test.factor_catalog import resolve_factors  # noqa: E402
 from src.domain.strategy.factor_test.panel import FactorPanel  # noqa: E402
 from src.infrastructure.persistence.market_data_store import MarketDataStore  # noqa: E402
+from src.infrastructure.persistence.research_store import ResearchStore  # noqa: E402
 
 START, END, SPLIT, SOURCE = "2021-01-01", "2026-06-13", "2024-06-30", "qmt"
 FACTORS = "F01,F20,F21,F22,F27,F30,F31"
@@ -35,11 +36,11 @@ def _verdict_row(v) -> dict:
 
 
 def main() -> None:
-    store = MarketDataStore("data/market.duckdb", read_only=False)  # 需写 factor_verdicts
     hyps = resolve_factors(FACTORS)
 
     t0 = time.time()
-    df = store.load_feature_join_df(None, START, END, FEATURE_VERSION, SOURCE)
+    with MarketDataStore("data/market.duckdb", read_only=True) as store:
+        df = store.load_feature_join_df(None, START, END, FEATURE_VERSION, SOURCE)
     panel = FactorPanel(df)
     print(f"[load] {len(df):,} 行 · {df['symbol'].nunique()} 股 × {df['date'].nunique()} 日 · {time.time()-t0:.1f}s")
 
@@ -76,7 +77,8 @@ def main() -> None:
               "store_path": "db", "note": "multifactor combo F30/F31"}
     try:
         rows = [_verdict_row(r.verdict) for r in results]
-        store.insert_verdicts(run_id, params, rows)
+        with ResearchStore() as rstore:
+            rstore.insert_verdicts(run_id, params, rows)
         print(f"\nVerdicts persisted to factor_verdicts (run_id={run_id})")
     except Exception as e:
         print(f"\nWarning: 判决入库失败 ({e}); 终端输出不受影响。")

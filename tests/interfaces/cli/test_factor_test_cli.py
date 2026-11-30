@@ -64,8 +64,9 @@ def cli(mocker: MockerFixture) -> Iterator[_CLIContext]:
     store = _MemoryVerdicts()
     symbols = ["600000.SH", "000001.SZ", "000002.SZ"]
     wiring = DataWiring(
-        store=store, market_data=object(), history_fetcher=object(),
+        store=object(), market_data=object(), history_fetcher=object(),  # type: ignore[arg-type]
         fundamental_fetcher=object(), source="fixture", config_symbols=symbols,
+        research_store=store,  # type: ignore[arg-type]
     )
     panel = FactorPanel(pd.DataFrame({
         "date": pd.to_datetime(["2021-01-04"]), "symbol": [symbols[0]], "exec_close": [10.0],
@@ -98,6 +99,10 @@ def cli(mocker: MockerFixture) -> Iterator[_CLIContext]:
         "src.infrastructure.persistence.market_data_store.MarketDataStore",
         side_effect=AssertionError("CLI 单测禁止构造真实 MarketDataStore"),
     )
+    real_research_store = mocker.patch(
+        "src.infrastructure.persistence.research_store.ResearchStore",
+        side_effect=AssertionError("CLI 单测禁止构造真实 ResearchStore"),
+    )
     real_connect = mocker.patch("duckdb.connect", side_effect=AssertionError("CLI 单测禁止连接 DuckDB"))
     original_import = builtins.__import__
     forbidden_imports: list[str] = []
@@ -119,13 +124,20 @@ def cli(mocker: MockerFixture) -> Iterator[_CLIContext]:
 
     # 即使生产代码 catch Exception 降级，真实 I/O 尝试仍必须使测试失败。
     real_store.assert_not_called()
+    real_research_store.assert_not_called()
     real_connect.assert_not_called()
     assert forbidden_imports == []
 
 
 def _assert_wiring_and_persistence(cli: _CLIContext, args: argparse.Namespace) -> None:
     use_store = not getattr(args, "no_store", False)
-    cli.build_wiring.assert_called_once_with(args.config)
+    refresh = bool(getattr(args, "refresh", False))
+    cli.build_wiring.assert_called_once_with(
+        args.config,
+        force_online=refresh or not use_store,
+        write_market=refresh and use_store,
+        include_research_store=True,
+    )
     cli.resolve_universe.assert_called_once_with(cli.wiring)
     cli.service_cls.assert_called_once_with(
         history_fetcher=cli.wiring.history_fetcher,
@@ -202,6 +214,15 @@ class TestFactorTestCLI:
         )
         cli.verdict = replace(cli.verdict, objective="long_only")
         cli.service.run_batch_panel.return_value = [SimpleNamespace(verdict=cli.verdict)]
+
+        run_factor_test(args)
+
+        cli.service.prepare_panel.assert_called_once_with(cli.symbols, args.start_date, args.end_date)
+        _assert_wiring_and_persistence(cli, args)
+
+    def test_refresh_flag_enables_write_market_and_online_wiring(self, cli: _CLIContext) -> None:
+        """显式 --refresh 时才请求 write_market=True 与在线源，默认只读不加锁。"""
+        args = _args(refresh=True)
 
         run_factor_test(args)
 

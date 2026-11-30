@@ -60,7 +60,9 @@ def _run_quality_gate(store, args: argparse.Namespace) -> bool:
 def _run_refresh(args: argparse.Namespace) -> None:
     from src.interfaces.cli.commands._data_wiring import build_data_wiring, resolve_universe
 
-    wiring = build_data_wiring(args.config, args.db, force_online=True)
+    wiring = build_data_wiring(
+        args.config, args.db, force_online=True, write_market=True
+    )
     try:
         symbols = resolve_universe(wiring)
         print(f"[refresh] {len(symbols)} symbols, {args.start_date} → {args.end_date}")

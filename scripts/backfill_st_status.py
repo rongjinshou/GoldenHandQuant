@@ -46,7 +46,7 @@ def main() -> int:
     sz_periods = derive_periods_from_sz_feed(sz_rows)
     print(f"   {len(sz_rows)} 行变更 → {len(sz_periods)} 个 ST 区间")
 
-    store = MarketDataStore(args.db)
+    store = MarketDataStore(args.db, read_only=False)
     td_sorted = sorted(store.trading_dates())
 
     def next_td(d: date) -> date:

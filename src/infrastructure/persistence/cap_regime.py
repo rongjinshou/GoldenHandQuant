@@ -76,30 +76,28 @@ def migrate_market_cap(con, ts_db_path: str, *, max_gap_days: int = 16) -> dict:
         backup_col="market_cap_qmt", scale=10000.0, max_gap_days=max_gap_days)
 
 
-def sync_latest_market_cap(
-    con,
+def fetch_recent_bar_dates(con, *, max_back_days: int = 4) -> list:
+    """读取最近 max_back_days 个交易日（供市值同步无锁阶段使用）。"""
+    days = [
+        r[0]
+        for r in con.execute(
+            "SELECT DISTINCT date FROM bars ORDER BY date DESC LIMIT ?",
+            [int(max_back_days)],
+        ).fetchall()
+    ]
+    if not days:
+        raise RuntimeError("bars 为空, 无法确定最新交易日")
+    return days
+
+
+def resolve_market_cap_payload(
+    days: list,
     *,
     fetch_primary,
     fetch_fallback,
     fetch_tertiary=None,
-    max_back_days: int = 4,
-) -> dict:
-    """把最近可得交易日的 market_cap 覆写为时点总市值(设计 DD-3 + 0713 彩排修订)。
-
-    fetch_primary(day: str YYYYMMDD) -> dict[symbol, 元] | None   (tushare daily_basic)
-    fetch_fallback() -> dict[symbol, 元] | None                    (akshare spot, 盘后≈收盘)
-    fetch_tertiary() -> dict[symbol, 元] | None                    (sina spot, 盘后≈收盘)
-
-    盘中语义(0713 彩排实证): tushare 当日数据盘后才发布 → 从 bars 最新日起向前回退
-    (≤max_back_days 个交易日)找最近有数据的一天——决策消费的本就是 as-of T-1 行,
-    昨日覆写即达目的; 当日行留待盘后/次晨链自然覆盖。
-    双源皆败 raise RuntimeError —— 口径漂移必须显性; market_cap_qmt 不动。
-    """
-    days = [r[0] for r in con.execute(
-        "SELECT DISTINCT date FROM bars ORDER BY date DESC LIMIT ?",
-        [int(max_back_days)]).fetchall()]
-    if not days:
-        raise RuntimeError("bars 为空, 无法确定最新交易日")
+) -> tuple[object, dict[str, float], str]:
+    """不持有数据库连接地按优先级拉取总市值快照。"""
     day = caps = None
     source = "tushare"
     for candidate in days:
@@ -119,11 +117,41 @@ def sync_latest_market_cap(
         raise RuntimeError(
             f"{days[0]} 市值同步全部来源不可用"
             f"(tushare 近{len(days)}日无数据+akshare/sina 失败), "
-            "拒绝静默回退 QMT 口径")
+            "拒绝静默回退 QMT 口径"
+        )
+    return day, caps, source
+
+
+def apply_market_cap_update(con, day, caps: dict[str, float]) -> int:
+    """毫秒级写事务覆写指定交易日 market_cap（不动 market_cap_qmt）。"""
     con.execute("CREATE OR REPLACE TEMP TABLE _caps (symbol VARCHAR, mv DOUBLE)")
     con.executemany("INSERT INTO _caps VALUES (?, ?)", list(caps.items()))
-    updated = _changed(con.execute(
-        """UPDATE fundamental_snapshots AS f SET market_cap = c.mv
-           FROM _caps c WHERE c.symbol = f.symbol AND f.date = ?""", [day]))
+    updated = _changed(
+        con.execute(
+            """UPDATE fundamental_snapshots AS f SET market_cap = c.mv
+               FROM _caps c WHERE c.symbol = f.symbol AND f.date = ?""",
+            [day],
+        )
+    )
     con.execute("DROP TABLE _caps")
+    return updated
+
+
+def sync_latest_market_cap(
+    con,
+    *,
+    fetch_primary,
+    fetch_fallback,
+    fetch_tertiary=None,
+    max_back_days: int = 4,
+) -> dict:
+    """把最近可得交易日的 market_cap 覆写为时点总市值(设计 DD-3 + 0713 彩排修订)。"""
+    days = fetch_recent_bar_dates(con, max_back_days=max_back_days)
+    day, caps, source = resolve_market_cap_payload(
+        days,
+        fetch_primary=fetch_primary,
+        fetch_fallback=fetch_fallback,
+        fetch_tertiary=fetch_tertiary,
+    )
+    updated = apply_market_cap_update(con, day, caps)
     return {"day": day.isoformat(), "updated": updated, "source": source}

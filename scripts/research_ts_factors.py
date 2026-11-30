@@ -97,8 +97,10 @@ def _build_panel(store: MarketDataStore) -> FactorPanel:
 
 
 def main() -> int:
-    store = MarketDataStore("data/market.duckdb")
-    panel = _build_panel(store)
+    from src.infrastructure.persistence.research_store import ResearchStore
+
+    with MarketDataStore("data/market.duckdb", read_only=True) as store:
+        panel = _build_panel(store)
     runner, vneu = VectorizedRunner(), VectorizedNeutralizer()
     is_panel, oos_panel = panel.slice_is(SPLIT), panel.slice_oos(SPLIT)
 
@@ -151,7 +153,8 @@ def main() -> int:
                   "cost_rate": 0.003, "feature_version": FEATURE_VERSION,
                   "source": "tushare-research(moneyflow/daily_basic/top_list)",
                   "discipline": "假设先行/一轮一榜/OOS定夺(设计 0712-ts-factor-mining)"}
-    store.insert_verdicts(run_id, run_params, rows)
+    with ResearchStore() as rstore:
+        rstore.insert_verdicts(run_id, run_params, rows)
     print(f"\nVerdicts persisted (run_id={run_id})", flush=True)
     return 0
 

@@ -1,10 +1,13 @@
-"""store_backtest_reports 可复现元数据测试（2026-07-10 六西格玛体检 C2）。"""
+"""store_backtest_reports 可复现元数据测试（C2 + 1130-storage-split）。"""
 
 import json
 from datetime import datetime
 
 from src.domain.backtest.entities.backtest_report import BacktestReport
+from src.domain.market.value_objects.bar import Bar
+from src.domain.market.value_objects.timeframe import Timeframe
 from src.infrastructure.persistence.market_data_store import MarketDataStore
+from src.infrastructure.persistence.research_store import ResearchStore
 from src.interfaces.cli.run_backtest import store_backtest_reports
 
 
@@ -20,45 +23,51 @@ def _report() -> BacktestReport:
 
 class TestReproducibilityMetadata:
     def test_params_enriched_with_repro_block(self, tmp_path, monkeypatch):
-        """confirmed-gap(2026-07-10 六西格玛体检 C2): backtest_runs 无 git_sha/
-        数据指纹/特征版本/宇宙口径 —— 同参不同代码或数据版本的两次跑不可区分,
-        结论无法审计。入库漏斗统一注入 repro 块。"""
-        db = str(tmp_path / "m.duckdb")
-        monkeypatch.setenv("GHQ_MARKET_DB", db)
+        market_db = str(tmp_path / "m.duckdb")
+        research_db = str(tmp_path / "r.db")
+        with MarketDataStore(market_db, read_only=False) as ms:
+            ms.upsert_bars([
+                Bar(
+                    symbol="000001.SZ",
+                    timeframe=Timeframe.DAY_1,
+                    timestamp=datetime(2024, 1, 2),
+                    open=10.0, high=10.5, low=9.8, close=10.2,
+                    volume=1000.0, prev_close=10.0,
+                )
+            ], "qmt")
+
+        monkeypatch.setenv("GHQ_MARKET_DB", market_db)
+        monkeypatch.setenv("GHQ_RESEARCH_DB", research_db)
         monkeypatch.delenv("GHQ_NO_STORE", raising=False)
 
         store_backtest_reports([_report()], params={"source": "unit-test"})
 
-        store = MarketDataStore(db, read_only=True)
-        try:
+        with ResearchStore(research_db, read_only=True) as store:
             runs = store.load_backtest_runs()
-        finally:
-            store.close()
         assert len(runs) == 1
         raw = runs[0]["strategies"][0]["params"]
         params = json.loads(raw) if isinstance(raw, str) else raw
         repro = params["repro"]
         assert repro["feature_version"] >= 1
-        assert "git_sha" in repro           # 无 git 环境时为 "unknown", 键必须在
+        assert "git_sha" in repro
         assert "git_dirty" in repro
-        assert "bars_rows" in repro          # 数据指纹: 行数 + 最新日期
-        assert "bars_max_date" in repro
-        assert params["survivorship"] == "unspecified"  # 调用方没标 → 显式可见
-        assert params["source"] == "unit-test"          # 原有 params 不受影响
+        assert repro["bars_rows"] == 1
+        assert repro["bars_max_date"] == "2024-01-02"
+        assert params["survivorship"] == "unspecified"
+        assert params["source"] == "unit-test"
 
-    def test_caller_survivorship_is_kept(self, tmp_path, monkeypatch):
-        db = str(tmp_path / "m.duckdb")
-        monkeypatch.setenv("GHQ_MARKET_DB", db)
+    def test_caller_survivorship_is_kept_when_market_db_absent(self, tmp_path, monkeypatch):
+        research_db = str(tmp_path / "r.db")
+        monkeypatch.setenv("GHQ_MARKET_DB", str(tmp_path / "absent.duckdb"))
+        monkeypatch.setenv("GHQ_RESEARCH_DB", research_db)
         monkeypatch.delenv("GHQ_NO_STORE", raising=False)
 
         store_backtest_reports(
             [_report()], params={"survivorship": "qmt+akshare(含退市)"})
 
-        store = MarketDataStore(db, read_only=True)
-        try:
+        with ResearchStore(research_db, read_only=True) as store:
             runs = store.load_backtest_runs()
-        finally:
-            store.close()
         raw = runs[0]["strategies"][0]["params"]
         params = json.loads(raw) if isinstance(raw, str) else raw
         assert params["survivorship"] == "qmt+akshare(含退市)"
+        assert params["repro"]["bars_rows"] is None

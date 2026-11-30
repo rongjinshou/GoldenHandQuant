@@ -143,3 +143,67 @@ class TestWorkerResilience:
                          argv=_py("print('中文日志')"))
         assert _wait(lambda: job.status is JobStatus.SUCCEEDED, timeout=15.0)
         assert any("中文日志" in line for line in job.log_tail)
+
+
+class TestJobPersistence:
+    def test_restart_restores_finished_jobs_and_disk_log_tail(self, tmp_path: Path) -> None:
+        from src.infrastructure.persistence.research_store import ResearchStore
+
+        db_path = tmp_path / "research.db"
+        log_dir = tmp_path / "logs"
+
+        store1 = ResearchStore(db_path)
+        mgr1 = JobManager(log_dir=log_dir, store=store1)
+        j = mgr1.submit(job_type="backtest", params={"s": "dual_ma"},
+                        argv=_py("print('line-1'); print('line-2')"))
+        assert _wait(lambda: j.status is JobStatus.SUCCEEDED)
+        store1.close()
+
+        store2 = ResearchStore(db_path)
+        try:
+            mgr2 = JobManager(log_dir=log_dir, store=store2)
+            restored = mgr2.get(j.job_id)
+            assert restored is not None
+            assert restored.status is JobStatus.SUCCEEDED
+            assert restored.return_code == 0
+            assert restored.to_dict(tail=5)["log_tail"] == ["line-1", "line-2"]
+        finally:
+            store2.close()
+
+    def test_restart_converges_orphaned_running_and_queued_jobs_to_failed(
+        self, tmp_path: Path
+    ) -> None:
+        from src.infrastructure.persistence.research_store import ResearchStore
+
+        db_path = tmp_path / "research.db"
+        log_dir = tmp_path / "logs"
+        log_dir.mkdir()
+        orphan_log = log_dir / "orphan1.log"
+        orphan_log.write_text("$ python -m quant\nstep-a\n", encoding="utf-8")
+
+        with ResearchStore(db_path) as seed_store:
+            seed_store.save_job({
+                "job_id": "orphan1",
+                "job_type": "factor_test",
+                "params": {"factors": "P0"},
+                "argv": ["python", "-m", "quant"],
+                "log_path": str(orphan_log),
+                "status": "running",
+                "created_at": "2026-11-30T10:00:00",
+                "started_at": "2026-11-30T10:00:01",
+                "finished_at": None,
+                "return_code": None,
+                "cancel_requested": False,
+            })
+
+        with ResearchStore(db_path) as store2:
+            mgr = JobManager(log_dir=log_dir, store=store2)
+            assert mgr.has_active() is False
+            job = mgr.get("orphan1")
+            assert job is not None
+            assert job.status is JobStatus.FAILED
+            assert job.return_code == -1
+            assert job.finished_at is not None
+            persisted = store2.load_jobs()[0]
+            assert persisted["status"] == "failed"
+            assert persisted["return_code"] == -1

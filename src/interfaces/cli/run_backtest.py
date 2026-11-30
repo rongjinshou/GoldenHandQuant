@@ -235,41 +235,47 @@ def _reproducibility_metadata() -> dict:
     return meta
 
 
-def _data_fingerprint(store) -> dict:
-    """数据版本指纹: bars 行数+最新日, 区分「同参不同数据版本」的两次跑。"""
+def _data_fingerprint(market_db_path: str) -> dict:
+    """数据版本指纹: 只读探测 bars 行数+最新日, 缺失或锁占用时降级为 None。"""
+    from pathlib import Path
+
+    if not Path(market_db_path).exists():
+        return {"bars_rows": None, "bars_max_date": None}
     try:
-        rows, max_date = store._conn.execute(  # noqa: SLF001 — 同为持久层协作
-            "SELECT COUNT(*), MAX(date) FROM bars").fetchone()
+        from src.infrastructure.persistence.market_data_store import MarketDataStore
+
+        with MarketDataStore(market_db_path, read_only=True) as store:
+            rows, max_date = store._conn.execute(  # noqa: SLF001 — 同为持久层协作
+                "SELECT COUNT(*), MAX(date) FROM bars"
+            ).fetchone()
         return {"bars_rows": rows, "bars_max_date": str(max_date)}
     except Exception:
         return {"bars_rows": None, "bars_max_date": None}
 
 
 def store_backtest_reports(reports, *, params: dict) -> None:
-    """回测结果写入 market.duckdb backtest_runs (闭环 v1 DD-5)。失败不影响回测。
+    """回测结果写入 data/research.db backtest_runs (1130-storage-split)。失败不影响回测。
 
-    C2 可复现审计: 统一注入 repro 块(git_sha/数据指纹/特征版本)与 survivorship
-    宇宙口径(调用方未标注时显式记 unspecified, 让「没标」本身可见)。
+    C2 可复现审计: 统一注入 repro 块(git_sha/只读数据指纹/特征版本)与 survivorship
+    宇宙口径(调用方未标注时显式记 unspecified)。
     """
     if os.environ.get("GHQ_NO_STORE") == "1":
         return
     try:
         from src.infrastructure.persistence.backtest_run_mapper import build_backtest_run_row
-        from src.infrastructure.persistence.market_data_store import MarketDataStore
+        from src.infrastructure.persistence.research_store import ResearchStore
 
         run_id = f"{datetime.now():%Y%m%d-%H%M%S}"
-        store = MarketDataStore(os.environ.get("GHQ_MARKET_DB", "data/market.duckdb"))
-        try:
-            full_params = {
-                "survivorship": "unspecified",
-                **params,
-                "repro": {**_reproducibility_metadata(), **_data_fingerprint(store)},
-            }
-            rows = [build_backtest_run_row(r, run_id=run_id, params=full_params)
-                    for r in reports]
-            store.insert_backtest_runs(rows)
-        finally:
-            store.close()
+        market_db = os.environ.get("GHQ_MARKET_DB", "data/market.duckdb")
+        full_params = {
+            "survivorship": "unspecified",
+            **params,
+            "repro": {**_reproducibility_metadata(), **_data_fingerprint(market_db)},
+        }
+        rows = [build_backtest_run_row(r, run_id=run_id, params=full_params)
+                for r in reports]
+        with ResearchStore() as research_store:
+            research_store.insert_backtest_runs(rows)
         print(f"结果已入库: backtest_runs run_id={run_id} ({len(rows)} 策略)")
     except Exception as e:
         print(f"⚠ 回测结果入库失败 (不影响回测本身): {e}")

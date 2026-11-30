@@ -23,9 +23,11 @@ from pathlib import Path
 
 sys.path.insert(0, os.getcwd())
 
-from src.infrastructure.persistence.market_data_store import MarketDataStore  # noqa: E402
+from src.infrastructure.persistence.research_store import (  # noqa: E402
+    ResearchStore,
+    resolve_research_db_path,
+)
 
-DB_PATH = "data/market.duckdb"
 BACKUP_DIR = Path("data/backups")
 
 
@@ -63,19 +65,20 @@ def main() -> int:
     parser.add_argument("--before", help="删除 created_at 早于此日期(YYYY-MM-DD)的轮次")
     parser.add_argument("--ids", help="精确指定要删除的 run_id, 逗号分隔")
     parser.add_argument("--keep", default="", help="即使命中选择器也保留的 run_id, 逗号分隔")
+    parser.add_argument("--db", default=None, help="实验结果库路径（默认 data/research.db）")
     parser.add_argument("--yes", action="store_true", help="执行删除(默认只预览)")
     args = parser.parse_args()
 
     ids = set(args.ids.split(",")) if args.ids else None
     keep = {k for k in args.keep.split(",") if k}
+    db_path = resolve_research_db_path(args.db)
+    if not Path(db_path).exists():
+        print(f"实验库不存在 ({db_path}), 无需清理。")
+        return 0
 
-    # 列表阶段一律只读连接(纯查看不该抢写锁); --yes 时删除阶段单独开写连接
-    store = MarketDataStore(DB_PATH, read_only=True)
-    try:
+    with ResearchStore(db_path, read_only=True) as store:
         all_backtests = store.load_backtest_runs(limit=10_000)
         all_verdicts = store.load_verdict_runs()
-    finally:
-        store.close()
 
     sel_bt = select_runs(all_backtests, args.before, ids, keep)
     sel_vd = select_runs(all_verdicts, args.before, ids, keep)
@@ -98,14 +101,11 @@ def main() -> int:
     backup_path = backup(sel_bt, sel_vd)
     print(f"已备份至 {backup_path}")
 
-    store = MarketDataStore(DB_PATH, read_only=False)
-    try:
+    with ResearchStore(db_path, read_only=False) as store:
         for r in sel_bt:
             store.delete_backtest_run(r["run_id"])
         for r in sel_vd:
             store.delete_verdict_run(r["run_id"])
-    finally:
-        store.close()
     print(f"已删除 回测 {len(sel_bt)} 轮 / 判决 {len(sel_vd)} 轮。")
     return 0
 

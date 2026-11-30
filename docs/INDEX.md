@@ -2,7 +2,7 @@
 
 # GoldenHandQuant 专题文档索引
 
-> Catalog reviewed: 2026-09-13 · 专题 41 个 · 修改 `docs/catalog.yaml` 后重新生成。
+> Catalog reviewed: 2026-11-30 · 专题 42 个 · 修改 `docs/catalog.yaml` 后重新生成。
 
 ## 状态汇总
 
@@ -11,7 +11,7 @@
 | active | 3 |
 | accepted | 0 |
 | draft | 0 |
-| implemented | 31 |
+| implemented | 32 |
 | superseded | 4 |
 | archived | 3 |
 
@@ -58,6 +58,7 @@
 | `0724-factor-asof` | [入口](feat/0724-factor-asof/2026-07-24-factor-asof-spec.md) | decision-record | C1-b 已按严格 as-of T-1 核销；标准 P0 重判无 PASS/FAIL 翻转。 |
 | `0913-offline-verification` | [入口](feat/0913-offline-verification/2026-09-13-offline-verification-design.md) | decision-record | 完整离线工程验收已恢复，1556 后端及 715 前端测试两次通过；默认生产数据门禁仍因过期失败。 |
 | `0913-runner-asof-guard` | [入口](feat/0913-runner-asof-guard/2026-09-13-runner-asof-guard-design.md) | decision-record | 缺历史基本面拒绝决策已修复；专项及后续全量验收通过，旧成绩影响仍待 ASOF-1 审计。 |
+| `1130-storage-split` | [入口](feat/1130-storage-split/2026-11-30-storage-split-design.md) | decision-record | 已拆分只读行情库 market.duckdb 与 SQLite WAL 实验库 research.db（含任务持久化），存量 60 行迁移对账通过，根治 503 锁冲突。 |
 
 ## 已被替代
 

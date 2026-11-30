@@ -40,10 +40,17 @@ def run_factor_test(args: argparse.Namespace) -> None:
               "强烈建议加 --split 用样本外定夺。")
     print()
 
-    # 2. 组装数据服务（store + fetchers）与全市场股票池
+    # 2. 组装数据服务（默认只读 market.duckdb + ResearchStore；--refresh 才开写锁补缺口）
     from src.interfaces.cli.commands._data_wiring import build_data_wiring, resolve_universe
 
-    wiring = build_data_wiring(config_path)
+    use_store = not getattr(args, "no_store", False)
+    refresh = bool(getattr(args, "refresh", False))
+    wiring = build_data_wiring(
+        config_path,
+        force_online=refresh or not use_store,
+        write_market=refresh and use_store,
+        include_research_store=True,
+    )
     symbols = resolve_universe(wiring)
 
     # 3. 截面因子测试需要足够宽的股票池
@@ -54,7 +61,6 @@ def run_factor_test(args: argparse.Namespace) -> None:
     # 4. 创建服务并执行（默认 DB 快路径; --no-store 回退旧内存路径）
     from src.application.factor_test_app import FactorTestAppService
 
-    use_store = not getattr(args, "no_store", False)
     if not use_store:
         print("(--no-store: 使用旧内存管道)")
     service = FactorTestAppService(
@@ -80,6 +86,10 @@ def run_factor_test(args: argparse.Namespace) -> None:
     except Exception as e:
         print(f"Error preparing data: {e}")
         return
+    finally:
+        close_fn = getattr(wiring.store, "close", None)
+        if callable(close_fn):
+            close_fn()
 
     print(f"  → {n_dates} trading days, avg {avg} stocks/day")
 
@@ -199,8 +209,13 @@ def run_factor_test(args: argparse.Namespace) -> None:
         "feature_version": FEATURE_VERSION, "universe_count": len(symbols),
         "store_path": "memory" if not use_store else "db",
     }
+    verdict_sink = wiring.research_store if wiring.research_store is not None else wiring.store
     try:
-        wiring.store.insert_verdicts(run_id, run_params, verdict_rows)
+        verdict_sink.insert_verdicts(run_id, run_params, verdict_rows)  # type: ignore[union-attr]
         print(f"Verdicts persisted to factor_verdicts (run_id={run_id})")
     except Exception as e:
         print(f"Warning: 判决入库失败 ({e}); JSON/终端输出不受影响。")
+    finally:
+        close_rs = getattr(wiring.research_store, "close", None)
+        if callable(close_rs):
+            close_rs()

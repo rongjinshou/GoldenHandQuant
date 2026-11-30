@@ -297,21 +297,39 @@ class MarketDataAppService:
         returns_by_date = _compute_forward_returns(prices_by_date)
         return snapshots_by_date, returns_by_date, prices_by_date
 
+    def _warn_unfulfilled_if_readonly(
+        self, symbols: list[str], start_date: str, end_date: str
+    ) -> None:
+        missing = sum(
+            1
+            for s in symbols
+            if self._store.missing_ranges(self._source, self._feature_table, s, start_date, end_date)
+        )
+        if missing:
+            logger.warning(
+                "只读行情库检测到 %d/%d 只标的在 %s~%s 存在未履约特征区间；"
+                "如需补数请先执行 quant data refresh 或传 --refresh",
+                missing, len(symbols), start_date, end_date,
+            )
+
     def load_panel(
         self, symbols: list[str], start_date: str, end_date: str
     ) -> FactorPanel:
-        """ensure 三连 + 列式装载（向量化路径入口，不物化 StockSnapshot）。
+        """列式装载（向量化路径入口，不物化 StockSnapshot）。
 
-        与 load_cross_sections 同数据源(load_feature_join_df), 但拼成一张列式
-        DataFrame 包进 FactorPanel, 供向量化引擎直接 groupby 运算。
+        当底层 store 为只读模式（factor-test 默认）时仅检查缺口并直接读取面板，
+        全程零写操作；仅当 store 显式处于写模式（--refresh / 内存单测）时先执行 ensure 三连。
         """
         import pandas as pd
 
-        refreshed = self.ensure_bars(symbols, start_date, end_date)
-        self.ensure_fundamentals(start_date, end_date)
-        recomputed = self.ensure_features(symbols, start_date, end_date, refreshed)
-        if refreshed or recomputed:
-            print(f"  [market-data] bars 刷新 {len(refreshed)} 只, 特征重算 {recomputed} 只")
+        if getattr(self._store, "read_only", False):
+            self._warn_unfulfilled_if_readonly(symbols, start_date, end_date)
+        else:
+            refreshed = self.ensure_bars(symbols, start_date, end_date)
+            self.ensure_fundamentals(start_date, end_date)
+            recomputed = self.ensure_features(symbols, start_date, end_date, refreshed)
+            if refreshed or recomputed:
+                print(f"  [market-data] bars 刷新 {len(refreshed)} 只, 特征重算 {recomputed} 只")
 
         frames: list[pd.DataFrame] = []
         for i in range(0, len(symbols), _SYMBOL_CHUNK):
@@ -333,10 +351,13 @@ class MarketDataAppService:
         dict[str, dict[str, float]],
         dict[str, dict[str, float]],
     ]:
-        """ensure 三连 + 装载（factor-test 的 DB 快路径入口）。"""
-        refreshed = self.ensure_bars(symbols, start_date, end_date)
-        self.ensure_fundamentals(start_date, end_date)
-        recomputed = self.ensure_features(symbols, start_date, end_date, refreshed)
-        if refreshed or recomputed:
-            print(f"  [market-data] bars 刷新 {len(refreshed)} 只, 特征重算 {recomputed} 只")
+        """装载截面（对象路径 DB 入口；store 只读时不触发 ensure 写库）。"""
+        if getattr(self._store, "read_only", False):
+            self._warn_unfulfilled_if_readonly(symbols, start_date, end_date)
+        else:
+            refreshed = self.ensure_bars(symbols, start_date, end_date)
+            self.ensure_fundamentals(start_date, end_date)
+            recomputed = self.ensure_features(symbols, start_date, end_date, refreshed)
+            if refreshed or recomputed:
+                print(f"  [market-data] bars 刷新 {len(refreshed)} 只, 特征重算 {recomputed} 只")
         return self.load_cross_sections(symbols, start_date, end_date)

@@ -1,13 +1,15 @@
-"""DuckDB 市场数据仓储 — instruments/bars/基本面/截面特征/履约元数据。
+"""DuckDB 市场数据仓储 — instruments/bars/基本面/截面特征/履约元数据/日历/ST。
 
-与交易事务库（SQLite, database.py）分离：本库为列存分析负载（全表扫描 +
-零拷贝进 pandas）。设计文档:
-docs/feat/0611-market-data-store/2026-06-11-market-data-store-design.md
+与实验结果库（SQLite WAL, research_store.py）及交易事务库（SQLite WAL, trading_store.py）
+物理分离：本库专职列存分析负载（全表扫描 + 零拷贝进 pandas），文件库默认以 read_only=True
+打开，仅显式数据维护 ETL 传 read_only=False。
+设计文档:
+- docs/feat/0611-market-data-store/2026-06-11-market-data-store-design.md
+- docs/feat/1130-storage-split/2026-11-30-storage-split-design.md
 """
 
 from __future__ import annotations
 
-import json
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
@@ -64,33 +66,6 @@ _DDL_STATEMENTS = (
         updated_at TIMESTAMP NOT NULL,
         PRIMARY KEY (source, table_name, symbol)
     )""",
-    """CREATE TABLE IF NOT EXISTS factor_verdicts (
-        run_id     VARCHAR NOT NULL,
-        created_at TIMESTAMP NOT NULL,
-        factor_id  VARCHAR NOT NULL,
-        factor_name VARCHAR, expression VARCHAR,
-        ic_mean DOUBLE, ir DOUBLE, ic_positive_rate DOUBLE,
-        monotonicity_score DOUBLE, long_short_return DOUBLE,
-        score DOUBLE, grade VARCHAR,
-        oos_ic_mean DOUBLE, oos_ir DOUBLE, oos_long_short_return DOUBLE,
-        top_excess_return DOUBLE, oos_top_excess_return DOUBLE,
-        excess_ir DOUBLE, excess_positive_rate DOUBLE, objective VARCHAR,
-        passed BOOLEAN,
-        reasons VARCHAR,
-        params  VARCHAR,
-        PRIMARY KEY (run_id, factor_id)
-    )""",
-    """CREATE TABLE IF NOT EXISTS backtest_runs (
-        run_id VARCHAR NOT NULL, created_at TIMESTAMP NOT NULL,
-        strategy VARCHAR NOT NULL,
-        start_date DATE, end_date DATE, initial_capital DOUBLE,
-        params VARCHAR,
-        total_return DOUBLE, annualized_return DOUBLE, max_drawdown DOUBLE,
-        sharpe_ratio DOUBLE, sortino_ratio DOUBLE, calmar_ratio DOUBLE,
-        win_rate DOUBLE, trade_count INTEGER, turnover_rate DOUBLE,
-        equity_curve VARCHAR, trades VARCHAR,
-        PRIMARY KEY (run_id, strategy)
-    )""",
     """CREATE TABLE IF NOT EXISTS trade_calendar (
         cal_date    DATE    NOT NULL PRIMARY KEY,
         is_open     BOOLEAN NOT NULL,
@@ -109,19 +84,6 @@ _DDL_STATEMENTS = (
     )""",
 )
 
-_BACKTEST_COLS = (
-    "strategy", "start_date", "end_date", "initial_capital", "params",
-    "total_return", "annualized_return", "max_drawdown", "sharpe_ratio",
-    "sortino_ratio", "calmar_ratio", "win_rate", "trade_count",
-    "turnover_rate", "equity_curve", "trades",
-)
-
-_VERDICT_NUMERIC_COLS = (
-    "ic_mean", "ir", "ic_positive_rate", "monotonicity_score", "long_short_return",
-    "score", "oos_ic_mean", "oos_ir", "oos_long_short_return",
-    "top_excess_return", "oos_top_excess_return", "excess_ir", "excess_positive_rate",
-)
-
 _FUND_COLS = (
     "name", "list_date", "market_cap", "roe_ttm", "ocf_ttm",
     "pe_ratio", "pb_ratio", "earnings_growth", "revenue_growth",
@@ -137,41 +99,39 @@ def _day_shift(date_str: str, days: int) -> str:
 class MarketDataStore:
     """市场数据 DuckDB 仓储。日期参数/返回值统一 'YYYY-MM-DD' 字符串。
 
-    read_only=True 用于 dashboard 等只读消费方: 不执行 DDL、可与写进程
-    （factor-test / data refresh）并存而不抢写锁。
+    文件库默认 read_only=True（防研究/脚本误拿排他写锁）；仅数据维护 ETL 显式传
+    read_only=False。内存库 ':memory:' 自动使用可写模式。
     """
 
-    def __init__(self, db_path: str = "data/market.duckdb", read_only: bool = False) -> None:
-        if db_path != ":memory:" and not read_only:
+    def __init__(
+        self,
+        db_path: str = "data/market.duckdb",
+        read_only: bool | None = None,
+    ) -> None:
+        if db_path == ":memory:":
+            effective_ro = False
+        elif read_only is None:
+            effective_ro = True
+        else:
+            effective_ro = bool(read_only)
+
+        self._read_only = effective_ro
+        if db_path != ":memory:" and not effective_ro:
             Path(db_path).parent.mkdir(parents=True, exist_ok=True)
-        self._conn = duckdb.connect(db_path, read_only=read_only)
-        if not read_only:
+        self._conn = duckdb.connect(db_path, read_only=effective_ro)
+        if not effective_ro:
             for stmt in _DDL_STATEMENTS:
                 self._conn.execute(stmt)
-            self._migrate_verdict_columns()
-            self._migrate_backtest_columns()
 
-    def _migrate_verdict_columns(self) -> None:
-        """存量 factor_verdicts 表幂等加 long-only 记分牌列 (CREATE IF NOT EXISTS 不会加列)。"""
-        cols = {
-            "top_excess_return": "DOUBLE", "oos_top_excess_return": "DOUBLE",
-            "excess_ir": "DOUBLE", "excess_positive_rate": "DOUBLE",
-            "objective": "VARCHAR",
-        }
-        for col, typ in cols.items():
-            self._conn.execute(
-                f"ALTER TABLE factor_verdicts ADD COLUMN IF NOT EXISTS {col} {typ}"
-            )
-        # 存量 run 回填 objective=long_short (历史判决均为多空记分牌)
-        self._conn.execute(
-            "UPDATE factor_verdicts SET objective='long_short' WHERE objective IS NULL"
-        )
+    @property
+    def read_only(self) -> bool:
+        return self._read_only
 
-    def _migrate_backtest_columns(self) -> None:
-        """存量 backtest_runs 幂等加 trades 列 (v3 回测可视: 买卖事件留痕)。"""
-        self._conn.execute(
-            "ALTER TABLE backtest_runs ADD COLUMN IF NOT EXISTS trades VARCHAR"
-        )
+    def __enter__(self) -> MarketDataStore:
+        return self
+
+    def __exit__(self, exc_type, exc, tb) -> None:
+        self.close()
 
     def close(self) -> None:
         self._conn.close()
@@ -471,137 +431,6 @@ class MarketDataStore:
                VALUES (?, ?, ?, CAST(? AS DATE), CAST(? AS DATE), ?)""",
             [source, table_name, symbol, start_date, end_date, datetime.now()],
         )
-
-    # ------------------------------------------------------------------ #
-    # factor_verdicts（判决留痕）
-    # ------------------------------------------------------------------ #
-
-    def insert_verdicts(self, run_id: str, params: dict, rows: list[dict]) -> None:
-        """一次 factor-test run 的判决批量入库（同 run 重写幂等）。"""
-        if not rows:
-            return
-        created_at = datetime.now()
-        params_json = json.dumps(params, ensure_ascii=False)
-        for r in rows:
-            self._conn.execute(
-                f"""INSERT OR REPLACE INTO factor_verdicts
-                    (run_id, created_at, factor_id, factor_name, expression,
-                     {", ".join(_VERDICT_NUMERIC_COLS)}, grade, passed, reasons,
-                     objective, params)
-                    VALUES (?, ?, ?, ?, ?, {", ".join("?" for _ in _VERDICT_NUMERIC_COLS)},
-                            ?, ?, ?, ?, ?)""",
-                [
-                    run_id, created_at, r["factor_id"],
-                    r.get("factor_name"), r.get("expression"),
-                    *[r.get(c) for c in _VERDICT_NUMERIC_COLS],
-                    r.get("grade"), r.get("passed"),
-                    json.dumps(r.get("reasons", []), ensure_ascii=False),
-                    r.get("objective", "long_short"),
-                    params_json,
-                ],
-            )
-
-    def delete_verdict_run(self, run_id: str) -> int:
-        """删除整轮判决(该 run_id 下全部因子行)。返回删除行数。"""
-        count = self._conn.execute(
-            "SELECT COUNT(*) FROM factor_verdicts WHERE run_id = ?", [run_id]
-        ).fetchone()[0]
-        if count:
-            self._conn.execute("DELETE FROM factor_verdicts WHERE run_id = ?", [run_id])
-        return count
-
-    def load_verdict_runs(self) -> list[dict]:
-        """全部判决按 run 分组，created_at 倒序。"""
-        rows = self._conn.execute(
-            f"""SELECT run_id, created_at, factor_id, factor_name, expression,
-                       {", ".join(_VERDICT_NUMERIC_COLS)}, grade, passed, reasons,
-                       objective, params
-                FROM factor_verdicts
-                ORDER BY created_at DESC, factor_id"""
-        ).fetchall()
-        runs: dict[str, dict] = {}
-        for row in rows:
-            run_id = row[0]
-            if run_id not in runs:
-                runs[run_id] = {
-                    "run_id": run_id,
-                    "created_at": str(row[1]),
-                    "params": json.loads(row[-1]) if row[-1] else {},
-                    "factors": [],
-                }
-            n = len(_VERDICT_NUMERIC_COLS)
-            factor = {
-                "factor_id": row[2], "factor_name": row[3], "expression": row[4],
-                **dict(zip(_VERDICT_NUMERIC_COLS, row[5:5 + n], strict=True)),
-                "grade": row[5 + n],
-                "passed": row[6 + n],
-                "reasons": json.loads(row[7 + n] or "[]"),
-                "objective": row[8 + n],
-            }
-            runs[run_id]["factors"].append(factor)
-        return list(runs.values())
-
-    # ------------------------------------------------------------------ #
-    # backtest_runs（回测结果留痕, 闭环 v1 DD-5）
-    # ------------------------------------------------------------------ #
-
-    def insert_backtest_runs(self, rows: list[dict]) -> None:
-        """一次回测(可多策略)的结果入库, 同 (run_id, strategy) 重写幂等。"""
-        if not rows:
-            return
-        created_at = datetime.now()
-        for r in rows:
-            self._conn.execute(
-                f"""INSERT OR REPLACE INTO backtest_runs
-                    (run_id, created_at, {", ".join(_BACKTEST_COLS)})
-                    VALUES (?, ?, {", ".join("?" for _ in _BACKTEST_COLS)})""",
-                [r["run_id"], created_at, *[r.get(c) for c in _BACKTEST_COLS]],
-            )
-
-    def delete_backtest_run(self, run_id: str) -> int:
-        """删除整轮回测(该 run_id 下全部策略行)。返回删除行数。"""
-        count = self._conn.execute(
-            "SELECT COUNT(*) FROM backtest_runs WHERE run_id = ?", [run_id]
-        ).fetchone()[0]
-        if count:
-            self._conn.execute("DELETE FROM backtest_runs WHERE run_id = ?", [run_id])
-        return count
-
-    def load_backtest_runs(self, limit: int = 100) -> list[dict]:
-        """按 run 分组, created_at 倒序。equity_curve/params 保持 JSON 字符串。
-
-        read_only 打开的旧库可能尚无 backtest_runs 表(DDL 只在写模式执行),
-        缺表按空结果处理而非报错; 后加的列(trades)按实际列集查询, 旧库缺列
-        时该字段回填 None (read_only 不能跑迁移, 不许因此 500)。
-        """
-        try:
-            present = {r[0] for r in self._conn.execute(
-                """SELECT column_name FROM information_schema.columns
-                   WHERE table_name = 'backtest_runs'""").fetchall()}
-            if not present:
-                return []
-            cols = [c for c in _BACKTEST_COLS if c in present]
-            rows = self._conn.execute(
-                f"""SELECT run_id, created_at, {", ".join(cols)}
-                    FROM backtest_runs ORDER BY created_at DESC, strategy LIMIT ?""",
-                [limit],
-            ).fetchall()
-        except duckdb.CatalogException:
-            return []
-        runs: dict[str, dict] = {}
-        for row in rows:
-            run_id = row[0]
-            if run_id not in runs:
-                runs[run_id] = {"run_id": run_id, "created_at": str(row[1]),
-                                "strategies": []}
-            strategy = dict(zip(cols, row[2:], strict=True))
-            for missing in set(_BACKTEST_COLS) - set(cols):
-                strategy[missing] = None
-            for col in ("start_date", "end_date"):
-                if strategy[col] is not None:
-                    strategy[col] = str(strategy[col])
-            runs[run_id]["strategies"].append(strategy)
-        return list(runs.values())
 
     # ------------------------------------------------------------------ #
     # 概览

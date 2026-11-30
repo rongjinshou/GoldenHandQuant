@@ -197,7 +197,7 @@ class TestCrossSourceChecks:
     def test_cap_check_pass_fail_skip(self, tmp_path):
         from src.infrastructure.persistence.data_quality import check_cap_cross_source
         from src.infrastructure.persistence.market_data_store import MarketDataStore
-        store = MarketDataStore(str(tmp_path / "m.duckdb"))
+        store = MarketDataStore(str(tmp_path / "m.duckdb"), read_only=False)
         self._mk_market(store._conn)
 
         ts_ok = tmp_path / "ts_ok.duckdb"
@@ -212,11 +212,12 @@ class TestCrossSourceChecks:
 
         r3 = check_cap_cross_source(store._conn, str(tmp_path / "absent.duckdb"), sample=20)
         assert r3.status == "SKIP"
+        store.close()
 
     def test_name_freshness_warn_and_pass(self, tmp_path):
         from src.infrastructure.persistence.data_quality import check_name_freshness
         from src.infrastructure.persistence.market_data_store import MarketDataStore
-        store = MarketDataStore(str(tmp_path / "m2.duckdb"))
+        store = MarketDataStore(str(tmp_path / "m2.duckdb"), read_only=False)
         self._mk_market(store._conn)
 
         ts_stale = tmp_path / "ts_stale.duckdb"
@@ -228,3 +229,4 @@ class TestCrossSourceChecks:
         self._mk_ts(ts_fresh, fresh_names=True)
         r2 = check_name_freshness(store._conn, str(ts_fresh), warn_threshold=5)
         assert r2.status == "PASS"
+        store.close()

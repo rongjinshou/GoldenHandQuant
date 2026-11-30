@@ -5,6 +5,7 @@
 
 | 日期 | 决策 | 理由（一句话） | 详情 |
 |---|---|---|---|
+| 2026-11-30 | 存储架构拆分为三库：只读行情底座 `market.duckdb` + 高频读写实验库 `research.db`（SQLite WAL）+ 交易账本 `trading.db`，并将 `factor-test` 默认改为纯只读 | 60 行实验元数据混装在 2.78GB 列存库中且 `factor-test` 隐式拿写锁导致驾驶舱 503；拆库+只读默认后研究并发零锁冲突且任务历史重启可恢复 | `docs/feat/1130-storage-split/`；存量 40 条判决 + 20 条回测无损迁移对账通过，`market.duckdb` 原字节未动 |
 | 2026-11-30 | 研发与运行收敛为纯 Windows 单一环境，WSL 正式退出研发链条；保留仓库外 Conda 环境，引入 Microsoft.Coreutils + PowerShell 7 + ripgrep | 消除双系统时钟/环境变量/依赖漂移与维护税，原生工具链已补齐跨平台命令兼容性且不污染工作区 | `AGENTS.md`、`docs/rules/testing.md`；移除 `run_gateway_tests_wsl.py` 与 `run_with_xtquant.sh`，Windows 网关测试改强制校验 |
 | 2026-09-13 | 离线工程与生产数据就绪分离；隔离 CLI wiring 和质量测试 ATTACH，新浪使用独立解析器 | 测试通过不能依赖本机生产数据；缺库/过期不能因跳过门禁而显示就绪 | `docs/feat/0913-offline-verification/`；1556 后端及 715 前端两次通过，默认数据门禁仍失败，生产三库 SHA256 未变 |
 | 2026-09-13 | 共享 runner 无历史基本面/原始截面为空时抛 DataHealthError，实盘落 fault；无可执行行情窗口保留预热；Builder 的遗留 None 契约不变 | 数据故障不得读取当日信息，也不得把空目标送入等权清仓；正常历史、alias 和合法退出保持可验收兼容 | `docs/feat/0913-runner-asof-guard/`；41 项专项、1524 项隔离回归通过；环境与 D7 阻塞明确披露，未改生产数据/配置 |

@@ -19,7 +19,11 @@ sys.path.insert(0, str(REPO))
 
 import duckdb  # noqa: E402
 
-from src.infrastructure.persistence.cap_regime import sync_latest_market_cap  # noqa: E402
+from src.infrastructure.persistence.cap_regime import (  # noqa: E402
+    apply_market_cap_update,
+    fetch_recent_bar_dates,
+    resolve_market_cap_payload,
+)
 
 _SINA_COUNT_URL = (
     "https://vip.stock.finance.sina.com.cn/quotes_service/api/json_v2.php/"
@@ -136,18 +140,41 @@ def _fetch_sina(
         return None
 
 
+def sync_market_cap_file(
+    db_path: str,
+    *,
+    fetch_primary=_fetch_tushare,
+    fetch_fallback=_fetch_akshare,
+    fetch_tertiary=_fetch_sina,
+) -> dict:
+    """分阶段同步：只读取最新交易日并释放连接 → 无锁网络拉取 → 极短写连接落库。"""
+    ro_con = duckdb.connect(db_path, read_only=True)
+    try:
+        days = fetch_recent_bar_dates(ro_con)
+    finally:
+        ro_con.close()
+
+    day, caps, source = resolve_market_cap_payload(
+        days,
+        fetch_primary=fetch_primary,
+        fetch_fallback=fetch_fallback,
+        fetch_tertiary=fetch_tertiary,
+    )
+
+    rw_con = duckdb.connect(db_path, read_only=False)
+    try:
+        updated = apply_market_cap_update(rw_con, day, caps)
+    finally:
+        rw_con.close()
+    return {"day": day.isoformat(), "updated": updated, "source": source}
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="日增量市值同步")
     parser.add_argument("--db", default="data/market.duckdb")
     args = parser.parse_args()
-    con = duckdb.connect(args.db)
     try:
-        result = sync_latest_market_cap(
-            con,
-            fetch_primary=_fetch_tushare,
-            fetch_fallback=_fetch_akshare,
-            fetch_tertiary=_fetch_sina,
-        )
+        result = sync_market_cap_file(args.db)
     except RuntimeError as exc:
         print(f"[sync-cap] ✗ {exc}")
         return 1

@@ -45,34 +45,31 @@
 回测入口统一经 `build_history_fetcher()`（`src/interfaces/cli/run_backtest.py`）
 按配置 `data.history_fetcher` 构建，三个回测 CLI 共用。
 
-## 3. 双库格局（职责分离，严禁混用）
+## 3. 三库格局（职责分离，严禁混用）
 
-| | `data/market.duckdb`（研究库） | `data/trading.db`（交易留痕） |
-|---|---|---|
-| 引擎 | DuckDB | SQLite (WAL) |
-| 表 | bars / fundamentals / features / factor_verdicts / backtest_runs | trading_cycles / execution_records / account_snapshots / position_snapshots / audit_logs |
-| 写入方 | data refresh / factor-test / 回测入库钩子 | 自动交易循环 / 受控下单 |
-| 访问类 | `MarketDataStore`（persistence/market_data_store.py） | `TradingStore` + `Database`（persistence/trading_store.py, database.py） |
+| | `data/market.duckdb`（行情特征底座） | `data/research.db`（投研实验与任务库） | `data/trading.db`（交易留痕账本） |
+|---|---|---|---|
+| 引擎 | DuckDB（列存） | SQLite (WAL) | SQLite (WAL) |
+| 表 | instruments / bars / fundamental_snapshots / stock_features / fetch_meta / trade_calendar / st_status_periods | factor_verdicts / backtest_runs / research_jobs / schema_migrations | trading_cycles / execution_records / account_snapshots / position_snapshots / breaker_states / signal_snapshots / audit_logs |
+| 写入方 | 仅显式数据维护 ETL（`quant data refresh`、`sync_*`、`backfill_*`、`repair_*`） | `factor-test` / 回测入库钩子 / 驾驶舱 `JobManager` 与删除端点 | 自动交易循环 / 受控下单 / 真实账户同步 |
+| 访问类 | `MarketDataStore`（默认 `read_only=True`） | `ResearchStore`（`persistence/research_store.py`） | `TradingStore` + `Database`（`persistence/trading_store.py`, `database.py`） |
 
-**DuckDB 约束（实测教训）**：
-- 单写者：refresh 写锁期间其他写连接/不同配置连接会失败。
-- 同进程互斥：`read_only` 连接与写连接**配置不同不能共存**——fetcher 用完即
-  `close()` 再开写连接（回测入库前必须释放数据源连接）。
-- 只读消费端（驾驶舱 API）对缺表场景必须容错（`except duckdb.CatalogException`
-  返回空，老库无新表不可 500）。
+**DuckDB 约束（1130-storage-split 收口）**：
+- 默认只读：`MarketDataStore(db_path)` 对文件路径默认 `read_only=True`，仅显式传 `read_only=False` 的 ETL 入口可申请写锁。
+- 研究只读化：`quant factor-test` 默认纯只读装载 `market.duckdb`（不隐式跑 `ensure_*`），结果写入 `research.db`；仅显式加 `--refresh` 时才在线补缺口并在计算前释放写锁。
+- 最小锁窗口：外部网络拉取（如 `sync_market_cap.py`）必须在无锁阶段完成，仅在最终 `UPDATE` 时开极短写连接。
 
-**SQLite 约束**：
-- 守护线程写库必须 `check_same_thread=False`；`PRAGMA journal_mode=WAL` +
-  `synchronous=NORMAL`。
-- 驾驶舱消费用 sqlite URI `mode=ro` 只读打开。
+**SQLite 约束（`research.db` 与 `trading.db` 共用）**：
+- 开启 `PRAGMA journal_mode=WAL` + `synchronous=NORMAL` + `busy_timeout=5000`，支持多读单写并发无锁。
+- 只读消费端用 sqlite URI `?mode=ro` 打开；两库物理隔离，研究侧清理或大 JSON 写入严禁触碰 `trading.db`。
 
 ## 4. 数据维护 CLI
 
 ```powershell
-# 行情库刷新（只刷缺口）与状态
+# 行情库刷新（只刷缺口，唯一常规写入口）与状态
 python -m src.interfaces.cli.quant data refresh --start-date ... --end-date ...
 python -m src.interfaces.cli.quant data status
-# 因子判决（结果入 factor_verdicts, feature_version 版本化）
+# 因子判决（默认纯只读读 market.duckdb，判决入 data/research.db）
 python -m src.interfaces.cli.quant factor-test --factors P0 --split-date 2024-06-30
 ```
 

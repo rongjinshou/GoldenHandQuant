@@ -21,7 +21,6 @@ from src.domain.strategy.factor_test.vectorized_neutralizer import (  # noqa: E4
 )
 from src.domain.strategy.factor_test.vectorized_runner import VectorizedRunner  # noqa: E402
 from src.domain.strategy.factor_test.verdict import judge_factor  # noqa: E402
-from src.infrastructure.persistence.market_data_store import MarketDataStore  # noqa: E402
 
 START, END, SPLIT = "2010-06-01", "2019-12-31", "2016-06-30"
 TS_DB = "data/tushare.duckdb"
@@ -131,14 +130,16 @@ def main() -> int:
               f"L/S={is_rep.long_short_return:.2%} OOS_L/S={oos_rep.long_short_return:.2%} "
               f"中性化|IC|={neu:.4f} → {'PASS' if v.passed else 'FAIL'}", flush=True)
 
-    store = MarketDataStore("data/market.duckdb")
+    from src.infrastructure.persistence.research_store import ResearchStore
+
     run_id = f"RESEARCH-TS-REVAL2010S-{datetime.now().strftime('%Y%m%d-%H%M%S')}"
-    store.insert_verdicts(run_id, {
-        "start": START, "end": END, "split": SPLIT,
-        "rebalance_days": 1, "num_layers": 5, "objective": "long_short",
-        "cost_rate": 0.003, "source": "tushare-selfconsistent-panel(hfq)",
-        "purpose": "独立窗口复验(多重检验纪律), 决策判据仅对第一轮过闸者 R04 生效",
-    }, rows)
+    with ResearchStore() as store:
+        store.insert_verdicts(run_id, {
+            "start": START, "end": END, "split": SPLIT,
+            "rebalance_days": 1, "num_layers": 5, "objective": "long_short",
+            "cost_rate": 0.003, "source": "tushare-selfconsistent-panel(hfq)",
+            "purpose": "独立窗口复验(多重检验纪律), 决策判据仅对第一轮过闸者 R04 生效",
+        }, rows)
     print(f"\nVerdicts persisted (run_id={run_id})", flush=True)
     return 0
 

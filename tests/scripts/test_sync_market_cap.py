@@ -136,3 +136,40 @@ def test_fetch_sina_keeps_pagination_and_minimum_market_size(monkeypatch):
     assert all(value == 100_000.0 for value in caps.values())
     # 仅为了小样本降低 min_count 的测试不能削弱生产默认最低 4000 条。
     assert sync_market_cap._fetch_sina() is None
+
+
+def test_sync_market_cap_file_releases_db_lock_during_http_fetch(tmp_path):
+    """HTTP 抓取期间不得持有 DuckDB 写锁，允许只读连接并存。"""
+    import duckdb
+
+    db = str(tmp_path / "m.duckdb")
+    con = duckdb.connect(db)
+    con.execute("CREATE TABLE bars (symbol VARCHAR, date DATE)")
+    con.execute("INSERT INTO bars VALUES ('600000.SH', '2026-07-24')")
+    con.execute(
+        "CREATE TABLE fundamental_snapshots (symbol VARCHAR, date DATE, market_cap DOUBLE)"
+    )
+    con.execute("INSERT INTO fundamental_snapshots VALUES ('600000.SH', '2026-07-24', 1.0)")
+    con.close()
+
+    ro_succeeded_during_fetch = False
+
+    def fake_primary(day_yyyymmdd: str) -> dict[str, float]:
+        nonlocal ro_succeeded_during_fetch
+        ro = duckdb.connect(db, read_only=True)
+        try:
+            assert ro.execute("SELECT COUNT(*) FROM bars").fetchone()[0] == 1
+            ro_succeeded_during_fetch = True
+        finally:
+            ro.close()
+        return {"600000.SH": 123_456.0}
+
+    result = sync_market_cap.sync_market_cap_file(
+        db,
+        fetch_primary=fake_primary,
+        fetch_fallback=lambda: None,
+        fetch_tertiary=lambda: None,
+    )
+
+    assert ro_succeeded_during_fetch is True
+    assert result == {"day": "2026-07-24", "updated": 1, "source": "tushare"}

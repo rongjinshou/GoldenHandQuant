@@ -12,6 +12,7 @@ from pathlib import Path
 from fastapi import APIRouter, Depends, HTTPException, Query
 
 from src.infrastructure.jobs.job_manager import JobManager
+from src.infrastructure.persistence.research_store import ResearchStore, resolve_research_db_path
 from src.interfaces.api.job_commands import (
     BacktestJobRequest,
     DataRefreshJobRequest,
@@ -39,7 +40,8 @@ def get_job_manager() -> JobManager:
         with _manager_lock:  # 首请求并发进线程池时防双重构造
             if _manager is None:
                 log_dir = Path(os.environ.get("GHQ_JOB_LOG_DIR", "data/job_logs"))
-                _manager = JobManager(log_dir=log_dir)
+                store = ResearchStore(resolve_research_db_path())
+                _manager = JobManager(log_dir=log_dir, store=store)
     return _manager
 
 

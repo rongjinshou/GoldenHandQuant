@@ -40,8 +40,8 @@ def main() -> int:
                        end_date="20991231")
     rows = [(datetime.strptime(str(r["cal_date"]), "%Y%m%d").date(), int(r["is_open"]) == 1)
             for _, r in df.iterrows()]
-    store = MarketDataStore(args.db)
-    n = store.save_trade_calendar(rows, source="tushare_sse")
+    with MarketDataStore(args.db, read_only=False) as store:
+        n = store.save_trade_calendar(rows, source="tushare_sse")
     open_n = sum(1 for _, o in rows if o)
     print(f"trade_calendar 入库 {n} 天(开市 {open_n}), 已知至 {max(d for d, _ in rows)}")
     return 0

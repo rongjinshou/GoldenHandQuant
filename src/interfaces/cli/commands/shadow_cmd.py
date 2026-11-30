@@ -81,8 +81,10 @@ def _check_loader(checks_dir: Path) -> Callable[[date], bool | None]:
     return load
 
 
-def _paper_count(market_store, start: date) -> int:
-    runs = market_store.load_backtest_runs(limit=300)
+def _paper_count(research_store, start: date) -> int:
+    if research_store is None:
+        return 0
+    runs = research_store.load_backtest_runs(limit=300)
     return len(
         {
             r["run_id"]
@@ -164,16 +166,24 @@ def _print_report(
 
 def run_shadow(args) -> None:
     from src.infrastructure.persistence.market_data_store import MarketDataStore
+    from src.infrastructure.persistence.research_store import (
+        ResearchStore,
+        resolve_research_db_path,
+    )
     from src.infrastructure.persistence.trading_store import TradingStore
 
     trading_store = TradingStore(db_path=args.db)
     market_store = MarketDataStore(args.market_db, read_only=True)
+    research_db = resolve_research_db_path(getattr(args, "research_db", None))
+    research_store = (
+        ResearchStore(research_db, read_only=True) if Path(research_db).exists() else None
+    )
     try:
         service = ShadowAuditService(
             snapshot_health_by_day=lambda: _snapshot_health(trading_store),
             is_trading_day=_trading_day_fn(market_store),
             load_check=_check_loader(Path(args.checks_dir)),
-            paper_run_count=lambda start: _paper_count(market_store, start),
+            paper_run_count=lambda start: _paper_count(research_store, start),
         )
         report = service.report(today=date.today())
         runtime_status = _load_runtime_status(Path(args.runtime_status))
@@ -184,4 +194,7 @@ def run_shadow(args) -> None:
         )
         sys.exit(0 if process_ok else 1)
     finally:
+        if research_store is not None:
+            research_store.close()
+        market_store.close()
         trading_store.close()

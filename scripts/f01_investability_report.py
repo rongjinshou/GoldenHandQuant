@@ -75,9 +75,8 @@ def main() -> None:
     print(f"窗口 {START} .. {SPLIT}(IS) .. {END}(OOS)\n")
     block(bd, bv, "等权覆盖池基准")
 
-    from src.infrastructure.persistence.market_data_store import MarketDataStore
-    st = MarketDataStore(DB, read_only=True)
-    try:
+    from src.infrastructure.persistence.research_store import ResearchStore
+    with ResearchStore(read_only=True) as st:
         rows = []
         for run in st.load_backtest_runs():
             for s in run["strategies"]:
@@ -92,8 +91,6 @@ def main() -> None:
             block(d, v, f"MicroValue top_n={top_n}")
             print(f"{'':22} 年化 {s.get('annualized_return'):+.2%} | Sharpe {s.get('sharpe_ratio'):.2f} "
                   f"| 胜率 {s.get('win_rate'):.1%} | 成交 {s.get('trade_count')} | 换手 {s.get('turnover_rate')}")
-    finally:
-        st.close()
 
 
 if __name__ == "__main__":

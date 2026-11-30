@@ -24,7 +24,7 @@ from src.infrastructure.gateway.duckdb_history_data import DuckDBHistoryDataFetc
 from src.infrastructure.mock.mock_market import MockMarketGateway  # noqa: E402
 from src.infrastructure.mock.mock_trade import MockTradeGateway  # noqa: E402
 from src.infrastructure.persistence.backtest_run_mapper import build_backtest_run_row  # noqa: E402
-from src.infrastructure.persistence.market_data_store import MarketDataStore  # noqa: E402
+from src.infrastructure.persistence.research_store import ResearchStore  # noqa: E402
 from src.infrastructure.persistence.status_registry_loader import (  # noqa: E402
     build_status_registry_from_db,
 )
@@ -76,11 +76,8 @@ def main() -> None:
         "kind": "shadow_paper_equity", "universe": "mainboard",
         "top_n": TOP_N, "trend_gate": "ON", "shadow_start": SHADOW_START,
     })
-    store = MarketDataStore(DB, read_only=False)
-    try:
+    with ResearchStore() as store:
         store.insert_backtest_runs([row])
-    finally:
-        store.close()
 
     n_days = len(report.dates or [])
     print(f"\n纸面净值 {SHADOW_START}→{end}: {n_days} 个交易日 | "

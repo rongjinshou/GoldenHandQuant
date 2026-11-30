@@ -1,11 +1,13 @@
-"""Web 触发的后台任务执行器 — 子进程复用 CLI（设计 DD-1/DD-2）。
+"""Web 触发的后台任务执行器 — 子进程复用 CLI（设计 DD-1/DD-2 + 1130-storage-split）。
 
-单 worker 线程串行消费队列: 对齐 DuckDB 单写者约束（任何任务都可能写 market.duckdb）。
-任务状态只存内存（重启即空）, 完整日志落 log_dir, 结果以 DuckDB 留痕为准。
+单 worker 线程串行消费队列；可选注入 ResearchStore 将任务状态落盘至 data/research.db，
+服务重启后自动恢复历史任务列表、按磁盘日志文件回读 log_tail，并将异常中断遗留的
+queued/running 任务诚实收敛为 failed。
 """
 
 from __future__ import annotations
 
+import logging
 import os
 import queue
 import subprocess
@@ -16,6 +18,12 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from enum import StrEnum
 from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from src.infrastructure.persistence.research_store import ResearchStore
+
+logger = logging.getLogger(__name__)
 
 _LOG_TAIL_LINES = 400
 _TERMINATE_GRACE_SECONDS = 5.0
@@ -27,6 +35,20 @@ class JobStatus(StrEnum):
     SUCCEEDED = "succeeded"
     FAILED = "failed"
     CANCELED = "canceled"
+
+
+def _read_disk_tail(log_path: str, tail: int) -> list[str]:
+    """历史恢复任务的内存 log_tail 为空时，按需回读磁盘日志末尾行。"""
+    p = Path(log_path)
+    if tail <= 0 or not p.is_file():
+        return []
+    try:
+        lines = p.read_text(encoding="utf-8", errors="replace").splitlines()
+    except OSError:
+        return []
+    if lines and lines[0].startswith("$ "):
+        lines = lines[1:]
+    return lines[-tail:]
 
 
 @dataclass(slots=True, kw_only=True)
@@ -58,23 +80,105 @@ class Job:
             "log_path": self.log_path,
         }
         if tail:
-            d["log_tail"] = list(self.log_tail)[-tail:]
+            mem_lines = list(self.log_tail)
+            d["log_tail"] = mem_lines[-tail:] if mem_lines else _read_disk_tail(self.log_path, tail)
         return d
+
+    def to_store_row(self) -> dict:
+        return {
+            "job_id": self.job_id,
+            "job_type": self.job_type,
+            "params": self.params,
+            "argv": [str(a) for a in self.argv],
+            "log_path": self.log_path,
+            "status": self.status.value,
+            "created_at": self.created_at.isoformat(timespec="microseconds"),
+            "started_at": self.started_at.isoformat(timespec="microseconds") if self.started_at else None,
+            "finished_at": self.finished_at.isoformat(timespec="microseconds") if self.finished_at else None,
+            "return_code": self.return_code,
+            "cancel_requested": self.cancel_requested,
+        }
 
 
 class JobManager:
     """白名单 argv 子进程执行器。线程安全; worker 为 daemon 线程。"""
 
-    def __init__(self, *, log_dir: Path | str) -> None:
+    def __init__(
+        self,
+        *,
+        log_dir: Path | str,
+        store: ResearchStore | None = None,
+    ) -> None:
         self._log_dir = Path(log_dir)
         self._log_dir.mkdir(parents=True, exist_ok=True)
+        self._store = store
         self._jobs: dict[str, Job] = {}
         self._order: list[str] = []
         self._queue: queue.Queue[str] = queue.Queue()
         self._lock = threading.Lock()
+        self._restore_from_store()
         self._worker = threading.Thread(
             target=self._run_loop, name="job-manager-worker", daemon=True)
         self._worker.start()
+
+    def _persist(self, job: Job) -> None:
+        if self._store is None:
+            return
+        try:
+            self._store.save_job(job.to_store_row())
+        except Exception as exc:
+            logger.warning("任务状态持久化失败 (%s): %s", job.job_id, exc)
+
+    def _restore_from_store(self) -> None:
+        if self._store is None:
+            return
+        try:
+            rows = self._store.load_jobs()
+        except Exception as exc:
+            logger.warning("恢复历史任务列表失败: %s", exc)
+            return
+
+        now = datetime.now()
+        for r in rows:
+            try:
+                status = JobStatus(r["status"])
+            except ValueError:
+                status = JobStatus.FAILED
+            created_at = datetime.fromisoformat(r["created_at"])
+            started_at = datetime.fromisoformat(r["started_at"]) if r.get("started_at") else None
+            finished_at = datetime.fromisoformat(r["finished_at"]) if r.get("finished_at") else None
+            return_code = r.get("return_code")
+            orphaned = status in (JobStatus.QUEUED, JobStatus.RUNNING)
+            if orphaned:
+                status = JobStatus.FAILED
+                finished_at = now
+                return_code = -1
+
+            job = Job(
+                job_id=r["job_id"],
+                job_type=r["job_type"],
+                params=r["params"],
+                argv=r["argv"],
+                log_path=r["log_path"],
+                status=status,
+                created_at=created_at,
+                started_at=started_at,
+                finished_at=finished_at,
+                return_code=return_code,
+                cancel_requested=bool(r.get("cancel_requested", False)),
+            )
+            if orphaned:
+                note = "[job] 服务重启，上次未结束的任务已收敛为 failed"
+                job.log_tail.append(note)
+                try:
+                    with open(job.log_path, "a", encoding="utf-8") as logf:
+                        logf.write(note + "\n")
+                except OSError:
+                    pass
+                self._persist(job)
+
+            self._jobs[job.job_id] = job
+            self._order.append(job.job_id)
 
     # ---- 对外接口 ----
 
@@ -85,6 +189,7 @@ class JobManager:
         with self._lock:
             self._jobs[job_id] = job
             self._order.append(job_id)
+            self._persist(job)
         self._queue.put(job_id)
         return job
 
@@ -117,9 +222,11 @@ class JobManager:
                     job.cancel_requested = True
                     job.status = JobStatus.CANCELED
                     job.finished_at = datetime.now()
+                    self._persist(job)
                     return job
                 case JobStatus.RUNNING:
                     job.cancel_requested = True
+                    self._persist(job)
                     proc = job.proc
                 case _:
                     raise ValueError(f"job already finished: {job_id}")
@@ -155,6 +262,7 @@ class JobManager:
                     job.finished_at = datetime.now()
                     job.proc = None
                     job.status = JobStatus.FAILED
+                    self._persist(job)
 
     def _execute(self, job: Job) -> None:
         # CAS 守卫：取消后不再执行（QUEUED→RUNNING 原子检查）
@@ -163,6 +271,7 @@ class JobManager:
                 return
             job.status = JobStatus.RUNNING
             job.started_at = datetime.now()
+            self._persist(job)
         env = {**os.environ, "PYTHONUNBUFFERED": "1", "PYTHONUTF8": "1"}
         rc: int
         try:
@@ -206,3 +315,4 @@ class JobManager:
                 job.status = JobStatus.SUCCEEDED
             else:
                 job.status = JobStatus.FAILED
+            self._persist(job)

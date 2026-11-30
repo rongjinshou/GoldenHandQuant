@@ -1,5 +1,5 @@
 schema_version: 1
-reviewed: 2026-09-13
+reviewed: 2026-11-30
 
 statuses:
   - draft
@@ -10,6 +10,13 @@ statuses:
   - archived
 
 features:
+  - id: 1130-storage-split
+    status: implemented
+    authority: decision-record
+    entrypoint: docs/feat/1130-storage-split/2026-11-30-storage-split-design.md
+    reviewed: 2026-11-30
+    legacy: false
+    note: 已拆分只读行情库 market.duckdb 与 SQLite WAL 实验库 research.db（含任务持久化），存量 60 行迁移对账通过，根治 503 锁冲突。
   - id: 0913-offline-verification
     status: implemented
     authority: decision-record
