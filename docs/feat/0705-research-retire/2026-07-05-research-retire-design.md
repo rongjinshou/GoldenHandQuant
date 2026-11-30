@@ -1,6 +1,6 @@
 # 研究记录退役机制 — 设计与决策记录
 
-> 状态: **已实现**（2026-07-05）。后端 delete_backtest_run/delete_verdict_run +
+> 状态: **已实现**（2026-07-05 落地，2026-11-30 随 `1130-storage-split` 平滑迁入 SQLite WAL `ResearchStore`，2026-12-01 复核结项）。后端 delete_backtest_run/delete_verdict_run +
 > DELETE 端点、前端两页删除入口、一次性脚本均已落地并通过 pytest 1379 例 +
 > vitest 122 例 + ui_smoke 全绿验证。**存量清理尚未执行**——dry-run 已验证
 > `--before 2026-07-01 --keep MFCOMBO-20210101-20260613` 精确命中 27 轮回测

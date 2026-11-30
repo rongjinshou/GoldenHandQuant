@@ -50,7 +50,7 @@
 | TD-08 | `TrainingPipeline.prepare_dataset()` 隐式依赖 `extract_base_features()` 的字段顺序/来源 | `src/infrastructure/ml_engine/training_pipeline.py` | 2026-05-31 | 2026-07-05 已核实调用仍在 |
 | — | ~~EventStore/UnitOfWork 做了没接线~~ | 同右 | 2026-07-05 新发现 | **✅ 2026-07-10 核销(删除清偿, Q7)**: 四文件+两测试删除, `domain_event.py` 保留(circuit_breaker 在用); 审计职责已由 audit_logs 承担, 复活坐标见 REVIVAL.md §五#15 |
 | — | ~~资金分配子系统去留未决~~ | `docs/feat/0604-spec3-breadth-trim/` §10 | 2026-06-04 | **✅ 2026-07-10 核销(删除清偿, Q7)**: 悬置两轮无人复活即答案——engine(311L)+算法树+再平衡树+kelly_sizer+两实体+两接口+对应测试全删(生产 0 引用逐一验证), 复活坐标 REVIVAL.md §五#14 |
-| — | CSV/Tushare 旧数据路径与 DuckDB 新数据层长期并存，未做退役清理 | `docs/feat/0611-market-data-store/2026-06-11-market-data-store-design.md` §7/§9 | 2026-06-11 | — |
+| — | CSV/Tushare 旧数据路径与 DuckDB 新数据层长期并存，未做退役清理 | `docs/feat/0611-market-data-store/2026-06-11-market-data-store-design.md` §7/§9 | 2026-06-11 | **✅ 2026-12-01 已核销（`1201-legacy-data-retirement`）**：删除 `data_loader.py`、`tushare_{history_data,fundamental_fetcher,index_fetcher}.py` 及其测试（复活坐标登记 `REVIVAL.md` §八），移除 `QmtHistoryDataFetcher` 的 `csv_cache`/`_fetch_meta.json` 第二账本；`tushare` 从核心依赖移至 `market-data` 离线扩展并由 `test_layer_purity.py` AST 门禁锁定运行时 `src/` 零导入；`DataSettings.history_fetcher` 默认切换为 `DuckDBHistoryDataFetcher` |
 | 新发现 | `MockTradeGateway.cancel_all_open_orders()`/`daily_settlement()` 是从未被生产路径调用的重复死代码：`BacktestAppService`(`backtest_app.py:234`) 实际走的是 domain 层 `DailySettlementService.process_daily_settlement()`，后者才正确实现了撤单+解冻+T+1；`MockTradeGateway` 自己这两个方法的冻结资金解冻分支是纯 `pass` 桩子(注释自称"接口完整性"，但两条注释互相矛盾——一条说"部分成交场景会有残留"，另一条说"不存在挂单")。**资金侧无风险**：`place_order()` 唯一可能让订单以非终态滞留 `self.orders` 的路径(`_simulate_fill` 内 "Overdraw prevented" 异常)，其 except 块已正确解冻资金；且该异常路径依赖 `actual_cost≠frozen_amount`，在上方双重折扣 bug 修复后已是浮点误差级别、实际不可达。唯一残留影响是订单对象会以 `SUBMITTED` 滞留到日终才被 `cancel_all_open_orders()` 扫成 `CANCELED`(语义上更应是 `REJECTED`)，属订单历史记录语义问题，非资金正确性问题 | `src/infrastructure/mock/mock_trade.py` | 2026-07-05 | **✅ 2026-07-10 核销(Q7)**: 两桩方法删除, 唯一测试使用点迁移为逐持仓 `settle_t_plus_1()`(语义等价), 全套件绿 |
 | 2026-05-31 批次 | 一次代码深度评审记录的架构级问题合集（领域事件缺失、`DailySettlementService` 无测试覆盖、两套通知接口不兼容 `INotificationGateway` vs `IRiskNotifier`、~~`CircuitBreaker.evaluate()` 依赖哨兵条件静默跳过检查~~(已独立复核并核销，见下)、熔断器状态无持久化、20+ frozen dataclass 含可变默认值、ML 训练管道多项风险等约 20 项 | `docs/feat/0530-system-roadmap/2026-05-31-code-review-{deep-dive,final,report}.md`；`risk-circuit-breaker-design.md` | 2026-05-31 | `code-review-final.md` 自评多数"✅已修复"，但这是 35 天前的自我核验，本轮**抽样独立复核了其中一项**（结果见下方"已核销"表 CircuitBreaker 一行——抽样这一项证实确未修复，其余约 19 项仍未逐条独立复核）。若近期重启 ML 预测或大改风控链路，建议继续抽样验证。**2026-07-10 二次抽样 3 项**: ①"DailySettlementService 无测试"——已有 `test_settlement_service.py` 10 用例(后续修复未回写台账的文档滞后案例); ②"20+ frozen dataclass 可变默认值"——AST 全仓扫描(frozen=True 且字段默认为 list/dict/set 字面量)命中 **0 处**, 已修或原判偏重; ③"两套通知接口不兼容"——`risk_notifier_adapter.py` 适配器已收敛, 架构可接受。三项均可视为关闭 |
 
@@ -139,10 +139,10 @@
 
 | 事项 | 位置 | 状态 |
 |---|---|---|
-| 研究流水线叙事层重构（总览页流水线地图/run 人话命名/数据血缘标注） | `docs/feat/0705-research-narrative/` | 待评审，需拍板 4 个决策点 |
+| ~~研究流水线叙事层重构（总览页流水线地图/run 人话命名/数据血缘标注）~~ | `docs/feat/0705-research-narrative/` | **✅ 2026-12-01 代码核实结项**：`PipelineMap.vue`、`buildRunLabel`、血缘提示与基准跑赢文案均已在前端产线生效并受 Vitest 守护 |
 | ~~因子判决页卡片化重构~~ | `docs/feat/0705-verdict-cards/` | **2026-07-05 已完成并提交**（commit c49abb0…5a00071，gates.ts/sort.ts/FactorCard/FactorDetailModal/FactorTestForm 全部落地，前端 198 测试绿）；实施计划补记 `2026-07-05-verdict-cards-plan.md`（此前误落在 `docs/superpowers/plans/`，本轮已挪回 `docs/feat/` 并删除误建目录） |
-| 研究记录退役清理：dry-run 已验证精确命中 27 轮回测+9 轮判决 | `docs/feat/0705-research-retire/2026-07-05-research-retire-plan.md` Task5 | 存量清理待手动加 `--yes` 确认执行 |
-| 影子盘新观察期 | `docs/feat/0711-shadow-control/` | 可靠性修复完成；07-27 起累计 10 个交易日且至少 2 个调仓周二，G6 仍待 QMT 实环境联测 |
+| ~~研究记录退役清理：dry-run 已验证精确命中 27 轮回测+9 轮判决~~ | `docs/feat/0705-research-retire/` | **✅ 2026-12-01 复核结项**：整轮删除 API、前端二次确认及 `prune_research_runs.py` 已落地并迁入 `ResearchStore`（本机当前存量 20 轮回测 / 7 轮判决，日后按需运行脚本或 UI 清理） |
+| 影子盘新观察期 | `docs/feat/0711-shadow-control/` | 2026-12-01 运维复核：任务看护机制运转正常（8-11 月停摆期未开 QMT 均在 18:00 正常超时收口）；后续重新启动 QMT 实盘前向观察时按 SC-7 显式推进新观察期起点 |
 
 ---
 

@@ -24,6 +24,7 @@ DOMAIN_FORBIDDEN_LIBS = (
     "torch", "optuna", "requests", "httpx",
 )
 APP_FORBIDDEN_PREFIXES = ("src.infrastructure", "src.interfaces")
+RUNTIME_FORBIDDEN_OFFLINE_SDKS = ("tushare", "efinance")
 
 
 def _toplevel_imports(path: Path) -> list[tuple[str, int]]:
@@ -60,3 +61,20 @@ class TestLayerPurity:
         """T4 达成的纯度基线: 顶层 0 违规(延迟导入/TYPE_CHECKING 不计)。"""
         bad = _violations(SRC / "application", APP_FORBIDDEN_PREFIXES)
         assert bad == [], "application 顶层耦合违规:\n" + "\n".join(bad)
+
+    def test_runtime_src_never_imports_offline_harvest_sdks(self):
+        """1201-legacy-data-retirement: 运行时 src/ 零依赖离线收割 SDK(tushare/efinance 仅限 scripts/)。"""
+        bad: list[str] = []
+        for py in sorted(SRC.rglob("*.py")):
+            tree = ast.parse(py.read_text(encoding="utf-8"))
+            for node in ast.walk(tree):
+                if isinstance(node, ast.Import):
+                    mods = [(a.name, node.lineno) for a in node.names]
+                elif isinstance(node, ast.ImportFrom) and node.module and node.level == 0:
+                    mods = [(node.module, node.lineno)]
+                else:
+                    continue
+                for mod, lineno in mods:
+                    if any(mod == f or mod.startswith(f + ".") for f in RUNTIME_FORBIDDEN_OFFLINE_SDKS):
+                        bad.append(f"{py.relative_to(SRC.parent)}:{lineno} imports {mod}")
+        assert bad == [], "运行时 src/ 严禁导入离线收割 SDK:\n" + "\n".join(bad)

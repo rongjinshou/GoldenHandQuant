@@ -25,25 +25,22 @@
    严格执行 `connect()` + `subscribe()` 握手。撤单走
    `cancel_order_stock(account, int(order_id))`，result==0 表示受理。
 
-### 1.4 透明缓存
+### 1.4 缓存与履约唯一真相源（1201-legacy-data-retirement）
 
-1. 历史数据落盘以 `symbol + timeframe` 为联合主键：`data/{symbol}_{timeframe}.csv`
-   （如 `000021.SZ_1d.csv`）。
-2. 所有 `IHistoryDataFetcher` 实现必须防备性：先查本地缓存，命中则走本地 IO，
-   避免重复打 QMT。
+1. 早期每股 `data/{symbol}_{timeframe}.csv` 透明缓存、`data/_fetch_meta.json` 以及运行时 `tushare_*_fetcher.py` 已全部退役；`src/` 运行时代码严禁直接导入 `tushare` / `efinance`（由 `tests/architecture/test_layer_purity.py` 自动门禁守护）。
+2. 行情与特征持久化唯一真相源为 `data/market.duckdb`（含 `fetch_meta` 履约账本），在线刷新层直接复用 QMT 客户端本地幂等行情库（`xtdata.download_history_data`）。
 
 ## 2. 数据源矩阵
 
 | Fetcher | 路径 | 用途 |
 |---|---|---|
-| `QmtHistoryDataFetcher` | `gateway/qmt_history_data.py` | QMT K 线（需 Windows + 客户端） |
-| `DuckDBHistoryDataFetcher` | `gateway/duckdb_history_data.py` | 回测直读研究库，QMT 离线可跑；仅日线，缺失标的回退 QMT；**用完必须 `close()`** |
-| `TushareHistoryDataFetcher` / `TushareFundamentalFetcher` / `TushareIndexFetcher` | `gateway/tushare_*.py` | Tushare 备用源（需 token） |
-| `QmtFundamentalFetcher` | `gateway/qmt_fundamental_fetcher.py` | QMT 财务数据 |
-| `QmtRealtimeQuoteFetcher` | `gateway/qmt_realtime_quote.py` | 实时五档报价（实盘下单用） |
+| `DuckDBHistoryDataFetcher` | `gateway/duckdb_history_data.py` | **默认历史行情源**：回测/研究直读 `market.duckdb`，QMT 离线可跑；缺失标的（如未入库指数）可选回退 QMT；**用完必须 `close()`** |
+| `DuckDBFundamentalFetcher` | `gateway/duckdb_fundamental_fetcher.py` | 回测/影子盘离线基本面快照源（直读 `market.duckdb`） |
+| `QmtHistoryDataFetcher` | `gateway/qmt_history_data.py` | QMT 客户端历史 K 线直连源（供 `quant data refresh` 补数及在线回测） |
+| `QmtFundamentalFetcher` | `gateway/qmt_fundamental_fetcher.py` | QMT 客户端财务数据获取器（供 `quant data refresh` 补数） |
+| `QmtRealtimeQuoteFetcher` | `gateway/qmt_realtime_quote.py` | 实时五档报价（实盘/半自动盘前安全闸用） |
 
-回测入口统一经 `build_history_fetcher()`（`src/interfaces/cli/run_backtest.py`）
-按配置 `data.history_fetcher` 构建，三个回测 CLI 共用。
+回测入口统一经 `build_history_fetcher()`（`src/interfaces/cli/_backtest_wiring.py`，`run_backtest.py` 兼容重导出）按配置 `data.history_fetcher` 构建，所有回测入口共用。
 
 ## 3. 三库格局（职责分离，严禁混用）
 

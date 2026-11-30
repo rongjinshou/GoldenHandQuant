@@ -112,44 +112,41 @@ GoldenHandQuant/
 
 - **gateway/**: qmt_trade（含 cancel_order）/ qmt_market / qmt_history_data /
   qmt_fundamental_fetcher / qmt_realtime_quote / **dry_run_trade**（写模拟读透传）/
-  **duckdb_history_data** / tushare_history_data / tushare_fundamental_fetcher /
-  tushare_index_fetcher / xtquant_client（xtquant 导入收口）
+  **duckdb_history_data** / **duckdb_fundamental_fetcher** / akshare_delisted_fetcher /
+  st_status_source / xtquant_client（xtquant 导入收口；早期 `tushare_*_fetcher` 已于 1201 退役）
 - **mock/**: mock_market / mock_trade（回测撮合：成本+滑点+流动性+涨跌停）
-- **persistence/**: database（SQLite 连接，WAL）/ **trading_store**（交易留痕四表）/
-  **market_data_store**（DuckDB 研究库）/ backtest_run_mapper / event_store /
-  memory_strategy_pool_repo / repositories（order / snapshot / audit_log / unit_of_work）/
-  migrations
+- **persistence/**: database（SQLite 连接，WAL）/ **trading_store**（交易留痕账本）/
+  **research_store**（SQLite WAL 投研判决/回测/后台任务库）/ **market_data_store**（默认只读 DuckDB 行情特征底座）/
+  data_quality / status_registry_loader / backtest_run_mapper / memory_strategy_pool_repo /
+  repositories（order / snapshot / audit_log）/ migrations
 - **ml_engine/**: training_pipeline（LGBM walk-forward + Optuna + embargo）/
   feature_pipeline / feature_transforms / feature_combiner / label_generator /
   time_series_cv / dataset_builder / trainer / evaluator / inference / model_loader /
   model_registry / factor_miner / factor_evaluator / factor_repository
-- **factor_test/**: ic_calculator / decay_analyzer / layer_backtest / neutralizer / test_runner
 - **notification/**: console / wechat（gateway+notifier）/ email / telegram_gateway /
   risk_notifier_adapter / factory
 - **web/**: auth（Token + hmac.compare_digest + mask_sensitive）/ websocket_manager /
   dashboard / dashboard_data_provider —— 旧实时监控通道；新驾驶舱在 interfaces/api
-- **config/**: settings.py（AppSettings 树 + YAML + `${VAR}` 环境变量替换；
-  load_backtest_config / load_trading_config）
+- **config/**: settings.py（Pydantic v2 强类型 `AppSettings` 树，`extra="forbid"` + `${VAR}` 环境变量替换；
+  `load_app_settings` / `load_backtest_config` / `load_trading_config`）
 - snapshot/ logging/ visualization/（plotter / comparison_plotter / comparison_printer）
 
 ## interfaces/ — 系统入口
 
 - **api/**（FastAPI，驾驶舱）: app.py 挂载 `/ui` 静态站 + `/api/{research,live,jobs,meta}`
   四路由（29 端点 = 21 只读 + 6 任务 POST + 2 研究留痕 DELETE，交易写端点 0）；
-  任务系统 = 单守护线程串行队列复用 CLI 子进程（infrastructure/jobs/job_manager）；
+  任务系统 = 单守护线程串行队列复用 CLI 子进程（infrastructure/jobs/job_manager，持久化于 `research.db`）；
   static/: **Vite 构建产物入库**（frontend/ Vue3+Vite+TS 工程 `npm run build` 产出，
   含 `.build-stamp` 源码内容哈希，`scripts/check_frontend_fresh.py` 校验漂移；
   2026-07-04 起替代旧「零构建前端」，勘校 2026-07-10）
-- **cli/**: `quant.py` 统一入口（commands/: data / backtest / compare / factor_test /
-  dashboard / live / order / research + _data_wiring）；`auto_trade.py`（守护/单次循环）；
-  run_backtest.py / compare_strategies.py（独立入口，与 quant backtest 共用
-  build_history_fetcher + store_backtest_reports）；signal_review/（审核 UI + ReviewStore）；
-  其余 fetch_* / ml_* / monitor 等为早期单用途脚本（legacy，按需使用）
+- **cli/**: `quant.py` 统一入口（commands/: data / backtest / compare / config / factor_test /
+  dashboard / live / order / research / shadow + `_data_wiring`）；`_backtest_wiring.py`（回测唯一装配根）/
+  `_auto_trade_wiring.py`（自动交易装配根）；`auto_trade.py`（守护/单次循环）；
+  run_backtest.py / compare_strategies.py（共享 `_backtest_wiring`）；signal_review/（审核 UI + ReviewStore）；
+  其余 fetch_* / ml_* / monitor 等为早期单用途 QMT 脚本（legacy，按需使用；`data_loader.py` 已于 1201 退役）
 - events/: 空壳预留
 
-## 已知幽灵目录（待清理）
+## 已退役能力提示
 
-`domain/backtest/services/attribution/`、`domain/portfolio/services/optimization/`、
-`domain/trade/services/algo_strategies/`、`tests/infrastructure/event_bus/`
-仅剩 `__pycache__`——源文件已删除，对应能力（归因/组合优化/算法交易/事件总线）
-**不存在**，勿引用。
+历史归因（`attribution`）、组合优化（`optimization`）、算法交易（`algo_strategies`）与事件总线（`event_bus`）
+源码及残留目录均已清理（复活坐标见 `docs/feat/0604-spec3-breadth-trim/REVIVAL.md`），对应能力**不存在**，勿引用。

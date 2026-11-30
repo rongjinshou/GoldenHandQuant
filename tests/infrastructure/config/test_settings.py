@@ -9,6 +9,7 @@ from src.infrastructure.config.settings import (
     AppSettings,
     AutoTradeSettings,
     BacktestSettings,
+    DataSettings,
     LiveTradeSettings,
     PositionSizingSettings,
     QmtSettings,
@@ -205,10 +206,15 @@ class TestPydanticStrongTypedValidation:
         assert s_empty == AppSettings()
 
         null_sec = tmp_path / "null_sec.yaml"
-        null_sec.write_text("risk:\ndata:\n  tushare:\n", encoding="utf-8")
+        null_sec.write_text("risk:\ndata:\n", encoding="utf-8")
         s_null = load_app_settings(str(null_sec))
         assert s_null.risk.system_gate.ma_period == 20
-        assert s_null.data.tushare.token is None
+        assert s_null.data.history_fetcher == "DuckDBHistoryDataFetcher"
+
+    def test_data_settings_defaults_to_duckdb_and_rejects_retired_tushare_fetcher(self):
+        assert DataSettings().history_fetcher == "DuckDBHistoryDataFetcher"
+        with pytest.raises(ValidationError):
+            DataSettings(history_fetcher="TushareHistoryDataFetcher")  # type: ignore[arg-type]
 
     def test_env_var_interpolation_in_nested_dict_and_list(self, tmp_path, monkeypatch):
         monkeypatch.setenv("GHQ_TEST_ACC", "88800011")

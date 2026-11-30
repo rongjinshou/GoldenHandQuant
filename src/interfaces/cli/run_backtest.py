@@ -40,7 +40,6 @@ def main() -> None:
         initial_capital = settings.backtest.initial_capital
         plot = settings.backtest.plot
         history_fetcher_type = settings.data.history_fetcher
-        tushare_token = settings.data.tushare.token
         strategy_name = settings.strategy.name
         print("Loaded configuration from resources/backtest.yaml")
     else:
@@ -49,8 +48,7 @@ def main() -> None:
         end_date = datetime.now().strftime("%Y-%m-%d")
         initial_capital = 1_000_000.0
         plot = True
-        history_fetcher_type = "TushareHistoryDataFetcher"
-        tushare_token = None
+        history_fetcher_type = "DuckDBHistoryDataFetcher"
         strategy_name = "DualMaStrategy"
         print("Config file not found, using default parameters.")
 
@@ -81,7 +79,6 @@ def main() -> None:
         end_date=end_date,
         initial_capital=initial_capital,
         history_fetcher_type=history_fetcher_type,
-        tushare_token=tushare_token,
         settings=settings,
         single_strategy_only=True,
     )

@@ -35,15 +35,13 @@ def run_backtest(args: argparse.Namespace) -> None:
         end_date = end_date_override or settings.backtest.end_date
         initial_capital = settings.backtest.initial_capital
         history_fetcher_type = settings.data.history_fetcher
-        tushare_token = settings.data.tushare.token
         print(f"Loaded configuration from {config_path}")
     else:
         symbols = ["000021.SZ"]
         start_date = start_date_override or "2016-01-01"
         end_date = end_date_override or datetime.now().strftime("%Y-%m-%d")
         initial_capital = 1_000_000.0
-        history_fetcher_type = "TushareHistoryDataFetcher"
-        tushare_token = None
+        history_fetcher_type = "DuckDBHistoryDataFetcher"
         print(f"Config file not found ({config_path}), using defaults.")
 
     tf = Timeframe.DAY_1
@@ -71,7 +69,6 @@ def run_backtest(args: argparse.Namespace) -> None:
         end_date=end_date,
         initial_capital=initial_capital,
         history_fetcher_type=history_fetcher_type,
-        tushare_token=tushare_token,
         settings=settings,
         single_strategy_only=True,
     )

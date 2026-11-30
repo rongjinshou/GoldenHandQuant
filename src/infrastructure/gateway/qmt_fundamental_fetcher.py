@@ -1,6 +1,6 @@
 """QMT 基本面数据获取器实现（基于 xtquant.xtdata）。
 
-平替 TushareFundamentalFetcher，完全使用 QMT 本地数据源。
+完全使用 QMT 本地数据源供在线数据刷新入库。
 数据口径说明：
 - equity_roe: 加权净资产收益率（季报原始值，非 TTM 滚动）
 - s_fa_ocfps: 每股经营现金流（季报原始值，非 TTM 滚动）

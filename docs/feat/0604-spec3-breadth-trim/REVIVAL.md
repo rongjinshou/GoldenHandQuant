@@ -92,3 +92,11 @@ git checkout archive/pre-spec3-breadth -- src/ tests/
 mode↔is_dry_run 配对断言(auto_trade_app.py:104-107)+resolve_mode 三重确认降级
 (缺一强制 dry_run, 有测试)。删除本批次后, 剩余真单入口全部要求显式人工调用+确认:
 quant order buy(六道闸+--yes) / quant live(人工逐单确认+M6 盘前闸) / auto-trade --live(三重确认)。
+
+## 八、旧数据通道退役批次（2026-12-01，`1201-legacy-data-retirement`）
+
+| # | 功能 | 处置 | 复活坐标 |
+|---|---|---|---|
+| 27 | `cli/data_loader.py` 早期沙盒数据加载器（向 `data/` 散写每股 `*_tushare.csv`、未声明依赖 `efinance`、用 `roe_ttm=10.0/ocf_ttm=1.0` 合成假基本面；全仓零引用） | 删除 | `src/interfaces/cli/data_loader.py`（删除提交父提交 `e5d47c8`） |
+| 28 | `gateway/tushare_history_data.py` + `tushare_fundamental_fetcher.py` + `tushare_index_fetcher.py` 及对应单测（运行时直调 `tushare` 并写每股 CSV，违反“运行时零依赖 tushare、DuckDB 唯一履约真相源”规范；离线收割已由 `scripts/tushare_harvest.py` 承接） | 删除 | `src/infrastructure/gateway/tushare_*.py` + `tests/infrastructure/gateway/test_tushare_*.py`（父提交 `e5d47c8`） |
+| 29 | `QmtHistoryDataFetcher` 内 `csv_cache` 与 `_fetch_meta.json` 分支（2026-07-11 T2 已默认关闭，本次彻底删除第二账本逻辑） | 删除分支 | `src/infrastructure/gateway/qmt_history_data.py`（父提交 `e5d47c8`） |

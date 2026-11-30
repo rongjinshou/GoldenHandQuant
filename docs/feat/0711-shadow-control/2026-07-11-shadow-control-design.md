@@ -4,7 +4,7 @@ type: design
 status: active
 authority: working
 created: 2026-07-11
-reviewed: 2026-07-24
+reviewed: 2026-12-01
 supersedes: []
 code_anchors:
   - src/application/shadow_audit.py
@@ -17,7 +17,7 @@ code_anchors:
 
 | 项 | 值 |
 |---|---|
-| **状态** | active；2026-07-24 运行可靠性修订中 |
+| **状态** | active；SC-1~SC-7 工程底座已完备，2026-12-01 运维复核确认任务看护正常，待 QMT 恢复登录开启新观察期 |
 | **创建日期** | 2026-07-11 |
 | **前置** | 0626 阶段 1 影子盘已落地（signal_snapshots/一致性比对/纸面净值三件套可用）；0710 六西格玛 §11 第四轮识别出演进点清单，用户裁定主攻「通往小资金实盘」+ 路线方案甲 |
 | **动机（Measure）** | 真单开闸依赖事后不可补造的在线采样证据。2026-07-14 起改为每交易日采样、周二作为独立调仓证据；07-14～07-24 运行实证暴露 QMT 人工前置与盘后一次即退的可靠性缺口。 |

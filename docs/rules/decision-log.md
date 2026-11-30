@@ -5,6 +5,7 @@
 
 | 日期 | 决策 | 理由（一句话） | 详情 |
 |---|---|---|---|
+| 2026-12-01 | 退役 `data_loader`、运行时 `tushare_*_fetcher` 与 `QmtHistoryDataFetcher(csv_cache)`，默认历史源切 `DuckDBHistoryDataFetcher` 并将“运行时 `src/` 禁引 `tushare`/`efinance`”入 AST 门禁；同步结项/复核 3 个超期活跃文档 | 彻底根除每股 CSV/`_fetch_meta.json` 第二账本与假基本面隐患，把“运行时零依赖 tushare”从口头约定升格为自动门禁，同时消除文档门禁积压告警 | `docs/feat/1201-legacy-data-retirement/`、`REVIVAL.md` §八；`check_docs.py` 达成 0 错误 0 告警 |
 | 2026-11-30 | 配置模块迁至 Pydantic v2 严格 Schema（`extra="forbid"`）并新增 `quant config check`；回测三处入口收口至 `_backtest_wiring.py` 统一装配根 | 消除手工 `.pop()` 拆字典债务（`TD-07`）与 YAML 拼写静默丢配置风险，同时根治回测 CLI/驾驶舱漏接 `EqualWeightSizer`、风控指数与 `--params` 数值转型的分叉 | `docs/feat/1130-config-and-wiring/`；本机全部 `resources/*.yaml` 严格校验通过 |
 | 2026-11-30 | 存储架构拆分为三库：只读行情底座 `market.duckdb` + 高频读写实验库 `research.db`（SQLite WAL）+ 交易账本 `trading.db`，并将 `factor-test` 默认改为纯只读 | 60 行实验元数据混装在 2.78GB 列存库中且 `factor-test` 隐式拿写锁导致驾驶舱 503；拆库+只读默认后研究并发零锁冲突且任务历史重启可恢复 | `docs/feat/1130-storage-split/`；存量 40 条判决 + 20 条回测无损迁移对账通过，`market.duckdb` 原字节未动 |
 | 2026-11-30 | 研发与运行收敛为纯 Windows 单一环境，WSL 正式退出研发链条；保留仓库外 Conda 环境，引入 Microsoft.Coreutils + PowerShell 7 + ripgrep | 消除双系统时钟/环境变量/依赖漂移与维护税，原生工具链已补齐跨平台命令兼容性且不污染工作区 | `AGENTS.md`、`docs/rules/testing.md`；移除 `run_gateway_tests_wsl.py` 与 `run_with_xtquant.sh`，Windows 网关测试改强制校验 |

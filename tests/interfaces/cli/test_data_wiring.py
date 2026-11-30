@@ -26,6 +26,3 @@ class TestResolveFetcherType:
         assert resolve_fetcher_type("QmtHistoryDataFetcher", force_online=True) == (
             "QmtHistoryDataFetcher"
         )
-        assert resolve_fetcher_type("TushareHistoryDataFetcher", force_online=True) == (
-            "TushareHistoryDataFetcher"
-        )

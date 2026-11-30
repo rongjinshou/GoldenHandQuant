@@ -2,7 +2,7 @@
 
 职责收口：
 1. 截面基本面与全市场宇宙装载（build_backtest_cross_section，无随机 500 截断）。
-2. 历史行情数据源构造（build_history_fetcher，支持 DuckDB 离线/QMT/Tushare）。
+2. 历史行情数据源构造（build_history_fetcher，支持 DuckDB 离线默认 / QMT 客户端）。
 3. 策略注册名归一、配置策略参数提取与 CLI `--params` 强类型解析。
 4. 按 `PositionSizingSettings` 构建单标的/截面双轨仓位器（修复截面回测漏接 EqualWeightSizer）。
 5. 统一组装 MockMarketGateway、StockStatusRegistry、MockTradeGateway、BacktestAppService、
@@ -153,16 +153,12 @@ def load_backtest_settings_or_none(config_path: str = "resources/backtest.yaml")
         return None
 
 
-def build_history_fetcher(fetcher_type: str, tushare_token: str | None = None) -> Any:
+def build_history_fetcher(fetcher_type: str = "DuckDBHistoryDataFetcher") -> Any:
     """按配置构建历史数据源（run_backtest / quant backtest / compare_strategies 共用）。
 
     DuckDBHistoryDataFetcher: 与研究共库，QMT 不在线也能离线运行；
     缺失标的（如指数）优先回退 QMT，QMT 不可用则无回退。
     """
-    if fetcher_type == "TushareHistoryDataFetcher":
-        from src.infrastructure.gateway.tushare_history_data import TushareHistoryDataFetcher
-
-        return TushareHistoryDataFetcher(token=tushare_token)
     if fetcher_type == "DuckDBHistoryDataFetcher":
         from src.infrastructure.gateway.duckdb_history_data import DuckDBHistoryDataFetcher
 
@@ -187,7 +183,6 @@ def build_backtest_cross_section(
     start_date: str,
     end_date: str,
     *,
-    tushare_token: str | None = None,
     config_symbols: list[str] | None = None,
     db_path: str = DEFAULT_DB_PATH,
     max_universe: int | None = None,
@@ -196,8 +191,7 @@ def build_backtest_cross_section(
     """返回 (fundamental_registry, stock_universe)。
 
     - DuckDBHistoryDataFetcher: 基本面 + 宇宙全部来自 market.duckdb(离线全市场, 无截断)。
-    - TushareHistoryDataFetcher: Tushare 基本面, 其覆盖标的为宇宙。
-    - 其它(QMT): QMT 基本面 + 沪深A股 sector 为宇宙(去随机500截断; max_universe 显式限速)。
+    - QmtHistoryDataFetcher: QMT 基本面 + 沪深A股 sector 为宇宙(去随机500截断; max_universe 显式限速)。
     """
     registry = FundamentalRegistry()
 
@@ -222,13 +216,6 @@ def build_backtest_cross_section(
         universe = sorted({s.symbol for s in snapshots})
         print(f"Universe(DuckDB 离线): {len(universe)} 只, 基本面 {len(snapshots)} 条")
         return registry, universe
-
-    if history_fetcher_type == "TushareHistoryDataFetcher":
-        from src.infrastructure.gateway.tushare_fundamental_fetcher import TushareFundamentalFetcher
-
-        snapshots = TushareFundamentalFetcher(token=tushare_token).fetch_by_range(start_date, end_date)
-        registry.load_snapshots(snapshots)
-        return registry, sorted({s.symbol for s in snapshots})
 
     # QMT 在线
     from src.infrastructure.gateway.qmt_fundamental_fetcher import QmtFundamentalFetcher
@@ -257,8 +244,7 @@ def assemble_backtest_runtime(
     start_date: str,
     end_date: str,
     initial_capital: float,
-    history_fetcher_type: str,
-    tushare_token: str | None = None,
+    history_fetcher_type: str = "DuckDBHistoryDataFetcher",
     settings: AppSettings | None = None,
     single_strategy_only: bool = True,
     fetcher_builder: Callable[..., Any] = build_history_fetcher,
@@ -266,7 +252,7 @@ def assemble_backtest_runtime(
     status_loader: Callable[..., StockStatusRegistry] | None = None,
 ) -> BacktestRuntime:
     """统一组装回测基础设施与应用服务。"""
-    fetcher = fetcher_builder(history_fetcher_type, tushare_token)
+    fetcher = fetcher_builder(history_fetcher_type)
     market_gateway = MockMarketGateway()
 
     loader = status_loader or build_status_registry_from_db
@@ -284,7 +270,6 @@ def assemble_backtest_runtime(
             history_fetcher_type,
             start_date,
             end_date,
-            tushare_token=tushare_token,
             config_symbols=symbols,
         )
 

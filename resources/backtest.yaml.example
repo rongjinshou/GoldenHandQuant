@@ -33,6 +33,4 @@ costs:
 
 data:
   cache_dir: "data/"
-  history_fetcher: "QmtHistoryDataFetcher"
-  tushare:
-    token: ""  # Set via TUSHARE_TOKEN env variable or fill in directly
+  history_fetcher: "DuckDBHistoryDataFetcher"

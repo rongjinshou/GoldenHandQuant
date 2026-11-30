@@ -2,16 +2,16 @@
 
 # GoldenHandQuant 专题文档索引
 
-> Catalog reviewed: 2026-11-30 · 专题 43 个 · 修改 `docs/catalog.yaml` 后重新生成。
+> Catalog reviewed: 2026-12-01 · 专题 44 个 · 修改 `docs/catalog.yaml` 后重新生成。
 
 ## 状态汇总
 
 | 状态 | 数量 |
 |---|---:|
-| active | 3 |
+| active | 1 |
 | accepted | 0 |
 | draft | 0 |
-| implemented | 33 |
+| implemented | 36 |
 | superseded | 4 |
 | archived | 3 |
 
@@ -19,9 +19,7 @@
 
 | 专题 | 入口 | 权威级别 | 说明 |
 |---|---|---|---|
-| `0705-research-narrative` | [入口](feat/0705-research-narrative/2026-07-05-research-narrative-design.md) | working | 待评审的信息架构改造。 |
-| `0705-research-retire` | [入口](feat/0705-research-retire/2026-07-05-research-retire-design.md) | working | 功能已实现，存量数据删除仍待显式确认。 |
-| `0711-shadow-control` | [入口](feat/0711-shadow-control/2026-07-11-shadow-control-design.md) | working | 当前影子盘过程与开闸判据；07-24 可靠性修复后从 07-27 开启新观察期。 |
+| `0711-shadow-control` | [入口](feat/0711-shadow-control/2026-07-11-shadow-control-design.md) | working | 当前影子盘过程与开闸判据；2026-12-01 复核确认 SC-1~SC-7 看护链路正常，待恢复登录 QMT 后开启新观察期。 |
 
 ## 已实施（决策记录）
 
@@ -46,6 +44,8 @@
 | `0704-frontend-framework` | [入口](feat/0704-frontend-framework/2026-07-04-frontend-framework-design.md) | decision-record | 当前 Vue3/Vite 前端基线。 |
 | `0704-live-prereqs` | [入口](feat/0704-live-prereqs/2026-07-04-live-prereqs-design.md) | decision-record | 真单 Spec 前置能力。 |
 | `0705-explorer-multi-symbol` | [入口](feat/0705-explorer-multi-symbol/2026-07-05-explorer-multi-symbol-design.md) | decision-record | 行情多标的叠加。 |
+| `0705-research-narrative` | [入口](feat/0705-research-narrative/2026-07-05-research-narrative-design.md) | decision-record | 驾驶舱研究流水线地图（PipelineMap）、业务化命名（buildRunLabel）与血缘提示均已在前端落地并经测试覆盖。 |
+| `0705-research-retire` | [入口](feat/0705-research-retire/2026-07-05-research-retire-design.md) | decision-record | 回测与判决整轮删除 API、前端二次确认及 prune_research_runs.py 已落地并随 1130 迁入 ResearchStore。 |
 | `0705-verdict-cards` | [入口](feat/0705-verdict-cards/2026-07-05-verdict-cards-design.md) | decision-record | 正文仍写待评审，但代码和验收已完成；catalog 为准。 |
 | `0710-frontend-ux-overhaul` | [入口](feat/0710-frontend-ux-overhaul/2026-07-10-frontend-ux-overhaul-design.md) | decision-record | 三批前端体验整改均有完成记录。 |
 | `0710-six-sigma-evolution` | [入口](feat/0710-six-sigma-evolution/2026-07-10-six-sigma-evolution-design.md) | decision-record | 六西格玛体检决策记录，残余项进入债务台账。 |
@@ -60,6 +60,7 @@
 | `0913-runner-asof-guard` | [入口](feat/0913-runner-asof-guard/2026-09-13-runner-asof-guard-design.md) | decision-record | 缺历史基本面拒绝决策已修复；专项及后续全量验收通过，旧成绩影响仍待 ASOF-1 审计。 |
 | `1130-config-and-wiring` | [入口](feat/1130-config-and-wiring/2026-11-30-config-and-wiring-design.md) | decision-record | 已基于 Pydantic v2 重构强类型配置模块（核销 TD-07 + quant config check），并将全部回测入口收口至统一装配工厂。 |
 | `1130-storage-split` | [入口](feat/1130-storage-split/2026-11-30-storage-split-design.md) | decision-record | 已拆分只读行情库 market.duckdb 与 SQLite WAL 实验库 research.db（含任务持久化），存量 60 行迁移对账通过，根治 503 锁冲突。 |
+| `1201-legacy-data-retirement` | [入口](feat/1201-legacy-data-retirement/2026-12-01-legacy-data-retirement-design.md) | decision-record | 已退役 CSV 与运行时 Tushare 旧数据通道，切换默认离线 DuckDB 源并固化 AST 纯度守卫，文档治理门禁达零告警。 |
 
 ## 已被替代
 

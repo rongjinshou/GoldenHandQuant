@@ -1,5 +1,5 @@
 schema_version: 1
-reviewed: 2026-11-30
+reviewed: 2026-12-01
 
 statuses:
   - draft
@@ -10,6 +10,13 @@ statuses:
   - archived
 
 features:
+  - id: 1201-legacy-data-retirement
+    status: implemented
+    authority: decision-record
+    entrypoint: docs/feat/1201-legacy-data-retirement/2026-12-01-legacy-data-retirement-design.md
+    reviewed: 2026-12-01
+    legacy: false
+    note: 已退役 CSV 与运行时 Tushare 旧数据通道，切换默认离线 DuckDB 源并固化 AST 纯度守卫，文档治理门禁达零告警。
   - id: 1130-config-and-wiring
     status: implemented
     authority: decision-record
@@ -225,19 +232,19 @@ features:
     legacy: true
     note: 行情多标的叠加。
   - id: 0705-research-narrative
-    status: active
-    authority: working
+    status: implemented
+    authority: decision-record
     entrypoint: docs/feat/0705-research-narrative/2026-07-05-research-narrative-design.md
-    reviewed: 2026-07-24
+    reviewed: 2026-12-01
     legacy: true
-    note: 待评审的信息架构改造。
+    note: 驾驶舱研究流水线地图（PipelineMap）、业务化命名（buildRunLabel）与血缘提示均已在前端落地并经测试覆盖。
   - id: 0705-research-retire
-    status: active
-    authority: working
+    status: implemented
+    authority: decision-record
     entrypoint: docs/feat/0705-research-retire/2026-07-05-research-retire-design.md
-    reviewed: 2026-07-24
+    reviewed: 2026-12-01
     legacy: true
-    note: 功能已实现，存量数据删除仍待显式确认。
+    note: 回测与判决整轮删除 API、前端二次确认及 prune_research_runs.py 已落地并随 1130 迁入 ResearchStore。
   - id: 0705-verdict-cards
     status: implemented
     authority: decision-record
@@ -263,9 +270,9 @@ features:
     status: active
     authority: working
     entrypoint: docs/feat/0711-shadow-control/2026-07-11-shadow-control-design.md
-    reviewed: 2026-07-24
+    reviewed: 2026-12-01
     legacy: false
-    note: 当前影子盘过程与开闸判据；07-24 可靠性修复后从 07-27 开启新观察期。
+    note: 当前影子盘过程与开闸判据；2026-12-01 复核确认 SC-1~SC-7 看护链路正常，待恢复登录 QMT 后开启新观察期。
   - id: 0711-st-honesty
     status: implemented
     authority: decision-record

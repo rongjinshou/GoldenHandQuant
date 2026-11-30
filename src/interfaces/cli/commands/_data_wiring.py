@@ -71,36 +71,21 @@ def build_data_wiring(
         settings = load_backtest_config(config_path)
         config_symbols = settings.backtest.symbols
         fetcher_type = settings.data.history_fetcher
-        tushare_token = settings.data.tushare.token
     except FileNotFoundError:
         print(f"Config not found ({config_path}), using default symbols.")
         config_symbols = ["000021.SZ"]
-        fetcher_type = "TushareHistoryDataFetcher"
-        tushare_token = None
+        fetcher_type = "DuckDBHistoryDataFetcher"
 
     resolved = resolve_fetcher_type(fetcher_type, force_online=force_online)
     if resolved != fetcher_type:
         print(f"(refresh 强制在线: {fetcher_type} → {resolved})")
     fetcher_type = resolved
 
-    if fetcher_type == "TushareHistoryDataFetcher":
-        if write_market:
-            from src.infrastructure.gateway.tushare_fundamental_fetcher import (
-                TushareFundamentalFetcher,
-            )
-            from src.infrastructure.gateway.tushare_history_data import TushareHistoryDataFetcher
-
-            history_fetcher: object = TushareHistoryDataFetcher(token=tushare_token)
-            fundamental_fetcher: object = TushareFundamentalFetcher(token=tushare_token)
-        else:
-            history_fetcher = _OfflineNoFetch()
-            fundamental_fetcher = _OfflineNoFetch()
-        source = "tushare"
-    elif fetcher_type == "DuckDBHistoryDataFetcher" or not write_market:
+    if fetcher_type == "DuckDBHistoryDataFetcher" or not write_market:
         if fetcher_type == "DuckDBHistoryDataFetcher":
             print("(离线模式: DuckDB 只读装载, 如需补数请运行 quant data refresh)")
-        history_fetcher = _OfflineNoFetch()
-        fundamental_fetcher = _OfflineNoFetch()
+        history_fetcher: object = _OfflineNoFetch()
+        fundamental_fetcher: object = _OfflineNoFetch()
         source = "qmt"
     else:
         from src.infrastructure.gateway.qmt_fundamental_fetcher import QmtFundamentalFetcher

@@ -74,14 +74,12 @@ def run_comparison_cli(args: argparse.Namespace) -> None:
         default_end = settings.backtest.end_date
         initial_capital = settings.backtest.initial_capital
         history_fetcher_type = settings.data.history_fetcher
-        tushare_token = settings.data.tushare.token
     else:
         default_symbols = ["000021.SZ"]
         default_start = "2020-01-01"
         default_end = datetime.now().strftime("%Y-%m-%d")
         initial_capital = 1_000_000.0
-        history_fetcher_type = "TushareHistoryDataFetcher"
-        tushare_token = None
+        history_fetcher_type = "DuckDBHistoryDataFetcher"
 
     cap_override = getattr(args, "initial_capital", None)
     if cap_override is not None:
@@ -127,7 +125,6 @@ def run_comparison_cli(args: argparse.Namespace) -> None:
         end_date=end_date,
         initial_capital=initial_capital,
         history_fetcher_type=history_fetcher_type,
-        tushare_token=tushare_token,
         settings=settings,
         single_strategy_only=(len(strategy_names) == 1),
     )

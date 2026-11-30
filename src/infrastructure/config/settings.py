@@ -89,14 +89,11 @@ class QmtSettings(_SettingsBase):
     accounts: list[QmtAccountConfig] = Field(default_factory=list)
 
 
-class TushareDataSettings(_SettingsBase):
-    token: str | None = None
-
-
 class DataSettings(_SettingsBase):
     cache_dir: str = "data/"
-    history_fetcher: str = "TushareHistoryDataFetcher"
-    tushare: TushareDataSettings = Field(default_factory=TushareDataSettings)
+    history_fetcher: Literal["DuckDBHistoryDataFetcher", "QmtHistoryDataFetcher"] = (
+        "DuckDBHistoryDataFetcher"
+    )
 
 
 class SystemGateSettings(_SettingsBase):
