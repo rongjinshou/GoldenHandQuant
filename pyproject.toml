@@ -32,7 +32,7 @@ dev = [
     "black>=23.0",
     "httpx",
 ]
-qmt = ["xtquant"]  # Windows/WSL only
+qmt = ["xtquant"]  # Windows only
 market-data = ["akshare>=1.18"]  # 可选的东方财富市值兜底源
 api = ["fastapi", "uvicorn"]
 ml = [

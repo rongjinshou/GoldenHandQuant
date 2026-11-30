@@ -42,8 +42,8 @@
   允许扁平放置；文件名 `test_<源文件名>.py`。
 - 例：`src/domain/account/entities/asset.py` → `tests/domain/account/test_asset.py`；
   `src/application/auto_trade_app.py` → `tests/application/test_auto_trade_app.py`。
-- 例外：需要 xtquant 的网关测试在 `tests/infrastructure/gateway/`（CI/WSL 默认跳过），
-  离线可跑的网关测试放 `tests/infrastructure/gateway_offline/`。
+- 例外：需要 `xtquant` SDK 的网关测试在 `tests/infrastructure/gateway/`（Windows 主环境下强制运行；非 Windows CI 才跳过），
+  无 SDK 依赖的网关测试放 `tests/infrastructure/gateway_offline/`。
 
 ## 6. 测试工具约定
 
@@ -52,12 +52,11 @@
 - 测试替身的轮询/时钟类行为要防死循环：替身状态序列耗尽后应返回终态而非中间态
   （教训记录：`docs/feat/0611-closed-loop/2026-06-11-night-review.md`）。
 
-## 7. 本机环境注记 (Windows + WSL)
+## 7. 本机环境注记（纯 Windows 单一环境）
 
-- 运行命令：`python -m pytest tests/`（2026-07-10 起 gateway 测试回归标准命令：
-  这些测试本就 mock 掉 SDK，历史 `--ignore` 是 xtquant 导入即崩的连坐；现由
-  `tests/infrastructure/gateway/conftest.py` 守卫——Windows 全跑、WSL 优雅跳过）。
-- 日常离线工程验收：`$WIN_PYTHON -s scripts/verify_all.py --offline --frontend`
+- 项目统一在 Windows 原生环境运行（WSL 已退出研发链条）。
+- 运行命令：`python -m pytest tests/`（`tests/infrastructure/gateway/conftest.py` 在 Windows 下强制要求 `xtquant.xttrader` 可导入并全跑，禁止静默跳过）。
+- 日常离线工程验收：`python -s scripts/verify_all.py --offline --frontend`
   （依赖一致性、ruff 全仓、文档治理、pytest 全量、前端产物哈希、vitest/typecheck）。
   不需生产数据/QMT 在线；`--skip-data` 为兼容别名。各 Python 子进程带 `-s`，
   排除用户级 site-packages；初次安装依赖需联网，离线不是进程网络沙箱。

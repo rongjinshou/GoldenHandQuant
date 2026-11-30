@@ -59,9 +59,9 @@ reviewed: 2026-07-24
 ## 自动检查
 
 ```powershell
-$WIN_PYTHON scripts/build_docs_index.py --check
-$WIN_PYTHON scripts/check_docs.py
-$WIN_PYTHON scripts/verify_all.py
+python scripts/build_docs_index.py --check
+python scripts/check_docs.py
+python -s scripts/verify_all.py --offline --frontend
 ```
 
 `INDEX.md` 禁止手工编辑；修改 `catalog.yaml` 后运行 `scripts/build_docs_index.py` 重新生成。

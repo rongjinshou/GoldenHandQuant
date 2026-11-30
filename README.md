@@ -24,24 +24,15 @@ interfaces (CLI / FastAPI / Dashboard)
 - 领域层只定义 `Protocol` 接口（`ITradeGateway`、`IHistoryDataFetcher`…），
   infrastructure 提供 QMT 实现与回测 Mock 实现，应用层依赖注入
 
-## 环境准备
+## 环境准备（Windows 原生）
 
-```bash
+```powershell
 conda create -n goldenhandquant python=3.13 -y
 conda activate goldenhandquant
-pip install -e ".[dev,api]"
+pip install -e ".[dev,api,ml,qmt,market-data]"
 ```
 
-**QMT/xtquant 注意**：xtquant 仅 Windows 可用。WSL 开发时，取数/因子测试用
-Windows conda Python 跑，纯回测/测试可用任一侧：
-
-```bash
-WIN_PYTHON="/mnt/c/Users/11492/.conda/envs/goldenhandquant/python.exe"  # 按机器调整
-$WIN_PYTHON -m src.interfaces.cli.quant factor-test ...   # 需要 QMT
-python -m src.interfaces.cli.run_backtest                 # 不需要 QMT
-```
-
-取数前需启动 QMT 客户端（投研版/极简版）。
+**QMT/xtquant 注意**：项目统一在 Windows 原生环境下研发与运行；需要拉取在线行情或连接实盘/影子盘时，请先启动本地 QMT 客户端（投研版/极简模式），离线回测与单元测试可直接读取本地 `data/market.duckdb` 或内存替身运行。
 
 ## 快速开始（三步看到全貌）
 
@@ -93,9 +84,10 @@ quant dashboard          # → http://127.0.0.1:8501/ui/
 
 ## 测试与 Lint
 
-```bash
-python -m pytest tests/ --ignore=tests/infrastructure/gateway/   # 全量（不依赖 QMT）
-ruff check src/
+```powershell
+python -s scripts/verify_all.py --offline --frontend
+python -m pytest tests/
+ruff check src/ tests/ scripts/
 ```
 
 约定：pytest AAA 模式；domain 测试不用 mock；测试目录与 `src/` 镜像。

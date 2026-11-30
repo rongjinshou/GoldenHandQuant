@@ -68,12 +68,12 @@
 
 ## 4. 数据维护 CLI
 
-```bash
+```powershell
 # 行情库刷新（只刷缺口）与状态
-$WIN_PYTHON -m src.interfaces.cli.quant data refresh --start-date ... --end-date ...
-$WIN_PYTHON -m src.interfaces.cli.quant data status
+python -m src.interfaces.cli.quant data refresh --start-date ... --end-date ...
+python -m src.interfaces.cli.quant data status
 # 因子判决（结果入 factor_verdicts, feature_version 版本化）
-$WIN_PYTHON -m src.interfaces.cli.quant factor-test --factors P0 --split-date 2024-06-30
+python -m src.interfaces.cli.quant factor-test --factors P0 --split-date 2024-06-30
 ```
 
 日增量总市值由 `scripts/sync_market_cap.py` 按

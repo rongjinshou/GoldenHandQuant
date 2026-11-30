@@ -40,8 +40,8 @@ Never use an implementation checklist as a substitute for architecture design.
 6. Run:
 
 ```powershell
-$WIN_PYTHON scripts/build_docs_index.py
-$WIN_PYTHON scripts/check_docs.py
+python scripts/build_docs_index.py
+python scripts/check_docs.py
 ```
 
 ## Review a design
