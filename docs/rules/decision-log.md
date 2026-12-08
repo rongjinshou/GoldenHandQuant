@@ -5,6 +5,7 @@
 
 | 日期 | 决策 | 理由（一句话） | 详情 |
 |---|---|---|---|
+| 2026-12-08 | 落地截面回测四重提速（单 SQL 批量取数 + `bisect_right` `O(log N)` 切片 + `limit=2` 快路径 + 自动接线 `StoredFeatureSource`）；拆分驾驶舱回测摘要/单条详情并新增 `/api/live/snapshot` 核销债 `D5`；扩充 Ruff `B`/`RUF`/`T20` 与 `ty` 静态类型门禁进 `verify_all.py` | 消除全市场回测百万次线性切片与 5,200 次碎片 SQL 开销，根治前端重复拉取数 MB 曲线与 8 路并发慢轮询，并以亚秒级静态门禁拦截冻结时间戳、协议签名失配与非法 SDK 参数等隐性缺陷 | `docs/feat/1208-speedup-d5-quality/`；1,000 股装载+切片实测 `0.40s`/`0.50ms`，全仓 Ruff+`ty` 零告警通过 |
 | 2026-12-01 | 退役 `data_loader`、运行时 `tushare_*_fetcher` 与 `QmtHistoryDataFetcher(csv_cache)`，默认历史源切 `DuckDBHistoryDataFetcher` 并将“运行时 `src/` 禁引 `tushare`/`efinance`”入 AST 门禁；同步结项/复核 3 个超期活跃文档 | 彻底根除每股 CSV/`_fetch_meta.json` 第二账本与假基本面隐患，把“运行时零依赖 tushare”从口头约定升格为自动门禁，同时消除文档门禁积压告警 | `docs/feat/1201-legacy-data-retirement/`、`REVIVAL.md` §八；`check_docs.py` 达成 0 错误 0 告警 |
 | 2026-11-30 | 配置模块迁至 Pydantic v2 严格 Schema（`extra="forbid"`）并新增 `quant config check`；回测三处入口收口至 `_backtest_wiring.py` 统一装配根 | 消除手工 `.pop()` 拆字典债务（`TD-07`）与 YAML 拼写静默丢配置风险，同时根治回测 CLI/驾驶舱漏接 `EqualWeightSizer`、风控指数与 `--params` 数值转型的分叉 | `docs/feat/1130-config-and-wiring/`；本机全部 `resources/*.yaml` 严格校验通过 |
 | 2026-11-30 | 存储架构拆分为三库：只读行情底座 `market.duckdb` + 高频读写实验库 `research.db`（SQLite WAL）+ 交易账本 `trading.db`，并将 `factor-test` 默认改为纯只读 | 60 行实验元数据混装在 2.78GB 列存库中且 `factor-test` 隐式拿写锁导致驾驶舱 503；拆库+只读默认后研究并发零锁冲突且任务历史重启可恢复 | `docs/feat/1130-storage-split/`；存量 40 条判决 + 20 条回测无损迁移对账通过，`market.duckdb` 原字节未动 |

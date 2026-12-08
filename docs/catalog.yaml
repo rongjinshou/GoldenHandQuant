@@ -1,5 +1,5 @@
 schema_version: 1
-reviewed: 2026-12-01
+reviewed: 2026-12-08
 
 statuses:
   - draft
@@ -10,6 +10,13 @@ statuses:
   - archived
 
 features:
+  - id: 1208-speedup-d5-quality
+    status: implemented
+    authority: decision-record
+    entrypoint: docs/feat/1208-speedup-d5-quality/2026-12-08-speedup-d5-quality-design.md
+    reviewed: 2026-12-08
+    legacy: false
+    note: 已落地截面回测全链路提速、驾驶舱回测按需明细与实盘单连接聚合快照（核销债 D5），并将 Ruff B/RUF/T20 与 ty 静态类型门禁纳入一键验收链。
   - id: 1201-legacy-data-retirement
     status: implemented
     authority: decision-record

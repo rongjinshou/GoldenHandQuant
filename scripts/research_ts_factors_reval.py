@@ -100,7 +100,7 @@ def main() -> int:
     print("[2/2] 六假设独立窗口复验…", flush=True)
     runner, vneu = VectorizedRunner(), VectorizedNeutralizer()
     rows = []
-    for fid, name, col, direction, why in RESEARCH_FACTORS:
+    for fid, name, col, direction, _why in RESEARCH_FACTORS:
         label = f"reval2010s:{'-' if direction < 0 else ''}{col}"
         s_is = direction * pd.to_numeric(is_panel.df[col], errors="coerce")
         s_oos = direction * pd.to_numeric(oos_panel.df[col], errors="coerce")

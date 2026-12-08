@@ -8,6 +8,7 @@ B7: 回测 runner 原走 `CrossSectionBuilder._compute_bar_metrics`(手写, retu
 
 from __future__ import annotations
 
+import math
 from datetime import datetime
 from typing import Protocol
 
@@ -75,35 +76,67 @@ class FeatureEngineFeatureSource:
 
 
 class StoredFeatureSource:
-    """读已入库 stock_features（离线回测复用别重算）。
+    """读已入库 stock_features（离线回测复用预计算特征，可选对缺失标的回退即时计算）。
 
-    features_df: 列含 date / symbol / 各 TECHNICAL_COLUMNS。按日预分组, 每日按需转 dict。
+    features_df: 列含 date / symbol / 各 TECHNICAL_COLUMNS。按日预分组并按需物化字典缓存。
     """
 
-    def __init__(self, features_df: pd.DataFrame) -> None:
+    def __init__(
+        self,
+        features_df: pd.DataFrame,
+        *,
+        fallback_to_engine: bool = False,
+    ) -> None:
         self._cols = [c for c in TECHNICAL_COLUMNS if c in features_df.columns]
         self._by_date: dict[str, pd.DataFrame] = {}
+        self._day_cache: dict[str, dict[str, dict[str, float]]] = {}
+        self._fallback = FeatureEngineSnapshotSource() if fallback_to_engine else None
         if not features_df.empty:
             ds = pd.to_datetime(features_df["date"]).dt.strftime("%Y-%m-%d")
             for key, grp in features_df.groupby(ds, sort=False):
-                self._by_date[key] = grp
+                self._by_date[str(key)] = grp
+
+    def _materialize_day(self, date_key: str) -> dict[str, dict[str, float]] | None:
+        cached = self._day_cache.get(date_key)
+        if cached is not None:
+            return cached
+        day = self._by_date.get(date_key)
+        if day is None:
+            return None
+
+        syms = day["symbol"].tolist()
+        col_arrays = [(c, day[c].tolist()) for c in self._cols]
+        day_map: dict[str, dict[str, float]] = {}
+        n_rows = len(syms)
+        for idx in range(n_rows):
+            feats: dict[str, float] = {}
+            for col_name, values in col_arrays:
+                val = values[idx]
+                if val is not None and not (isinstance(val, float) and math.isnan(val)):
+                    feats[col_name] = float(val)
+            day_map[str(syms[idx])] = feats
+
+        self._day_cache[date_key] = day_map
+        # 物化后释放原 DataFrame 分片引用，降低长回测驻留内存
+        self._by_date.pop(date_key, None)
+        return day_map
 
     def features_for(
         self, date: datetime, symbols: list[str], windows: dict[str, list[Bar]]
     ) -> dict[str, dict[str, float]]:
-        day = self._by_date.get(pd.Timestamp(date).strftime("%Y-%m-%d"))
-        if day is None:
-            return {}
-        wanted = set(symbols)
+        date_key = pd.Timestamp(date).strftime("%Y-%m-%d")
+        day_map = self._materialize_day(date_key)
         out: dict[str, dict[str, float]] = {}
-        for row in day.itertuples(index=False):
-            sym = row.symbol
-            if sym not in wanted:
-                continue
-            feats = {
-                c: float(getattr(row, c))
-                for c in self._cols
-                if pd.notna(getattr(row, c))
-            }
-            out[sym] = feats
+        if day_map is not None:
+            for sym in symbols:
+                if sym in day_map:
+                    out[sym] = day_map[sym]
+                elif self._fallback is not None and sym in windows:
+                    out[sym] = self._fallback.features_for(sym, windows[sym])
+            return out
+
+        if self._fallback is not None:
+            for sym in symbols:
+                if sym in windows:
+                    out[sym] = self._fallback.features_for(sym, windows[sym])
         return out

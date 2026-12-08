@@ -156,18 +156,40 @@ async def delete_verdict(
     return {"deleted": deleted}
 
 
+def _parse_backtest_run_json(run: dict) -> dict:
+    for s in run["strategies"]:
+        s["equity_curve"] = json.loads(s["equity_curve"]) if s.get("equity_curve") else {}
+        s["params"] = json.loads(s["params"]) if s.get("params") else {}
+        s["trades"] = json.loads(s["trades"]) if s.get("trades") else []
+    return run
+
+
 @router.get("/backtests")
-async def backtests(store: ResearchStore | None = Depends(get_experiment_store)):
-    """历次回测结果 (倒序, 同 run 多策略并排)。equity_curve/params/trades 解析为对象。"""
+async def backtests(
+    include_detail: bool = True,
+    limit: int = 100,
+    store: ResearchStore | None = Depends(get_experiment_store),
+):
+    """历次回测结果 (倒序, 同 run 多策略并排)。include_detail=False 仅返回轻量指标与参数摘要。"""
     if store is None:
         return {"runs": []}
-    runs = store.load_backtest_runs()
-    for run in runs:
-        for s in run["strategies"]:
-            s["equity_curve"] = json.loads(s["equity_curve"]) if s["equity_curve"] else {}
-            s["params"] = json.loads(s["params"]) if s["params"] else {}
-            s["trades"] = json.loads(s["trades"]) if s.get("trades") else []
-    return {"runs": runs}
+    bounded_limit = min(max(limit, 1), 500)
+    runs = store.load_backtest_runs(limit=bounded_limit, include_detail=include_detail)
+    return {"runs": [_parse_backtest_run_json(run) for run in runs]}
+
+
+@router.get("/backtests/{run_id}")
+async def backtest_detail(
+    run_id: str,
+    store: ResearchStore | None = Depends(get_experiment_store),
+):
+    """按需读取单轮完整回测详情（含净值曲线与成交明细）。"""
+    if store is None:
+        raise HTTPException(status_code=404, detail=f"run 不存在: {run_id}")
+    run = store.get_backtest_run(run_id)
+    if run is None:
+        raise HTTPException(status_code=404, detail=f"run 不存在: {run_id}")
+    return {"run": _parse_backtest_run_json(run)}
 
 
 @router.delete("/backtests/{run_id}")

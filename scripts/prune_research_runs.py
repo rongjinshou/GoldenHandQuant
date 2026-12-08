@@ -23,7 +23,7 @@ from pathlib import Path
 
 sys.path.insert(0, os.getcwd())
 
-from src.infrastructure.persistence.research_store import (  # noqa: E402
+from src.infrastructure.persistence.research_store import (
     ResearchStore,
     resolve_research_db_path,
 )

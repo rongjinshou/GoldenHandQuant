@@ -251,3 +251,32 @@ class TestBadJsonTicket:
             assert bad_entry["content"] is None
         finally:
             app.dependency_overrides.clear()
+
+
+class TestLiveSnapshotAggregation:
+    """1201-dashboard-slim (债 D5): /api/live/snapshot 单连接聚合返回完整实盘页数据。"""
+
+    def test_snapshot_aggregates_all_sections_with_filters(self, client) -> None:
+        resp = client.get("/api/live/snapshot?mode=dry_run&audit_action=place_order")
+        assert resp.status_code == 200
+        body = resp.json()
+        assert body["overview"]["db_exists"] is True
+        assert {r["symbol"] for r in body["positions"]["positions"]} == {"600000.SH"}
+        assert body["budget"]["submitted_notional"] == 1000.0
+        assert body["config"]["config_exists"] is True
+        assert body["config"]["auto_trade"]["mode"] == "dry_run"
+        assert len(body["cycles"]["cycles"]) == 1
+        assert len(body["executions"]["executions"]) == 3
+        assert [r["log_id"] for r in body["audit"]["logs"]] == ["a2"]
+        assert len(body["tickets"]["tickets"]) == 1
+
+    def test_snapshot_missing_db_returns_explicit_empty_sections(self, client) -> None:
+        app.dependency_overrides[get_trading_db_path] = lambda: "/nope/missing.db"
+        resp = client.get("/api/live/snapshot")
+        assert resp.status_code == 200
+        body = resp.json()
+        assert body["overview"]["db_exists"] is False
+        assert body["positions"]["positions"] == []
+        assert body["cycles"]["cycles"] == []
+        assert body["executions"]["executions"] == []
+        assert body["audit"]["logs"] == []

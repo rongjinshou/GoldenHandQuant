@@ -159,7 +159,7 @@ class MLReturnPredictionStrategy(CrossSectionalStrategy):
             return []
 
         # 1. 提取特征矩阵
-        feature_dict, symbols = self._extract_features(universe)
+        feature_dict, _symbols = self._extract_features(universe)
         if not feature_dict:
             return []
 

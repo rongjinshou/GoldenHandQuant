@@ -38,7 +38,7 @@ def _fetch_last_prices(symbols: list[str]) -> dict[str, float]:
     try:
         from src.infrastructure.gateway.xtquant_client import xtdata
         ticks = xtdata.get_full_tick(symbols) or {}
-    except Exception as e:  # noqa: BLE001 — 行情读不到不影响账户快照
+    except Exception as e:
         print(f"  (取最新价失败, last_price 留空: {e!r})")
         return {}
     out: dict[str, float] = {}
@@ -68,7 +68,7 @@ def sync_once(db_path: str, config_path: str) -> bool:
     session_id = _derived_session_id(qmt.session_id)
     try:
         account_id = resolve_account_id(qmt, qmt.userdata_path, session_id)
-    except Exception as e:  # noqa: BLE001
+    except Exception as e:
         print(f"✗ 账号解析失败: {e}")
         print("  → 请确认 QMT 交易端已以「极简模式」登录; 或设置环境变量 QMT_ACCOUNT_ID。")
         return False

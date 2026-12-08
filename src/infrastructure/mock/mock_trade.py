@@ -6,6 +6,7 @@ from src.domain.backtest.value_objects.trade_record import TradeRecord
 from src.domain.market.interfaces.gateways.market_gateway import IMarketGateway
 from src.domain.market.value_objects.price_limit import calculate_price_limits, get_price_limit_ratio
 from src.domain.market.value_objects.suspension import StockStatusRegistry
+from src.domain.market.value_objects.timeframe import Timeframe
 from src.domain.trade.entities.order import Order
 from src.domain.trade.exceptions import OrderSubmitError
 from src.domain.trade.interfaces.gateways.trade_gateway import ITradeGateway
@@ -123,7 +124,7 @@ class MockTradeGateway(ITradeGateway, IAccountGateway):
             raise OrderSubmitError("Volume must be positive")
 
         # 2. 获取当前行情
-        bars = self.market_gateway.get_recent_bars(order.ticker, "1d", 1)
+        bars = self.market_gateway.get_recent_bars(order.ticker, Timeframe.DAY_1, 1)
         if not bars:
             raise OrderSubmitError(f"No market data for {order.ticker}")
         bar = bars[0]
@@ -166,7 +167,7 @@ class MockTradeGateway(ITradeGateway, IAccountGateway):
             raise OrderSubmitError(f"Insufficient liquidity: max volume {max_vol} < 100")
 
         # 涨跌停校验
-        prev_bars = self.market_gateway.get_recent_bars(order.ticker, "1d", 2)
+        prev_bars = self.market_gateway.get_recent_bars(order.ticker, Timeframe.DAY_1, 2)
         if len(prev_bars) >= 2:
             prev_close = prev_bars[-2].close  # 前复权: 涨跌停比例判断不受复权影响
             if prev_close > 0:

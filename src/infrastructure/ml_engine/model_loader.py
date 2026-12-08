@@ -1,3 +1,4 @@
+import importlib
 from pathlib import Path
 from typing import Any
 
@@ -18,7 +19,7 @@ class ModelLoader:
 
     def load_catboost(self, model_name: str) -> Any:
         """加载 CatBoost 模型（基于文件 mtime 的缓存失效）。"""
-        import catboost
+        catboost = importlib.import_module("catboost")
         path = self._model_dir / f"{model_name}.cbm"
         if not self._is_cache_valid(model_name, path):
             if not path.exists():
@@ -31,7 +32,7 @@ class ModelLoader:
 
     def load_xgboost(self, model_name: str) -> Any:
         """加载 XGBoost 模型（基于文件 mtime 的缓存失效）。"""
-        import xgboost as xgb
+        xgb = importlib.import_module("xgboost")
         path = self._model_dir / f"{model_name}.json"
         if not self._is_cache_valid(model_name, path):
             if not path.exists():

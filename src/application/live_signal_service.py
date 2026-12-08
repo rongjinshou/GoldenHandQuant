@@ -1,7 +1,8 @@
 import logging
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from datetime import datetime
+from typing import Protocol
 from uuid import uuid4
 
 from src.application.data_health import DataHealthError
@@ -75,6 +76,10 @@ class ScanSnapshot:
     note: str
 
 
+class _LiveTradeGateway(ITradeGateway, IAccountGateway, Protocol):
+    """实盘/干跑统一网关协议（下单委托 + 决策同源资产/持仓查询）。"""
+
+
 class LiveSignalService:
     """半自动交易信号编排服务。
 
@@ -85,7 +90,7 @@ class LiveSignalService:
         self,
         market_gateway: IMarketGateway,
         account_gateway: IAccountGateway,
-        trade_gateway: ITradeGateway,
+        trade_gateway: _LiveTradeGateway,
         sizer: IPositionSizer | None = None,
         slippage_buy: float = 0.001,
         slippage_sell: float = 0.001,
@@ -363,7 +368,7 @@ class LiveSignalService:
 
     def place_confirmed_orders(
         self,
-        displays: list[SignalDisplay],
+        displays: Sequence[SignalDisplay],
         *,
         quote_fetcher=None,
         max_notional: float = 1500.0,
@@ -421,7 +426,7 @@ class LiveSignalService:
                 available_cash=asset.available_cash if asset else 0.0,
                 available_volume=pos.available_volume if pos else 0,
             )
-            if not gate.passed:
+            if not gate.passed or gate.limit_price is None:
                 results.append(OrderResult(
                     symbol=display.symbol, direction=display.direction,
                     success=False,

@@ -10,10 +10,10 @@ import time
 
 sys.path.insert(0, os.getcwd())
 
-from src.domain.market.services.feature_engine import FEATURE_VERSION  # noqa: E402
-from src.domain.strategy.factor_test.panel import FactorPanel  # noqa: E402
-from src.domain.strategy.factor_test.vectorized_runner import VectorizedRunner  # noqa: E402
-from src.infrastructure.persistence.market_data_store import MarketDataStore  # noqa: E402
+from src.domain.market.services.feature_engine import FEATURE_VERSION
+from src.domain.strategy.factor_test.panel import FactorPanel
+from src.domain.strategy.factor_test.vectorized_runner import VectorizedRunner
+from src.infrastructure.persistence.market_data_store import MarketDataStore
 
 START, END, SPLIT, SOURCE = "2021-01-01", "2026-06-13", "2024-06-30", "qmt"
 

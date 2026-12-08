@@ -52,7 +52,7 @@ class TestTradingScheduler:
         scheduler = TradingScheduler()
         try:
             scheduler.start()
-            assert False, "Should have raised RuntimeError"
+            raise AssertionError("Should have raised RuntimeError")
         except RuntimeError as e:
             assert "未注册" in str(e)
 

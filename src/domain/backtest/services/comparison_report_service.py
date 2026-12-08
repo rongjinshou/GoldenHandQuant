@@ -80,7 +80,7 @@ class ComparisonReportService:
 
         # 对齐并归一化到初始值 = 1.0
         aligned_curves: dict[str, list[float]] = {}
-        for r, eq_map in zip(reports, date_equity_maps):
+        for r, eq_map in zip(reports, date_equity_maps, strict=True):
             curve = [eq_map[d] for d in aligned_dates]
             if curve and curve[0] != 0:
                 initial = curve[0]
@@ -137,7 +137,7 @@ class ComparisonReportService:
         mean_x = sum(x) / n
         mean_y = sum(y) / n
 
-        cov = sum((xi - mean_x) * (yi - mean_y) for xi, yi in zip(x, y))
+        cov = sum((xi - mean_x) * (yi - mean_y) for xi, yi in zip(x, y, strict=True))
         var_x = sum((xi - mean_x) ** 2 for xi in x)
         var_y = sum((yi - mean_y) ** 2 for yi in y)
 

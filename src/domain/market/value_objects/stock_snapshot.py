@@ -1,5 +1,8 @@
+from __future__ import annotations
+
 from dataclasses import dataclass
 from datetime import datetime
+from typing import TYPE_CHECKING, Any
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -75,8 +78,68 @@ class StockSnapshot:
     通过 __getattr__/__setattr__ 保持向后兼容的 flat 访问。
     """
 
-    __slots__ = ("symbol", "date", "name", "list_date",
-                 "price_volume", "fundamental", "technical")
+    __slots__ = (
+        "date",
+        "fundamental",
+        "list_date",
+        "name",
+        "price_volume",
+        "symbol",
+        "technical",
+    )
+
+    if TYPE_CHECKING:
+        symbol: str
+        date: datetime
+        name: str
+        list_date: datetime
+        price_volume: PriceVolumeData
+        fundamental: FundamentalData
+        technical: TechnicalIndicators
+        # Flat proxy attributes (PriceVolumeData)
+        close: float
+        open: float
+        high: float
+        low: float
+        volume: float
+        prev_close: float | None
+        turnover_rate: float | None
+        # Flat proxy attributes (FundamentalData)
+        market_cap: float
+        roe_ttm: float | None
+        ocf_ttm: float | None
+        pe_ratio: float | None
+        pb_ratio: float | None
+        roa_ttm: float | None
+        gross_margin: float | None
+        net_margin: float | None
+        asset_turnover: float | None
+        current_ratio: float | None
+        debt_to_equity: float | None
+        pcf_ratio: float | None
+        ps_ratio: float | None
+        dividend_yield: float | None
+        earnings_growth: float | None
+        revenue_growth: float | None
+        # Flat proxy attributes (TechnicalIndicators)
+        return_5d: float | None
+        return_20d: float | None
+        return_60d: float | None
+        volatility_20d: float | None
+        volatility_60d: float | None
+        avg_turnover_20d: float | None
+        rsi_14: float | None
+        macd: float | None
+        macd_signal: float | None
+        ma_5: float | None
+        ma_20: float | None
+        ma_60: float | None
+        high_20d: float | None
+        low_20d: float | None
+        atr_14: float | None
+        skewness_20d: float | None
+        illiquidity_20d: float | None
+        obv_slope_20d: float | None
 
     def __init__(
         self,
@@ -159,7 +222,7 @@ class StockSnapshot:
             illiquidity_20d=illiquidity_20d, obv_slope_20d=obv_slope_20d,
         ))
 
-    def __getattr__(self, name: str) -> object:
+    def __getattr__(self, name: str) -> Any:
         """向后兼容: flat 访问代理到对应子对象。"""
         if name in _PRICE_VOLUME_FIELDS:
             return getattr(self.price_volume, name)

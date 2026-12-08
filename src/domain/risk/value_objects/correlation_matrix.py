@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime
 
 
@@ -17,7 +17,7 @@ class CorrelationMatrix:
     strategy_names: list[str]
     matrix: list[list[float]]
     window_size: int = 0
-    computed_at: datetime = datetime.now()
+    computed_at: datetime = field(default_factory=datetime.now)
     sample_count: int = 0
 
     @property

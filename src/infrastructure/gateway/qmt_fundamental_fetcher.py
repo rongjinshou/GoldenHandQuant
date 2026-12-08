@@ -7,8 +7,12 @@
 - market_cap: close_price × TotalVolume（实时计算，TotalVolume 来自合约详情）
 """
 
+from __future__ import annotations
+
+import logging
 from datetime import datetime
 from threading import Event
+from typing import ClassVar
 
 import pandas as pd
 
@@ -16,6 +20,8 @@ from src.domain.market.interfaces.gateways.fundamental_fetcher import IFundament
 from src.domain.market.value_objects.fundamental_snapshot import FundamentalSnapshot
 
 from .xtquant_client import xtdata
+
+logger = logging.getLogger(__name__)
 
 
 class QmtFundamentalFetcher(IFundamentalFetcher, IIndexDataFetcher):
@@ -28,8 +34,8 @@ class QmtFundamentalFetcher(IFundamentalFetcher, IIndexDataFetcher):
     - 指数日线: get_market_data_ex
     """
 
-    # 所需的财务报表
-    _TABLE_LIST = ['PershareIndex']
+    # 所需的财务报表（MiniQMT SWIG 接口要求 list）
+    _TABLE_LIST: ClassVar[list[str]] = ['PershareIndex']
 
     def fetch_by_range(
         self, start_date: str, end_date: str, symbols: list[str] | None = None
@@ -55,11 +61,10 @@ class QmtFundamentalFetcher(IFundamentalFetcher, IIndexDataFetcher):
                 except Exception:
                     pass
             if not symbols:
-                print("[QmtFundamentalFetcher] Failed to get stock list, falling back to empty.")
+                logger.warning("Failed to get stock list from QMT, falling back to empty.")
                 return []
         symbols = sorted(set(symbols))
-        print(f"[QmtFundamentalFetcher] Fetching fundamentals for {len(symbols)} stocks "
-              f"({start_date} ~ {end_date})...")
+        logger.info("Fetching fundamentals for %d stocks (%s ~ %s)...", len(symbols), start_date, end_date)
 
         # 2. 财务数据: 直接获取（QMT 本地已有，无需下载）
         # 注意: download_financial_data 同步版会卡死，已跳过
@@ -70,7 +75,7 @@ class QmtFundamentalFetcher(IFundamentalFetcher, IIndexDataFetcher):
             detail = xtdata.get_instrument_detail(sym)
             if detail:
                 instrument_map[sym] = detail
-        print(f"[QmtFundamentalFetcher] Loaded {len(instrument_map)} instrument details.")
+        logger.info("Loaded %d instrument details.", len(instrument_map))
 
         # 4. 批量下载历史数据 + 获取收盘价（用于计算总市值）
         close_map: dict[str, dict[str, float]] = {}
@@ -100,17 +105,19 @@ class QmtFundamentalFetcher(IFundamentalFetcher, IIndexDataFetcher):
                 for sym in batch:
                     if sym in data and not data[sym].empty:
                         df = data[sym]
-                        close_map[sym] = dict(zip(df.index, df['close']))
+                        close_map[sym] = dict(zip(df.index, df['close'], strict=True))
                         # 从第一批有数据的股票提取交易日历
                         if not trading_date_strs:
                             trading_date_strs = sorted(df.index.tolist())
             except Exception:
                 pass
         if not trading_date_strs:
-            print("[QmtFundamentalFetcher] No trading dates found, returning empty.")
+            logger.warning("No trading dates found, returning empty.")
             return []
-        print(f"[QmtFundamentalFetcher] Loaded close prices for {len(close_map)} stocks, "
-              f"{len(trading_date_strs)} trading days.")
+        logger.info(
+            "Loaded close prices for %d stocks, %d trading days.",
+            len(close_map), len(trading_date_strs),
+        )
 
         # 6. 获取财务数据（PershareIndex）
         fina_map: dict[str, list[tuple[str, dict]]] = {}
@@ -149,7 +156,7 @@ class QmtFundamentalFetcher(IFundamentalFetcher, IIndexDataFetcher):
                                 fina_map[sym] = entries
             except Exception:
                 pass
-        print(f"[QmtFundamentalFetcher] Loaded financial data for {len(fina_map)} stocks.")
+        logger.info("Loaded financial data for %d stocks.", len(fina_map))
 
         # 7. 组装 FundamentalSnapshot
         snapshots: list[FundamentalSnapshot] = []
@@ -208,7 +215,7 @@ class QmtFundamentalFetcher(IFundamentalFetcher, IIndexDataFetcher):
                     revenue_growth=metrics.get('inc_revenue_rate'),
                 ))
 
-        print(f"[QmtFundamentalFetcher] Generated {len(snapshots)} snapshots.")
+        logger.info("Generated %d fundamental snapshots.", len(snapshots))
         return snapshots
 
     def fetch_index_daily(
@@ -270,8 +277,7 @@ class QmtFundamentalFetcher(IFundamentalFetcher, IIndexDataFetcher):
             try:
                 xtdata.download_financial_data2(stock_list=batch, callback=callback)
                 if not done.wait(timeout=300):
-                    print(f"[QmtFundamentalFetcher] Warning: financial download batch "
-                          f"{i // batch_size + 1} timed out.")
+                    logger.warning("Financial download batch %d timed out.", i // batch_size + 1)
                 done.clear()
             except Exception as e:
-                print(f"[QmtFundamentalFetcher] Warning: financial download failed: {e}")
+                logger.warning("Financial download failed: %s", e)

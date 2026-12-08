@@ -58,7 +58,7 @@ def _get_latest_bar(symbol: str) -> dict | None:
     """降级方案：通过 get_market_data_ex 获取最近一个交易日数据。"""
     try:
         from src.infrastructure.gateway.xtquant_client import xtdata
-        xtdata.download_history_data(stock_code=symbol, period='1d', count=5)
+        xtdata.download_history_data(stock_code=symbol, period='1d')
         data = xtdata.get_market_data_ex(
             field_list=['open', 'high', 'low', 'close', 'volume', 'amount'],
             stock_list=[symbol],

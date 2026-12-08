@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 from fastapi import APIRouter
 
 router = APIRouter()
@@ -27,7 +29,7 @@ def strategies() -> dict:
 def factors() -> dict:
     from src.domain.strategy.factor_test.factor_catalog import ALL_FACTORS
 
-    items = [
+    items: list[dict[str, Any]] = [
         {
             "factor_id": f.factor_id,
             "name": f.name,

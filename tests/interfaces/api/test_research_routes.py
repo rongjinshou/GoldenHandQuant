@@ -151,6 +151,32 @@ class TestBacktests:
         assert strategy["equity_curve"]["values"] == [100000.0, 100500.0]
         assert strategy["params"] == {"timeframe": "1d"}
 
+    def test_slim_list_omits_heavy_curves_and_detail_endpoint_loads_on_demand(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ):
+        """1201-dashboard-slim (债 D5): include_detail=false 跳过曲线/成交大字段，/backtests/{run_id} 按需取全量。"""
+        research_db = str(tmp_path / "bt_slim.db")
+        monkeypatch.setenv("GHQ_RESEARCH_DB", research_db)
+        with ResearchStore(research_db) as rs:
+            rs.insert_backtest_runs([
+                build_backtest_run_row(_sample_report(), run_id="r-slim", params={"timeframe": "1d"})
+            ])
+
+        tc = TestClient(app)
+        slim_runs = tc.get("/api/research/backtests", params={"include_detail": "false"}).json()["runs"]
+        assert len(slim_runs) == 1
+        slim_strat = slim_runs[0]["strategies"][0]
+        assert slim_strat["total_return"] == pytest.approx(0.12)
+        assert slim_strat["equity_curve"] == {}
+        assert slim_strat["trades"] == []
+
+        detail_resp = tc.get("/api/research/backtests/r-slim")
+        assert detail_resp.status_code == 200
+        full_strat = detail_resp.json()["run"]["strategies"][0]
+        assert full_strat["equity_curve"]["values"] == [100000.0, 100500.0]
+
+        assert tc.get("/api/research/backtests/nonexistent").status_code == 404
+
 
 class TestSymbols:
     def test_prefix_search(self, client: TestClient):

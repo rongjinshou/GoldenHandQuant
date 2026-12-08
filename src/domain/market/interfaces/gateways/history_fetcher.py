@@ -27,3 +27,16 @@ class IHistoryDataFetcher(ABC):
             list[Bar]: K 线列表.
         """
         ...
+
+    def fetch_history_bars_batch(
+        self,
+        symbols: list[str],
+        timeframe: Timeframe,
+        start_date: str,
+        end_date: str,
+    ) -> list[Bar]:
+        """批量获取多个标的的历史 K 线（默认逐标的委派，列存网关可重写为单次查询）。"""
+        out: list[Bar] = []
+        for sym in symbols:
+            out.extend(self.fetch_history_bars(sym, timeframe, start_date, end_date))
+        return out

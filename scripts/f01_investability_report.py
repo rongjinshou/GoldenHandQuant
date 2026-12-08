@@ -55,7 +55,7 @@ def _ew_curve(con, start: str, end: str) -> tuple[list[str], list[float]]:
 
 
 def _slice(dates: list[str], values: list[float], lo: str, hi: str) -> list[float]:
-    return [v for d, v in zip(dates, values) if lo <= d <= hi]
+    return [v for d, v in zip(dates, values, strict=True) if lo <= d <= hi]
 
 
 def main() -> None:

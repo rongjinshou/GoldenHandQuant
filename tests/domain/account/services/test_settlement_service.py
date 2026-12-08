@@ -10,7 +10,7 @@ from src.domain.account.services.settlement_service import DailySettlementServic
 from src.domain.trade.entities.order import Order
 from src.domain.trade.value_objects.order_direction import OrderDirection
 from src.domain.trade.value_objects.order_status import OrderStatus
-from src.domain.trade.value_objects.order_type import OrderType  # noqa: I001
+from src.domain.trade.value_objects.order_type import OrderType
 
 FIXED_TIME = datetime(2026, 1, 1)
 

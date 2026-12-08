@@ -14,7 +14,7 @@ def _make_order(direction: OrderDirection) -> Order:
         ticker="600000.SH",
         direction=direction,
         price=10.0,
-        volume=100 if direction == OrderDirection.BUY else 100,
+        volume=100,
         created_at=datetime(2026, 1, 1),
     )
 

@@ -84,3 +84,39 @@ class TestFallback:
                              "2024-01-01", "2024-12-31")
 
         assert fb.calls and fb.calls[0][1] == Timeframe.MIN_5
+
+
+class TestBatchFetch:
+    """1201-backtest-engine-speedup: 单次 SQL 批量读取与缺失标的精确回退。"""
+
+    def test_batch_fetch_matches_per_symbol_and_falls_back_only_for_missing(self, tmp_path):
+        db = str(tmp_path / "m.duckdb")
+        with MarketDataStore(db, read_only=False) as s:
+            s.upsert_bars(
+                [_bar("600000.SH", f"2024-01-{d:02d}", 10.0 + d) for d in range(2, 6)]
+                + [_bar("000001.SZ", f"2024-01-{d:02d}", 20.0 + d) for d in range(2, 5)],
+                "qmt",
+            )
+
+        fb = _FakeFallback(bars=[_bar("000852.SH", "2024-01-02", 5000.0)])
+        f = DuckDBHistoryDataFetcher(db, fallback=fb)
+        try:
+            batch = f.fetch_history_bars_batch(
+                ["600000.SH", "000001.SZ", "000852.SH"],
+                Timeframe.DAY_1,
+                "2024-01-01",
+                "2024-01-10",
+            )
+            single_expected = (
+                f.fetch_history_bars("600000.SH", Timeframe.DAY_1, "2024-01-01", "2024-01-10")
+                + f.fetch_history_bars("000001.SZ", Timeframe.DAY_1, "2024-01-01", "2024-01-10")
+                + [_bar("000852.SH", "2024-01-02", 5000.0)]
+            )
+        finally:
+            f.close()
+
+        assert {(b.symbol, b.timestamp): b for b in batch} == {
+            (b.symbol, b.timestamp): b for b in single_expected
+        }
+        # 仅缺失的 000852.SH 触发一次 fallback
+        assert [c[0] for c in fb.calls] == ["000852.SH"]

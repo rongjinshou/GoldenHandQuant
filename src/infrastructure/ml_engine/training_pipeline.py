@@ -6,6 +6,7 @@ import json
 from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
+from typing import Any
 
 import joblib
 import numpy as np
@@ -103,7 +104,7 @@ class TrainingPipeline:
                 continue
 
             rows = [extract_base_features(s) for s in snapshots]
-            for row, snap in zip(rows, snapshots):
+            for row, snap in zip(rows, snapshots, strict=True):
                 row["close"] = snap.close
                 # 收集价格序列
                 if snap.symbol not in price_series:
@@ -172,7 +173,7 @@ class TrainingPipeline:
         feat_val: pd.DataFrame,
         label_val: pd.Series,
         config: LGBMConfig | None = None,
-    ) -> object:
+    ) -> Any:
         """训练 LightGBM 模型。
 
         Returns:
@@ -320,7 +321,7 @@ class TrainingPipeline:
             # 特征重要性
             importance: dict[str, float] = {}
             if hasattr(model, "feature_importances_"):
-                for fname, imp in zip(feat_train.columns, model.feature_importances_):
+                for fname, imp in zip(feat_train.columns, model.feature_importances_, strict=True):
                     importance[fname] = float(imp)
 
             # 保存模型（joblib 格式，路径与 model_loader.py 的 load_lightgbm 一致：models/{name}/model.joblib）

@@ -59,7 +59,7 @@ class BacktestRuntime:
     fetcher: Any
     market_gateway: MockMarketGateway
     trade_gateway: MockTradeGateway
-    status_registry: StockStatusRegistry
+    status_registry: StockStatusRegistry | None
     fundamental_registry: FundamentalRegistry | None
     stock_universe: list[str]
     data_symbols: list[str]
@@ -167,7 +167,7 @@ def build_history_fetcher(fetcher_type: str = "DuckDBHistoryDataFetcher") -> Any
             from src.infrastructure.gateway.qmt_history_data import QmtHistoryDataFetcher
 
             fallback = QmtHistoryDataFetcher()
-        except Exception as e:  # noqa: BLE001 — QMT 离线时安全降级
+        except Exception as e:
             print(f"QMT 回退不可用 (库内缺失标的将跳过): {e}")
         return DuckDBHistoryDataFetcher(
             os.environ.get("GHQ_MARKET_DB", DEFAULT_DB_PATH),
@@ -226,7 +226,7 @@ def build_backtest_cross_section(
 
         for sector in ["沪深A股"]:
             universe.extend(_xt.get_stock_list_in_sector(sector))
-    except Exception as e:  # noqa: BLE001 — QMT 不可用时降级, 不阻塞
+    except Exception as e:
         print(f"Warning: 无法加载全市场列表 ({e})")
     universe = sorted(set(universe))
     if max_universe is not None and len(universe) > max_universe:
@@ -234,6 +234,30 @@ def build_backtest_cross_section(
     snapshots = QmtFundamentalFetcher().fetch_by_range(start_date, end_date, symbols=universe or None)
     registry.load_snapshots(snapshots)
     return registry, sorted({s.symbol for s in snapshots})
+
+
+def build_stored_feature_source(
+    db_path: str,
+    start_date: str,
+    end_date: str,
+    symbols: list[str] | None = None,
+) -> Any | None:
+    """从 market.duckdb 只读预载 stock_features 构建 StoredFeatureSource（缺失标的自动回退实时计算）。"""
+    if not Path(db_path).exists():
+        return None
+    try:
+        from src.domain.market.services.feature_engine import FEATURE_VERSION
+        from src.domain.market.services.snapshot_feature_source import StoredFeatureSource
+        from src.infrastructure.persistence.market_data_store import MarketDataStore
+
+        with MarketDataStore(db_path, read_only=True) as store:
+            df = store.load_features_df(symbols or None, start_date, end_date, FEATURE_VERSION)
+        if df.empty:
+            return None
+        return StoredFeatureSource(df, fallback_to_engine=True)
+    except Exception as e:
+        print(f"Warning: 无法加载预计算 stock_features，回退实时计算 ({e})")
+        return None
 
 
 def assemble_backtest_runtime(
@@ -247,9 +271,11 @@ def assemble_backtest_runtime(
     history_fetcher_type: str = "DuckDBHistoryDataFetcher",
     settings: AppSettings | None = None,
     single_strategy_only: bool = True,
+    need_bar_history: bool | None = None,
     fetcher_builder: Callable[..., Any] = build_history_fetcher,
     cross_section_builder: Callable[..., tuple[FundamentalRegistry, list[str]]] = build_backtest_cross_section,
     status_loader: Callable[..., StockStatusRegistry] | None = None,
+    feature_source_builder: Callable[..., Any | None] = build_stored_feature_source,
 ) -> BacktestRuntime:
     """统一组装回测基础设施与应用服务。"""
     fetcher = fetcher_builder(history_fetcher_type)
@@ -265,6 +291,7 @@ def assemble_backtest_runtime(
 
     fundamental_registry: FundamentalRegistry | None = None
     stock_universe: list[str] = []
+    feature_source: Any | None = None
     if need_cross_section:
         fundamental_registry, stock_universe = cross_section_builder(
             history_fetcher_type,
@@ -272,6 +299,16 @@ def assemble_backtest_runtime(
             end_date,
             config_symbols=symbols,
         )
+        uses_hist = (
+            need_bar_history
+            if need_bar_history is not None
+            else bool(getattr(strategy, "uses_bar_history", False))
+        )
+        if uses_hist and history_fetcher_type == "DuckDBHistoryDataFetcher":
+            db_path = os.environ.get("GHQ_MARKET_DB", DEFAULT_DB_PATH)
+            feature_source = feature_source_builder(
+                db_path, start_date, end_date, stock_universe or symbols
+            )
 
     single_sizer, cs_sizer = build_sizers_from_settings(settings)
     primary_sizer = cs_sizer if (single_strategy_only and need_cross_section) else single_sizer
@@ -288,6 +325,7 @@ def assemble_backtest_runtime(
         status_registry=status_registry,
         fundamental_registry=fundamental_registry,
         risk_settings=risk_settings,
+        feature_source=feature_source,
     )
 
     index_symbols: list[str] = []
@@ -379,7 +417,7 @@ def _reproducibility_metadata() -> dict[str, Any]:
         )
         if dirty.returncode == 0:
             meta["git_dirty"] = bool(dirty.stdout.strip())
-    except Exception:  # noqa: BLE001
+    except Exception:
         pass
     return meta
 
@@ -392,11 +430,14 @@ def _data_fingerprint(market_db_path: str) -> dict[str, Any]:
         from src.infrastructure.persistence.market_data_store import MarketDataStore
 
         with MarketDataStore(market_db_path, read_only=True) as store:
-            rows, max_date = store._conn.execute(  # noqa: SLF001 — 同为持久层协作
+            row = store._conn.execute(
                 "SELECT COUNT(*), MAX(date) FROM bars"
             ).fetchone()
+        if row is None:
+            return {"bars_rows": None, "bars_max_date": None}
+        rows, max_date = row
         return {"bars_rows": rows, "bars_max_date": str(max_date)}
-    except Exception:  # noqa: BLE001
+    except Exception:
         return {"bars_rows": None, "bars_max_date": None}
 
 
@@ -419,5 +460,5 @@ def store_backtest_reports(reports: list[BacktestReport], *, params: dict[str, A
         with ResearchStore() as research_store:
             research_store.insert_backtest_runs(rows)
         print(f"结果已入库: backtest_runs run_id={run_id} ({len(rows)} 策略)")
-    except Exception as e:  # noqa: BLE001
+    except Exception as e:
         print(f"⚠ 回测结果入库失败 (不影响回测本身): {e}")

@@ -118,7 +118,7 @@ class FactorExpressionEvaluator:
             return {}
         n = len(vals)
         if n == 1:
-            return {list(vals.keys())[0]: 0.0}
+            return {next(iter(vals.keys())): 0.0}
         mean = sum(vals.values()) / n
         var = sum((v - mean) ** 2 for v in vals.values()) / n
         std = var ** 0.5

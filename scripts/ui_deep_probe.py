@@ -80,7 +80,7 @@ class Probe:
 
     # -- 事件捕获(挂在 page 上) --
     def wire(self, page: Page) -> None:
-        def on_console(m):  # noqa: ANN001
+        def on_console(m):
             entry = {"step": self.step, "type": m.type, "text": m.text,
                      "sim": self.simulated}
             if m.type == "error":
@@ -701,7 +701,7 @@ JS_INDICATOR_SCAN = """() => {
 }"""
 
 
-def _abort_route(route) -> None:  # noqa: ANN001
+def _abort_route(route) -> None:
     route.abort()
 
 
@@ -1117,7 +1117,7 @@ def sec_f_keyboard(page: Page, probe: Probe, sec: dict) -> None:
     probe.report.setdefault("keyboard", {})
     jobs_mocked = False
 
-    def jobs_mock(route) -> None:  # noqa: ANN001
+    def jobs_mock(route) -> None:
         if route.request.method == "GET" and re.search(r"/api/jobs(\?|$)",
                                                        route.request.url):
             route.fulfill(status=200, content_type="application/json",

@@ -13,7 +13,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import date
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from src.domain.market.services.feature_engine import FEATURE_VERSION, WARMUP_DAYS
 
@@ -40,6 +40,12 @@ def has_failure(results: list[CheckResult]) -> bool:
     return any(r.status == FAIL for r in results)
 
 
+def _one(conn: Any, sql: str, params: list[Any] | None = None) -> tuple[Any, ...]:
+    row = conn.execute(sql, params).fetchone() if params is not None else conn.execute(sql).fetchone()
+    assert row is not None
+    return row
+
+
 def run_quality_checks(
     store: MarketDataStore,
     *,
@@ -49,17 +55,18 @@ def run_quality_checks(
     ts_db_path: str = "data/tushare.duckdb",
 ) -> list[CheckResult]:
     """执行全部数据质量检查。today 注入以便测试与离线复核。"""
-    conn = store._conn  # noqa: SLF001 — 同包内检查引擎, 复用店铺连接(只读查询)
+    conn = store._conn
     results: list[CheckResult] = []
 
     # 1) 固化事故哨兵: 成熟区(距库内首根 bar >= WARMUP_DAYS) NULL ma_20, 零容忍
-    mature_null = conn.execute(
+    mature_null = _one(
+        conn,
         f"""WITH firsts AS (SELECT symbol, MIN(date) AS d0 FROM bars GROUP BY symbol)
             SELECT COUNT(*) FROM stock_features f
             JOIN firsts b USING (symbol)
             WHERE f.date >= b.d0 + INTERVAL {int(WARMUP_DAYS)} DAY
-              AND f.ma_20 IS NULL"""
-    ).fetchone()[0]
+              AND f.ma_20 IS NULL""",
+    )[0]
     results.append(CheckResult(
         name="特征成熟区 NULL(固化哨兵)",
         status=PASS if mature_null == 0 else FAIL,
@@ -67,9 +74,7 @@ def run_quality_checks(
     ))
 
     # 2) bars 关键列完整性
-    null_close = conn.execute(
-        "SELECT COUNT(*) FROM bars WHERE close IS NULL"
-    ).fetchone()[0]
+    null_close = _one(conn, "SELECT COUNT(*) FROM bars WHERE close IS NULL")[0]
     results.append(CheckResult(
         name="bars NULL close",
         status=PASS if null_close == 0 else FAIL,
@@ -77,7 +82,7 @@ def run_quality_checks(
     ))
 
     # 3) 新鲜度（bars 最新日期距今）
-    max_bar = conn.execute("SELECT MAX(date) FROM bars").fetchone()[0]
+    max_bar = _one(conn, "SELECT MAX(date) FROM bars")[0]
     if max_bar is None:
         results.append(CheckResult(
             name="数据新鲜度", status=FAIL, detail="bars 为空库"))
@@ -96,7 +101,7 @@ def run_quality_checks(
         ))
 
     # 4) features 与 bars 对齐（bars 刷了、特征没跟上 → 提示重跑 refresh）
-    max_feat = conn.execute("SELECT MAX(date) FROM stock_features").fetchone()[0]
+    max_feat = _one(conn, "SELECT MAX(date) FROM stock_features")[0]
     if max_bar is not None:
         if max_feat is None:
             results.append(CheckResult(
@@ -112,9 +117,7 @@ def run_quality_checks(
     # 5) 最新 QMT 交易日可投资股票逐标覆盖。只比 MAX(date) 会被少数股票更新制造假绿:
     # 2026-07-20 曾有 5,198 只最新 bars、仅 82 只同日 features, 旧门禁仍 PASS。
     # 指数等只服务趋势闸的 bars 不在 instruments，不应要求基本面/股票特征。
-    latest_qmt_bar = conn.execute(
-        "SELECT MAX(date) FROM bars WHERE source = 'qmt'"
-    ).fetchone()[0]
+    latest_qmt_bar = _one(conn, "SELECT MAX(date) FROM bars WHERE source = 'qmt'")[0]
     if latest_qmt_bar is None:
         results.append(CheckResult(
             name="最新交易日特征覆盖率",
@@ -122,7 +125,8 @@ def run_quality_checks(
             detail="无 QMT bars",
         ))
     else:
-        eligible, covered = conn.execute(
+        eligible, covered = _one(
+            conn,
             """WITH eligible AS (
                    SELECT b.symbol
                    FROM bars b
@@ -141,7 +145,7 @@ def run_quality_checks(
                FROM eligible e
                LEFT JOIN covered c USING (symbol)""",
             [latest_qmt_bar, FEATURE_VERSION, latest_qmt_bar],
-        ).fetchone()
+        )
         eligible = int(eligible)
         covered = int(covered)
         missing = eligible - covered
@@ -156,9 +160,7 @@ def run_quality_checks(
         ))
 
     # 6) fundamentals 与 bars 对齐
-    max_fund = conn.execute(
-        "SELECT MAX(date) FROM fundamental_snapshots"
-    ).fetchone()[0]
+    max_fund = _one(conn, "SELECT MAX(date) FROM fundamental_snapshots")[0]
     if max_bar is not None:
         if max_fund is None:
             results.append(CheckResult(
@@ -176,11 +178,12 @@ def run_quality_checks(
     if max_bar is not None and max_feat is not None:
         degenerate: list[str] = []
         for col in _VARIANCE_SENTINEL_COLUMNS:
-            std = conn.execute(
+            std = _one(
+                conn,
                 f"""SELECT stddev({col}) FROM stock_features
                     WHERE date >= ? - INTERVAL 60 DAY""",
                 [max_feat],
-            ).fetchone()[0]
+            )[0]
             if std is None or std == 0:
                 degenerate.append(col)
         results.append(CheckResult(
@@ -190,10 +193,11 @@ def run_quality_checks(
         ))
 
     # 8) 跨源重复（load 路径按 source 过滤, 重复无资金影响, 仅提示）
-    cross_dup = conn.execute(
+    cross_dup = _one(
+        conn,
         """SELECT COUNT(*) FROM (
-               SELECT symbol, date FROM bars GROUP BY 1, 2 HAVING COUNT(*) > 1)"""
-    ).fetchone()[0]
+               SELECT symbol, date FROM bars GROUP BY 1, 2 HAVING COUNT(*) > 1)""",
+    )[0]
     results.append(CheckResult(
         name="bars 跨源重复(symbol,date)",
         status=PASS if cross_dup == 0 else WARN,

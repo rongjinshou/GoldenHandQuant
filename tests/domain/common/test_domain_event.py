@@ -46,7 +46,7 @@ class TestDomainEvent:
         # Act & Assert
         try:
             event.event_type = "Changed"
-            assert False, "Should have raised FrozenInstanceError"
+            raise AssertionError("Should have raised FrozenInstanceError")
         except AttributeError:
             pass
 

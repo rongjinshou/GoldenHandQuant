@@ -122,7 +122,7 @@ def fetch_northbound(date: str | None = None, top: int = 10) -> dict:
     # 下载历史数据
     for sym in all_stocks[:100]:  # 限制数量避免超时
         try:
-            xtdata.download_history_data(stock_code=sym, period='1d', count=5)
+            xtdata.download_history_data(stock_code=sym, period='1d')
         except Exception:
             pass
 

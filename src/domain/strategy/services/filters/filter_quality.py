@@ -11,7 +11,7 @@ def filter_quality(
         return []
     if len(valid) <= min_universe_size:
         return valid
-    sorted_roe = sorted(s.roe_ttm for s in valid)  # type: ignore[arg-type]
+    sorted_roe = sorted(s.roe_ttm for s in valid if s.roe_ttm is not None)
     n = len(sorted_roe)
     if n % 2 == 0:
         median_roe = (sorted_roe[n // 2 - 1] + sorted_roe[n // 2]) / 2.0

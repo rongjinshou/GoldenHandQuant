@@ -3,7 +3,7 @@
     python scripts/verify_all.py --offline --frontend  # 日常完整工程验收，无需生产数据/QMT 在线
     python scripts/verify_all.py --frontend            # 工程 + 只读生产数据质量门禁
 
-工程链：pip check、全仓 ruff、文档治理、全量 pytest、前端产物哈希；
+工程链：pip check、全仓 ruff、静态类型门禁 ty、文档治理、全量 pytest、前端产物哈希；
 --frontend 附加 Windows vitest/typecheck。--skip-data 是 --offline 的兼容别名。
 离线模式不是网络沙箱；测试必须自行 mock 外部依赖并使用临时数据库。
 """
@@ -45,7 +45,8 @@ def main() -> int:
     results: list[tuple[str, bool, float]] = []
 
     results.append(run_step("dependencies", [*py_cmd, "-m", "pip", "check"]))
-    results.append(run_step("ruff", [*py_cmd, "-m", "ruff", "check", "src/", "tests/", "scripts/"]))
+    results.append(run_step("ruff", [*py_cmd, "-m", "ruff", "check", "--no-cache", "src/", "tests/", "scripts/"]))
+    results.append(run_step("ty", [*py_cmd, "-m", "ty", "check", "--python", sys.executable, "src/"]))
     results.append(run_step("doc-governance", [*py_cmd, "scripts/check_docs.py"]))
     try:
         # pytest 会删除并重建 basetemp，只授权本次新建父目录的子路径。

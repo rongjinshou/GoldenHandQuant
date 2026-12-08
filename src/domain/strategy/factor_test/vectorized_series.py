@@ -46,7 +46,12 @@ class VectorizedSeriesBuilder:
 
         ic_by_date: dict[pd.Timestamp, float] = {}
         for sdate, g in merged.groupby("date", sort=True):
-            ic_by_date[sdate] = self._spearman(g["factor"], g["ret"])
+            if isinstance(sdate, pd.Timestamp):
+                ic_by_date[sdate] = self._spearman(g["factor"], g["ret"])
+            else:
+                ts = pd.Timestamp(str(sdate))
+                if isinstance(ts, pd.Timestamp):
+                    ic_by_date[ts] = self._spearman(g["factor"], g["ret"])
 
         return [
             (d.strftime("%Y-%m-%d"), float(ic_by_date.get(d, 0.0)))
@@ -137,7 +142,9 @@ class VectorizedSeriesBuilder:
         for layer_idx in range(num_layers):
             nets = [
                 g - t * cost_rate
-                for g, t in zip(layer_daily_gross[layer_idx], layer_daily_turnover[layer_idx])
+                for g, t in zip(
+                    layer_daily_gross[layer_idx], layer_daily_turnover[layer_idx], strict=True
+                )
             ]
             cum = [1.0]
             for r in nets:
@@ -188,10 +195,12 @@ class VectorizedSeriesBuilder:
             "symbol": df["symbol"].to_numpy(),
             "factor": factor_series.to_numpy(),
         }).dropna(subset=["factor"])
-        return {
-            pd.Timestamp(d): dict(zip(g["symbol"], g["factor"].astype(float), strict=True))
-            for d, g in fac.groupby("date", sort=False)
-        }
+        out: dict[pd.Timestamp, dict[str, float]] = {}
+        for d, g in fac.groupby("date", sort=False):
+            ts = d if isinstance(d, pd.Timestamp) else pd.Timestamp(str(d))
+            if isinstance(ts, pd.Timestamp):
+                out[ts] = dict(zip(g["symbol"], g["factor"].astype(float), strict=True))
+        return out
 
     def decay_ics(
         self,

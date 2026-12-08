@@ -4,6 +4,7 @@
 `market_cap` 语义 = 时点总市值; 原 QMT 口径备份于 `market_cap_qmt`(永不被同步覆写)。
 """
 import logging
+from datetime import date
 
 logger = logging.getLogger(__name__)
 
@@ -91,14 +92,15 @@ def fetch_recent_bar_dates(con, *, max_back_days: int = 4) -> list:
 
 
 def resolve_market_cap_payload(
-    days: list,
+    days: list[date],
     *,
     fetch_primary,
     fetch_fallback,
     fetch_tertiary=None,
-) -> tuple[object, dict[str, float], str]:
+) -> tuple[date, dict[str, float], str]:
     """不持有数据库连接地按优先级拉取总市值快照。"""
-    day = caps = None
+    day: date | None = None
+    caps: dict[str, float] | None = None
     source = "tushare"
     for candidate in days:
         got = fetch_primary(candidate.strftime("%Y%m%d"))
@@ -113,7 +115,7 @@ def resolve_market_cap_payload(
         caps = fetch_tertiary()
         source = "sina"
         day = days[0]
-    if not caps:
+    if not caps or day is None:
         raise RuntimeError(
             f"{days[0]} 市值同步全部来源不可用"
             f"(tushare 近{len(days)}日无数据+akshare/sina 失败), "

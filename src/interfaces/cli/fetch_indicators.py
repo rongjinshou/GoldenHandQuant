@@ -78,7 +78,7 @@ def _calc_macd(closes: list[float]) -> tuple[float, float, float] | None:
         return None
     ema12 = _calc_ema(closes, 12)
     ema26 = _calc_ema(closes, 26)
-    dif_list = [a - b for a, b in zip(ema12, ema26)]
+    dif_list = [a - b for a, b in zip(ema12, ema26, strict=True)]
     dea_list = _calc_ema(dif_list, 9)
     macd_hist = (dif_list[-1] - dea_list[-1]) * 2
     return round(dif_list[-1], 4), round(dea_list[-1], 4), round(macd_hist, 4)

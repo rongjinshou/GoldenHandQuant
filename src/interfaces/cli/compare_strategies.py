@@ -108,11 +108,15 @@ def run_comparison_cli(args: argparse.Namespace) -> None:
     print(f"Range: {start_date} to {end_date}")
 
     need_cross_section = False
+    need_bar_history = False
     for name in strategy_names:
         try:
-            if get_strategy(name).strategy_type == "cross_section":
+            cfg = get_strategy(name)
+            if cfg.strategy_type == "cross_section":
                 need_cross_section = True
-                break
+                strat_instance = create_strategy(name, strategy_params.get(name))
+                if getattr(strat_instance, "uses_bar_history", False):
+                    need_bar_history = True
         except KeyError:
             pass
 
@@ -120,6 +124,7 @@ def run_comparison_cli(args: argparse.Namespace) -> None:
     runtime = assemble_backtest_runtime(
         strategy=default_strategy,
         need_cross_section=need_cross_section,
+        need_bar_history=need_bar_history,
         symbols=symbols,
         start_date=start_date,
         end_date=end_date,
@@ -132,7 +137,7 @@ def run_comparison_cli(args: argparse.Namespace) -> None:
     print(f"\nPreparing data ({len(runtime.data_symbols)} symbols)...")
     try:
         prepare_backtest_data(runtime, tf, start_date, end_date)
-    except Exception as e:  # noqa: BLE001
+    except Exception as e:
         print(f"Error preparing data: {e}")
         return
 

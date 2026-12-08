@@ -74,11 +74,11 @@ class CorrelationAnalyzer:
     def _pearson(x: list[float], y: list[float]) -> float:
         """纯 Python 实现的皮尔逊相关系数。"""
         n = len(x)
-        if n < 2:
+        if n < 2 or n != len(y):
             return 0.0
         mean_x = sum(x) / n
         mean_y = sum(y) / n
-        cov = sum((xi - mean_x) * (yi - mean_y) for xi, yi in zip(x, y))
+        cov = sum((xi - mean_x) * (yi - mean_y) for xi, yi in zip(x, y, strict=True))
         var_x = sum((xi - mean_x) ** 2 for xi in x)
         var_y = sum((yi - mean_y) ** 2 for yi in y)
         denom = (var_x * var_y) ** 0.5

@@ -29,6 +29,7 @@ dev = [
     "pytest>=7.0",
     "pytest-mock>=3.10",
     "ruff>=0.1",
+    "ty>=0.0.1",
     "black>=23.0",
     "httpx",
 ]
@@ -57,7 +58,18 @@ line-length = 120
 target-version = "py313"
 
 [tool.ruff.lint]
-select = ["E", "F", "W", "I", "N", "UP"]
+select = ["E", "F", "W", "I", "N", "UP", "B", "RUF", "T20"]
+ignore = ["RUF001", "RUF002", "RUF003", "B008"]
+
+[tool.ruff.lint.per-file-ignores]
+"src/interfaces/cli/**" = ["T201"]
+"src/infrastructure/notification/console_notifier.py" = ["T201"]
+"src/infrastructure/visualization/**" = ["T201"]
+"scripts/**" = ["T201"]
+"tests/**" = ["T201"]
+
+[tool.ty.src]
+include = ["src"]
 
 [tool.black]
 line-length = 120

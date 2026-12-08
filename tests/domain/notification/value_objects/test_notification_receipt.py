@@ -42,7 +42,7 @@ class TestNotificationReceipt:
         )
         try:
             receipt.delivered = True  # type: ignore[misc]
-            assert False, "Should raise FrozenInstanceError"
+            raise AssertionError("Should raise FrozenInstanceError")
         except AttributeError:
             pass
 

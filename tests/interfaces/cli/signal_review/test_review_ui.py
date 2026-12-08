@@ -10,11 +10,11 @@ class TestParseCommand:
         assert indices == []
 
     def test_approve_all(self):
-        action, indices = SignalReviewUI._parse_command("a", 5)
+        action, _indices = SignalReviewUI._parse_command("a", 5)
         assert action == "approve_all"
 
     def test_reject_all(self):
-        action, indices = SignalReviewUI._parse_command("r", 5)
+        action, _indices = SignalReviewUI._parse_command("r", 5)
         assert action == "reject_all"
 
     def test_approve_specific(self):

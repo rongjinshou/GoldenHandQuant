@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime
 
 
@@ -24,4 +24,4 @@ class VaRResult:
     cvar: float
     holding_period: int
     portfolio_value: float
-    computed_at: datetime = datetime.now()
+    computed_at: datetime = field(default_factory=datetime.now)

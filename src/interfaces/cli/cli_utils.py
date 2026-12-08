@@ -35,24 +35,27 @@ def _timeout_handler_windows() -> None:
 def setup_timeout(seconds: int = TIMEOUT_SECONDS) -> None:
     """设置超时。WSL/Linux 使用 signal.SIGALRM，Windows 使用 threading.Timer。"""
     global _timer
-    if _is_windows:
+    sigalrm = getattr(signal, "SIGALRM", None)
+    alarm_fn = getattr(signal, "alarm", None)
+    if _is_windows or sigalrm is None or alarm_fn is None:
         _timer = threading.Timer(seconds, _timeout_handler_windows)
         _timer.daemon = True
         _timer.start()
     else:
-        signal.signal(signal.SIGALRM, _timeout_handler)
-        signal.alarm(seconds)
+        signal.signal(sigalrm, _timeout_handler)
+        alarm_fn(seconds)
 
 
 def cancel_timeout() -> None:
     """取消超时。"""
     global _timer
-    if _is_windows:
+    alarm_fn = getattr(signal, "alarm", None)
+    if _is_windows or alarm_fn is None:
         if _timer is not None:
             _timer.cancel()
             _timer = None
     else:
-        signal.alarm(0)
+        alarm_fn(0)
 
 
 def output_json(data: dict) -> None:

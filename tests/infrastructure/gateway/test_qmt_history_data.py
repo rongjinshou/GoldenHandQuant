@@ -67,7 +67,7 @@ class TestQmtHistoryDataFetcher:
         assert call_kwargs["start_time"] == "20230101"
         assert call_kwargs["end_time"] == "20230115"
 
-    def test_download_exception_logged_not_swallowed(self, fetcher, mock_xtdata, capsys):
+    def test_download_exception_logged_not_swallowed(self, fetcher, mock_xtdata, caplog):
         symbol = "000001.SZ"
         ts = [_ms("2023-01-01"), _ms("2023-01-02")]
         df_front = pd.DataFrame(
@@ -84,14 +84,14 @@ class TestQmtHistoryDataFetcher:
         mock_xtdata.download_history_data.side_effect = RuntimeError("boom")
         mock_xtdata.get_market_data_ex.side_effect = [{symbol: df_front}, {symbol: df_unadj}]
 
-        bars = fetcher.fetch_history_bars(symbol, Timeframe.DAY_1, "2023-01-01", "2023-01-02")
+        with caplog.at_level("WARNING"):
+            bars = fetcher.fetch_history_bars(symbol, Timeframe.DAY_1, "2023-01-01", "2023-01-02")
 
-        captured = capsys.readouterr()
-        assert "download_history_data failed" in captured.out
-        assert "boom" in captured.out
+        assert "download_history_data failed" in caplog.text
+        assert "boom" in caplog.text
         assert len(bars) == 2
 
-    def test_unadjusted_close_failure_logged(self, fetcher, mock_xtdata, capsys):
+    def test_unadjusted_close_failure_logged(self, fetcher, mock_xtdata, caplog):
         symbol = "000001.SZ"
         ts = [_ms("2023-01-01"), _ms("2023-01-02")]
         df_front = pd.DataFrame(
@@ -106,10 +106,10 @@ class TestQmtHistoryDataFetcher:
         )
         mock_xtdata.get_market_data_ex.side_effect = [{symbol: df_front}, RuntimeError("unadj boom")]
 
-        bars = fetcher.fetch_history_bars(symbol, Timeframe.DAY_1, "2023-01-01", "2023-01-02")
+        with caplog.at_level("WARNING"):
+            bars = fetcher.fetch_history_bars(symbol, Timeframe.DAY_1, "2023-01-01", "2023-01-02")
 
-        captured = capsys.readouterr()
-        assert "unadjusted close fetch failed" in captured.out
+        assert "unadjusted close fetch failed" in caplog.text
         assert len(bars) == 2
         assert bars[0].unadjusted_close == 0.0
 

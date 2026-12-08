@@ -132,3 +132,15 @@ export interface LiveTicket {
   file: string
   content: unknown
 }
+
+export interface LiveSnapshot {
+  overview: LiveOverview
+  positions: LivePositions
+  equity: LiveEquity
+  budget: LiveBudget
+  config: LiveConfig
+  cycles: { cycles: TradingCycle[] }
+  executions: { executions: ExecutionRecord[] }
+  audit: { logs: AuditLog[] }
+  tickets: { tickets: LiveTicket[] }
+}

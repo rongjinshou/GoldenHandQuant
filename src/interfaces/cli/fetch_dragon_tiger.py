@@ -51,7 +51,7 @@ def fetch_dragon_tiger(date: str | None = None, top: int = 20) -> dict:
                     # 获取这些股票的行情
                     for sym in stocks[:top]:
                         try:
-                            xtdata.download_history_data(stock_code=sym, period='1d', count=5)
+                            xtdata.download_history_data(stock_code=sym, period='1d')
                         except Exception:
                             pass
                     data = xtdata.get_market_data_ex(

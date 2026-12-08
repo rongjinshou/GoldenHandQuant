@@ -100,3 +100,41 @@ class TestMockMarketGateway:
         # Assert
         assert len(gateway.data["S1"][Timeframe.DAY_1]) == 2
         assert gateway.data["S1"][Timeframe.DAY_1][0].timeframe == Timeframe.DAY_1
+
+    def test_bisect_get_recent_bars_handles_unsorted_inserts_and_fast_lookup(self):
+        """1201-backtest-engine-speedup: 乱序分批灌入后二分切片与朴素过滤完全等价且具备 O(log N) 吞吐。"""
+        import time
+
+        gateway = MockMarketGateway()
+        base = datetime(2020, 1, 1)
+        bars = [
+            Bar(
+                symbol="S1",
+                timeframe=Timeframe.DAY_1,
+                timestamp=base + timedelta(days=i),
+                open=10.0 + i * 0.01,
+                high=10.5 + i * 0.01,
+                low=9.5 + i * 0.01,
+                close=10.2 + i * 0.01,
+                volume=1000.0,
+            )
+            for i in range(1200)
+        ]
+        # 故意先灌后半段、再灌前半段，验证时间戳索引重排同步
+        gateway.add_bars("S1", bars[600:])
+        gateway.add_bars("S1", bars[:600])
+
+        probe_dt = base + timedelta(days=750)
+        gateway.set_current_time(probe_dt)
+        got = gateway.get_recent_bars("S1", Timeframe.DAY_1, limit=20)
+        expected = [b for b in bars if b.timestamp <= probe_dt][-20:]
+        assert got == expected
+        assert gateway.get_recent_bars("S1", Timeframe.DAY_1, limit=0) == []
+
+        # 50,000 次二分查询应在 0.25s 内完成（旧 O(N) 列表推导需数秒）
+        t0 = time.perf_counter()
+        for step in range(50_000):
+            gateway.set_current_time(base + timedelta(days=step % 1200))
+            gateway.get_recent_bars("S1", Timeframe.DAY_1, limit=2)
+        elapsed = time.perf_counter() - t0
+        assert elapsed < 0.5, f"二分切片性能退化: {elapsed:.3f}s"

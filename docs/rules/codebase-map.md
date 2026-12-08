@@ -112,9 +112,9 @@ GoldenHandQuant/
 
 - **gateway/**: qmt_trade（含 cancel_order）/ qmt_market / qmt_history_data /
   qmt_fundamental_fetcher / qmt_realtime_quote / **dry_run_trade**（写模拟读透传）/
-  **duckdb_history_data** / **duckdb_fundamental_fetcher** / akshare_delisted_fetcher /
-  st_status_source / xtquant_client（xtquant 导入收口；早期 `tushare_*_fetcher` 已于 1201 退役）
-- **mock/**: mock_market / mock_trade（回测撮合：成本+滑点+流动性+涨跌停）
+  **duckdb_history_data**（含 `fetch_history_bars_batch` 单 SQL 批量装载）/ **duckdb_fundamental_fetcher** /
+  akshare_delisted_fetcher / st_status_source / xtquant_client（xtquant 导入收口；早期 `tushare_*_fetcher` 已于 1201 退役）
+- **mock/**: mock_market（`bisect_right` `O(log N)` 时间切片）/ mock_trade（回测撮合：成本+滑点+流动性+涨跌停）
 - **persistence/**: database（SQLite 连接，WAL）/ **trading_store**（交易留痕账本）/
   **research_store**（SQLite WAL 投研判决/回测/后台任务库）/ **market_data_store**（默认只读 DuckDB 行情特征底座）/
   data_quality / status_registry_loader / backtest_run_mapper / memory_strategy_pool_repo /
@@ -134,7 +134,7 @@ GoldenHandQuant/
 ## interfaces/ — 系统入口
 
 - **api/**（FastAPI，驾驶舱）: app.py 挂载 `/ui` 静态站 + `/api/{research,live,jobs,meta}`
-  四路由（29 端点 = 21 只读 + 6 任务 POST + 2 研究留痕 DELETE，交易写端点 0）；
+  四路由（31 端点 = 23 只读 + 6 任务 POST + 2 研究留痕 DELETE，交易写端点 0）；
   任务系统 = 单守护线程串行队列复用 CLI 子进程（infrastructure/jobs/job_manager，持久化于 `research.db`）；
   static/: **Vite 构建产物入库**（frontend/ Vue3+Vite+TS 工程 `npm run build` 产出，
   含 `.build-stamp` 源码内容哈希，`scripts/check_frontend_fresh.py` 校验漂移；

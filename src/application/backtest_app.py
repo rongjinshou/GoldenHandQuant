@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import logging
 from datetime import datetime
 from typing import TYPE_CHECKING
 
@@ -35,6 +36,8 @@ from src.domain.trade.value_objects.order_type import OrderType
 
 if TYPE_CHECKING:
     from src.infrastructure.config.settings import RiskSettings
+
+logger = logging.getLogger(__name__)
 
 
 class BacktestAppService:
@@ -90,11 +93,15 @@ class BacktestAppService:
         if not self.history_fetcher:
             raise ValueError("History fetcher not configured.")
 
-        for symbol in symbols:
-            # 1. 拉取数据
-            bars = self.history_fetcher.fetch_history_bars(symbol, timeframe, start_date, end_date)
+        if isinstance(self.history_fetcher, IHistoryDataFetcher):
+            bars = self.history_fetcher.fetch_history_bars_batch(
+                symbols, timeframe, start_date, end_date
+            )
+            self.market_gateway.load_bars(bars)
+            return
 
-            # 2. 加载到行情网关
+        for symbol in symbols:
+            bars = self.history_fetcher.fetch_history_bars(symbol, timeframe, start_date, end_date)
             self.market_gateway.load_bars(bars)
 
     def run_backtest(
@@ -187,11 +194,11 @@ class BacktestAppService:
             try:
                 self.trade_gateway.place_order(order)
             except OrderSubmitError as e:
-                print(f"[{current_time}] Order rejected for {target.symbol}: {e}")
+                logger.warning("[%s] Order rejected for %s: %s", current_time, target.symbol, e)
             except (InsufficientFundsError, PositionNotAvailableError) as e:
-                print(f"[{current_time}] Cannot execute for {target.symbol}: {e}")
+                logger.warning("[%s] Cannot execute for %s: %s", current_time, target.symbol, e)
             except TradeError as e:
-                print(f"[{current_time}] Trade error for {target.symbol}: {e}")
+                logger.warning("[%s] Trade error for %s: %s", current_time, target.symbol, e)
 
     def _liquidate_delisted(self, current_time: datetime, base_timeframe: Timeframe,
                             account_id: str, backtest_last_ts: datetime) -> None:
@@ -212,8 +219,10 @@ class BacktestAppService:
             volume = pos.available_volume
             if volume <= 0:
                 # 末根日恰为买入日(T+1 锁定)的极端边界: 残余成僵尸市值, 留痕不掩盖
-                print(f"[{current_time}] 退市强平受 T+1 限制: {pos.ticker} "
-                      f"总量 {pos.total_volume} 不可卖, 残余市值冻结(B1 report 已知边界)")
+                logger.warning(
+                    "[%s] 退市强平受 T+1 限制: %s 总量 %s 不可卖, 残余市值冻结(B1 report 已知边界)",
+                    current_time, pos.ticker, pos.total_volume,
+                )
                 continue
             order = Order(
                 order_id=f"DELIST_{current_time.strftime('%Y%m%d')}_{pos.ticker}",
@@ -225,7 +234,7 @@ class BacktestAppService:
             try:
                 self.trade_gateway.place_order(order)
             except TradeError as e:
-                print(f"[{current_time}] 退市强平失败 {pos.ticker}: {e}")
+                logger.warning("[%s] 退市强平失败 %s: %s", current_time, pos.ticker, e)
 
     def _settle_and_snapshot(self, current_time: datetime, current_prices: dict[str, float]) -> None:
         all_orders = self.trade_gateway.list_orders()
@@ -251,7 +260,7 @@ class BacktestAppService:
         valid_timestamps = [ts for ts in all_timestamps if start_date <= ts <= end_date]
 
         if not valid_timestamps:
-            print("Warning: No valid timestamps found for backtest range.")
+            logger.warning("No valid timestamps found for backtest range.")
             return self.evaluator.evaluate(
                 start_date=start_date, end_date=end_date,
                 initial_capital=initial_capital, snapshots=[], trades=[],
@@ -307,19 +316,23 @@ class BacktestAppService:
         # 零成交可诊断: 全零报告必须给出原因, 不许哑巴 (2026-06-13 用户实测踩坑)
         unaffordable = getattr(runner, "unaffordable_buys", 0)
         if unaffordable:
-            print(f"\n[警告] {strategy.name}: {unaffordable} 个买入信号因资金"
-                  f"买不起一手(100股)被跳过（{runner.unaffordable_example}）。"
-                  "请加大初始资金或更换低价标的。")
+            example = getattr(runner, "unaffordable_example", "")
+            logger.warning(
+                "%s: %d 个买入信号因资金买不起一手(100股)被跳过（%s）。请加大初始资金或更换低价标的。",
+                strategy.name, unaffordable, example,
+            )
         elif report.trade_count == 0:
-            print(f"\n[提示] {strategy.name}: 全程零成交 — 策略在该区间未产生"
-                  "可执行信号（可检查: 信号条件 / 数据覆盖 / 标的停牌状态）。")
+            logger.info(
+                "%s: 全程零成交 — 策略在该区间未产生可执行信号（可检查: 信号条件 / 数据覆盖 / 标的停牌状态）。",
+                strategy.name,
+            )
 
         if plot:
             try:
                 from src.infrastructure.visualization.plotter import BacktestPlotter
                 BacktestPlotter().plot(report)
             except Exception as e:
-                print(f"Error plotting: {e}")
+                logger.error("Error plotting: %s", e)
 
         return report
 

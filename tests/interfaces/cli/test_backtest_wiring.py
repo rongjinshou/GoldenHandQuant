@@ -163,7 +163,7 @@ class TestUnifiedBacktestWiring:
         assert isinstance(single_sizer, FixedRatioSizer)
         assert single_sizer.ratio == 0.15
         assert isinstance(cs_sizer, EqualWeightSizer)
-        assert cs_sizer._n_symbols == 20  # noqa: SLF001
+        assert cs_sizer._n_symbols == 20
 
     def test_assemble_runtime_wires_equal_weight_risk_index_and_status_registry(self):
         settings = AppSettings(
@@ -191,11 +191,11 @@ class TestUnifiedBacktestWiring:
         )
 
         # 混合对比场景: 单标的 runner 用 FixedRatioSizer, 截面 runner 用 EqualWeightSizer
-        bar_runner = runtime.app._build_runner(create_strategy("dual_ma"))  # noqa: SLF001
-        cs_runner = runtime.app._build_runner(create_strategy("micro_value"))  # noqa: SLF001
+        bar_runner = runtime.app._build_runner(create_strategy("dual_ma"))
+        cs_runner = runtime.app._build_runner(create_strategy("micro_value"))
         assert isinstance(bar_runner.sizer, FixedRatioSizer)
         assert isinstance(cs_runner.sizer, EqualWeightSizer)
-        assert runtime.trade_gateway._stock_status_registry is fake_status  # noqa: SLF001
+        assert runtime.trade_gateway._stock_status_registry is fake_status
         assert runtime.app.risk_settings is settings.risk
         assert "000852.SH" in runtime.data_symbols
         assert runtime.backtest_symbols == ["000001.SZ", "600000.SH"]
@@ -221,3 +221,35 @@ class TestUnifiedBacktestWiring:
         with pytest.raises(RuntimeError, match="boom"):
             prepare_backtest_data(runtime, Timeframe.DAY_1, "2024-01-01", "2024-06-30")
         assert failing_fetcher.closed is True
+
+    def test_assemble_runtime_wires_stored_feature_source_when_cross_section_uses_bar_history(
+        self, tmp_path, monkeypatch
+    ):
+        """1201-backtest-engine-speedup: 多因子截面回测自动从 market.duckdb 挂载 StoredFeatureSource。"""
+        import pandas as pd
+
+        from src.domain.market.services.feature_engine import FEATURE_COLUMNS, FEATURE_VERSION
+        from src.domain.market.services.snapshot_feature_source import StoredFeatureSource
+        from src.infrastructure.persistence.market_data_store import MarketDataStore
+
+        db = tmp_path / "feat.duckdb"
+        with MarketDataStore(str(db), read_only=False) as store:
+            row = {col: 0.01 for col in FEATURE_COLUMNS}
+            row["symbol"] = "000001.SZ"
+            row["date"] = pd.Timestamp("2024-01-03")
+            store.upsert_features_df(pd.DataFrame([row]), FEATURE_VERSION)
+
+        monkeypatch.setenv("GHQ_MARKET_DB", str(db))
+        runtime = assemble_backtest_runtime(
+            strategy=create_strategy("multi_factor", {"top_n": 2}),
+            need_cross_section=True,
+            symbols=["000001.SZ"],
+            start_date="2024-01-01",
+            end_date="2024-01-31",
+            initial_capital=100_000.0,
+            history_fetcher_type="DuckDBHistoryDataFetcher",
+            fetcher_builder=lambda *_: _FakeFetcher(),
+            cross_section_builder=lambda *_, **__: (FundamentalRegistry(), ["000001.SZ"]),
+            status_loader=lambda **_: StockStatusRegistry(),
+        )
+        assert isinstance(runtime.app.feature_source, StoredFeatureSource)

@@ -361,8 +361,8 @@ class AutoTradeAppService:
             available_volume=available_volume,
             calendar=self._calendar,
         )
-        if not gate.passed:
-            return self._reject(record, gate.reject_reason)
+        if not gate.passed or gate.notional is None or gate.limit_price is None:
+            return self._reject(record, gate.reject_reason or "盘前闸未通过")
 
         spent = self._store.today_submitted_notional(today=now.date().isoformat(),
                                                       mode=self._cfg.mode)

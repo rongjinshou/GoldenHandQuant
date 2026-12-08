@@ -77,7 +77,11 @@ class VectorizedEvaluator:
                 return pd.Series(np.sign(s.to_numpy()), index=s.index, dtype=float)
             case "log":
                 # 仅 v>0; 其余 → NaN(对象式丢弃)
-                return np.log(s.where(s > 0))
+                return pd.Series(
+                    np.log(s.where(s > 0).to_numpy(dtype=float)),
+                    index=s.index,
+                    dtype=float,
+                )
             case "rank":
                 return s.groupby(df["date"], sort=False, group_keys=False).apply(
                     self._rank_group

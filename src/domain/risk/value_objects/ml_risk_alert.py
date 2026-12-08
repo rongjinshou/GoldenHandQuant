@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime
 
 
@@ -24,4 +24,4 @@ class MLRiskAlert:
     metric_value: float
     threshold: float
     description: str
-    detected_at: datetime = datetime.now()
+    detected_at: datetime = field(default_factory=datetime.now)

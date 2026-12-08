@@ -43,9 +43,13 @@ def test_offline_alias_runs_all_engineering_checks_without_data(verification, ca
     assert run(flag) == 0
 
     assert [name for name, _, _ in calls] == [
-        "dependencies", "ruff", "doc-governance", "pytest", "frontend-fresh",
+        "dependencies", "ruff", "ty", "doc-governance", "pytest", "frontend-fresh",
     ]
     assert all(cmd[:2] == [verify_all.sys.executable, "-s"] for _, cmd, _ in calls)
+    ty_cmd = next(cmd for name, cmd, _ in calls if name == "ty")
+    assert ty_cmd[-5:] == ["-m", "ty", "check", "--python", verify_all.sys.executable] or ty_cmd[-6:] == [
+        "-m", "ty", "check", "--python", verify_all.sys.executable, "src/",
+    ]
     pytest_cmd = next(cmd for name, cmd, _ in calls if name == "pytest")
     assert "tests/" in pytest_cmd
     assert not any(arg.startswith("--ignore") for arg in pytest_cmd)
@@ -85,7 +89,10 @@ def test_missing_database_fails_but_continues_frontend(verification, monkeypatch
     assert "数据质量门禁失败" in output
 
 
-@pytest.mark.parametrize("failed_step", ["dependencies", "ruff", "doc-governance", "pytest", "frontend-fresh"])
+@pytest.mark.parametrize(
+    "failed_step",
+    ["dependencies", "ruff", "ty", "doc-governance", "pytest", "frontend-fresh"],
+)
 def test_offline_engineering_failure_is_nonzero_and_does_not_stop_later_steps(verification, failed_step):
     _, calls, failures, run = verification
     failures.add(failed_step)

@@ -10,10 +10,10 @@ from datetime import date
 
 sys.path.insert(0, os.getcwd())
 
-from src.application.market_data_app import MarketDataAppService  # noqa: E402
-from src.infrastructure.gateway.qmt_fundamental_fetcher import QmtFundamentalFetcher  # noqa: E402
-from src.infrastructure.gateway.qmt_history_data import QmtHistoryDataFetcher  # noqa: E402
-from src.infrastructure.persistence.market_data_store import MarketDataStore  # noqa: E402
+from src.application.market_data_app import MarketDataAppService
+from src.infrastructure.gateway.qmt_fundamental_fetcher import QmtFundamentalFetcher
+from src.infrastructure.gateway.qmt_history_data import QmtHistoryDataFetcher
+from src.infrastructure.persistence.market_data_store import MarketDataStore
 
 INDEX = "000852.SH"
 START = "2020-06-01"                                    # 含 warmup, 覆盖回测窗

@@ -26,17 +26,17 @@ from pathlib import Path
 
 sys.path.insert(0, os.getcwd())
 
-import duckdb  # noqa: E402
+import duckdb
 
-from src.application.data_health import DataHealthError  # noqa: E402
-from src.domain.account.entities.asset import Asset  # noqa: E402
-from src.domain.account.entities.position import Position  # noqa: E402
-from src.domain.market.value_objects.timeframe import Timeframe  # noqa: E402
-from src.infrastructure.config.settings import load_trading_config  # noqa: E402
-from src.infrastructure.gateway.duckdb_history_data import DuckDBHistoryDataFetcher  # noqa: E402
-from src.infrastructure.mock.mock_market import MockMarketGateway  # noqa: E402
-from src.infrastructure.persistence.trading_store import TradingStore  # noqa: E402
-from src.interfaces.cli._auto_trade_wiring import build_live_signal_service  # noqa: E402
+from src.application.data_health import DataHealthError
+from src.domain.account.entities.asset import Asset
+from src.domain.account.entities.position import Position
+from src.domain.market.value_objects.timeframe import Timeframe
+from src.infrastructure.config.settings import load_trading_config
+from src.infrastructure.gateway.duckdb_history_data import DuckDBHistoryDataFetcher
+from src.infrastructure.mock.mock_market import MockMarketGateway
+from src.infrastructure.persistence.trading_store import TradingStore
+from src.interfaces.cli._auto_trade_wiring import build_live_signal_service
 
 EXIT_OK, EXIT_DIFF, EXIT_NO_DATA = 0, 1, 2
 

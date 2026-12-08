@@ -7,6 +7,7 @@ import logging
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
+from typing import Any
 
 import joblib
 import numpy as np
@@ -95,7 +96,7 @@ class LightGBMTrainer:
 
         best_params = study.best_params
         # 合并固定参数
-        full_params = {
+        full_params: dict[str, Any] = {
             "objective": "regression",
             "metric": "mse",
             "verbosity": -1,
@@ -170,7 +171,7 @@ class LightGBMTrainer:
         holdout_ic = float(holdout_ic) if not np.isnan(holdout_ic) else 0.0
 
         # 特征重要性（gain）
-        importances = dict(zip(feature_cols, final_model.feature_importances_.tolist()))
+        importances = dict(zip(feature_cols, final_model.feature_importances_.tolist(), strict=True))
 
         # 保存模型
         model_dir = Path("models") / config.model_name

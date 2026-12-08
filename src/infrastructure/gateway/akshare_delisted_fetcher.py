@@ -169,7 +169,13 @@ class AkshareDelistedFetcher:
             })
         # 去重(两所清单理论不重叠, 防御性)
         seen: set[str] = set()
-        return [d for d in out if not (d["symbol"] in seen or seen.add(d["symbol"]))]
+        deduped: list[dict] = []
+        for d in out:
+            sym = d["symbol"]
+            if sym not in seen:
+                seen.add(sym)
+                deduped.append(d)
+        return deduped
 
     def fetch_daily_qfq(self, symbol: str, start: str = "20200101") -> list[dict]:
         """前复权日线 → 归一行 [{date,open,high,low,close,volume}](升序)。
@@ -211,16 +217,24 @@ class AkshareDelistedFetcher:
             df = ak.stock_zh_a_hist_tx(symbol=f"{market.lower()}{code}",
                                        start_date=start, end_date="20991231", adjust="")
             if df is not None and not df.empty:
-                return ({pd.Timestamp(d).to_pydatetime(): float(c)
-                         for d, c in zip(df["date"], df["close"], strict=True)}, "tx-raw")
+                tx_out: dict[datetime, float] = {}
+                for d, c in zip(df["date"], df["close"], strict=True):
+                    ts = pd.Timestamp(d)
+                    if isinstance(ts, pd.Timestamp):
+                        tx_out[ts.to_pydatetime()] = float(c)
+                return tx_out, "tx-raw"
         except Exception as e:
             logger.debug("腾讯 raw 失败 %s: %s", symbol, e)
         try:
             df = ak.stock_zh_a_hist(symbol=code, period="daily",
                                     start_date=start, end_date="20991231", adjust="")
             if df is not None and not df.empty:
-                return ({pd.Timestamp(d).to_pydatetime(): float(c)
-                         for d, c in zip(df["日期"], df["收盘"], strict=True)}, "em-raw")
+                em_out: dict[datetime, float] = {}
+                for d, c in zip(df["日期"], df["收盘"], strict=True):
+                    ts = pd.Timestamp(d)
+                    if isinstance(ts, pd.Timestamp):
+                        em_out[ts.to_pydatetime()] = float(c)
+                return em_out, "em-raw"
         except Exception as e:
             logger.debug("东财 raw 失败 %s: %s", symbol, e)
         return {}, "qfq-approx"

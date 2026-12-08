@@ -11,12 +11,12 @@ import time
 
 sys.path.insert(0, os.getcwd())
 
-from src.application.factor_test_app import FactorTestAppService  # noqa: E402
-from src.domain.market.services.feature_engine import FEATURE_VERSION  # noqa: E402
-from src.domain.strategy.factor_test.factor_catalog import resolve_factors  # noqa: E402
-from src.domain.strategy.factor_test.panel import FactorPanel  # noqa: E402
-from src.infrastructure.persistence.market_data_store import MarketDataStore  # noqa: E402
-from src.infrastructure.persistence.research_store import ResearchStore  # noqa: E402
+from src.application.factor_test_app import FactorTestAppService
+from src.domain.market.services.feature_engine import FEATURE_VERSION
+from src.domain.strategy.factor_test.factor_catalog import resolve_factors
+from src.domain.strategy.factor_test.panel import FactorPanel
+from src.infrastructure.persistence.market_data_store import MarketDataStore
+from src.infrastructure.persistence.research_store import ResearchStore
 
 START, END, SPLIT, SOURCE = "2021-01-01", "2026-06-13", "2024-06-30", "qmt"
 FACTORS = "F01,F20,F21,F22,F27,F30,F31"

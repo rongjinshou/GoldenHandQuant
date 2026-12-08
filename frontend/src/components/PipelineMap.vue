@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 
 import { fetchJSON } from '@/api/fetch'
@@ -7,31 +7,34 @@ import type { BacktestRun, LiveOverview, OverviewData, VerdictRun } from '@/api/
 
 /* 研究流水线地图(设计 docs/feat/0705-research-narrative §3.A) — 总览页 hero。
  * 业务事实: 数据资产→因子判决→策略回测→实盘 是本系统唯一的业务主线, 四页签正好是四环。
- * 节点①数据资产复用父级已拉的 overview prop(不重复请求); ②③④各自独立拉取,
- * 各自 try/catch — 任一端点失败该节点显 "—" 不阻塞其余(设计 D4: 不加聚合端点)。 */
+ * 节点①②③优先复用父级 Overview 已拉的数据(消除重复请求, 核销债 D5), 独立挂载时自动按轻量参数兜底拉取。 */
 
-const props = defineProps<{ overview: OverviewData | null }>()
+const props = defineProps<{
+  overview: OverviewData | null
+  verdictRuns?: VerdictRun[] | null
+  backtestRuns?: BacktestRun[] | null
+}>()
 const router = useRouter()
 
-const verdictLatest = ref<VerdictRun | null>(null)
-const backtestCount = ref<number | null>(null)
+const ownVerdictLatest = ref<VerdictRun | null>(null)
+const ownBacktestCount = ref<number | null>(null)
 const liveOv = ref<LiveOverview | null>(null)
 
 async function loadVerdicts(): Promise<void> {
   try {
     const data = await fetchJSON<{ runs: VerdictRun[] }>('/api/research/verdicts')
-    verdictLatest.value = data.runs[0] ?? null
+    ownVerdictLatest.value = data.runs[0] ?? null
   } catch {
-    verdictLatest.value = null
+    ownVerdictLatest.value = null
   }
 }
 
 async function loadBacktests(): Promise<void> {
   try {
-    const data = await fetchJSON<{ runs: BacktestRun[] }>('/api/research/backtests')
-    backtestCount.value = data.runs.length
+    const data = await fetchJSON<{ runs: BacktestRun[] }>('/api/research/backtests?include_detail=false')
+    ownBacktestCount.value = data.runs.length
   } catch {
-    backtestCount.value = null
+    ownBacktestCount.value = null
   }
 }
 
@@ -43,9 +46,18 @@ async function loadLive(): Promise<void> {
   }
 }
 
-void loadVerdicts()
-void loadBacktests()
-void loadLive()
+onMounted(() => {
+  if (props.verdictRuns === undefined) void loadVerdicts()
+  if (props.backtestRuns === undefined) void loadBacktests()
+  void loadLive()
+})
+
+const verdictLatest = computed(() =>
+  props.verdictRuns !== undefined ? (props.verdictRuns?.[0] ?? null) : ownVerdictLatest.value,
+)
+const backtestCount = computed(() =>
+  props.backtestRuns !== undefined ? (props.backtestRuns ? props.backtestRuns.length : null) : ownBacktestCount.value,
+)
 
 /* 行数缩至"万"档, 与 KPI 卡量级一致(646万行 而非 6,462,707) */
 function toWan(n: number | undefined): string {

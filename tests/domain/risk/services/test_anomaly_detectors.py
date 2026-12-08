@@ -64,7 +64,7 @@ def _make_bars(closes: list[float], volumes: list[float] | None = None) -> list[
             close=c,
             volume=v,
         )
-        for i, (c, v) in enumerate(zip(closes, volumes))
+        for i, (c, v) in enumerate(zip(closes, volumes, strict=True))
     ]
 
 

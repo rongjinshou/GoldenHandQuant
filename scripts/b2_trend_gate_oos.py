@@ -11,19 +11,19 @@ from datetime import datetime
 
 sys.path.insert(0, os.getcwd())
 
-from src.application.backtest_app import BacktestAppService  # noqa: E402
-from src.domain.backtest.services.performance_evaluator import PerformanceEvaluator  # noqa: E402
-from src.domain.market.value_objects.timeframe import Timeframe  # noqa: E402
-from src.domain.portfolio.services.equal_weight_sizer import EqualWeightSizer  # noqa: E402
-from src.domain.strategy.registry import create_strategy  # noqa: E402
-from src.infrastructure.config.settings import load_backtest_config  # noqa: E402
-from src.infrastructure.gateway.duckdb_history_data import DuckDBHistoryDataFetcher  # noqa: E402
-from src.infrastructure.mock.mock_market import MockMarketGateway  # noqa: E402
-from src.infrastructure.mock.mock_trade import MockTradeGateway  # noqa: E402
-from src.infrastructure.persistence.status_registry_loader import (  # noqa: E402
+from src.application.backtest_app import BacktestAppService
+from src.domain.backtest.services.performance_evaluator import PerformanceEvaluator
+from src.domain.market.value_objects.timeframe import Timeframe
+from src.domain.portfolio.services.equal_weight_sizer import EqualWeightSizer
+from src.domain.strategy.registry import create_strategy
+from src.infrastructure.config.settings import load_backtest_config
+from src.infrastructure.gateway.duckdb_history_data import DuckDBHistoryDataFetcher
+from src.infrastructure.mock.mock_market import MockMarketGateway
+from src.infrastructure.mock.mock_trade import MockTradeGateway
+from src.infrastructure.persistence.status_registry_loader import (
     build_status_registry_from_db,
 )
-from src.interfaces.cli._backtest_wiring import build_backtest_cross_section  # noqa: E402
+from src.interfaces.cli._backtest_wiring import build_backtest_cross_section
 
 CONFIG, TOP_N, SPLIT = "resources/backtest.yaml", 20, "2024-06-30"
 

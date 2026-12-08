@@ -62,6 +62,7 @@ def _build_micro_value(params: dict[str, Any]) -> BaseStrategy:
 
 
 def _build_multi_factor(params: dict[str, Any]) -> BaseStrategy:
+    from src.domain.strategy.factors.base import Factor
     from src.domain.strategy.factors.fundamental_factors import (
         AssetTurnoverFactor,
         CurrentRatioFactor,
@@ -106,10 +107,10 @@ def _build_multi_factor(params: dict[str, Any]) -> BaseStrategy:
     from src.domain.strategy.services.strategies.multi_factor_strategy import MultiFactorStrategy
 
     weights_dict = params.get("weights", {})
-    factors = []
-    weights = []
+    factors: list[Factor] = []
+    weights: list[float] = []
 
-    factor_map = {
+    factor_map: dict[str, Factor] = {
         # 价值因子
         "pb_value": PBValueFactor(),
         "pe_value": PEValueFactor(),

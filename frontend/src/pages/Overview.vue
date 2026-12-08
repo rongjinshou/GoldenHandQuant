@@ -84,7 +84,7 @@ const strategyMeta = ref<StrategyMeta[]>([])
 async function loadActivity(): Promise<void> {
   const [v, b, m] = await Promise.allSettled([
     fetchJSON<{ runs: VerdictRun[] }>('/api/research/verdicts'),
-    fetchJSON<{ runs: BacktestRun[] }>('/api/research/backtests'),
+    fetchJSON<{ runs: BacktestRun[] }>('/api/research/backtests?include_detail=false'),
     fetchJSON<{ strategies: StrategyMeta[] }>('/api/meta/strategies'),
   ])
   if (v.status === 'fulfilled') verdictRuns.value = v.value.runs
@@ -142,7 +142,7 @@ function onRefreshDone(): void {
       本系统的研究工作是一条流水线：数据资产喂给因子判决，过闸因子组成策略去回测，回测通过的策略上纸面（实盘 dry_run）验证。下方四步即对应四个页签，点击可直接跳转。
     </PageHeader>
 
-    <PipelineMap :overview="data" />
+    <PipelineMap :overview="data" :verdict-runs="verdictRuns" :backtest-runs="backtestRuns" />
 
     <ErrorBanner v-if="error" :msg="error" :technical="errorTech || undefined" dismissible @close="clearError" />
 

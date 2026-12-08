@@ -2,7 +2,7 @@
 
 # GoldenHandQuant 专题文档索引
 
-> Catalog reviewed: 2026-12-01 · 专题 44 个 · 修改 `docs/catalog.yaml` 后重新生成。
+> Catalog reviewed: 2026-12-08 · 专题 45 个 · 修改 `docs/catalog.yaml` 后重新生成。
 
 ## 状态汇总
 
@@ -11,7 +11,7 @@
 | active | 1 |
 | accepted | 0 |
 | draft | 0 |
-| implemented | 36 |
+| implemented | 37 |
 | superseded | 4 |
 | archived | 3 |
 
@@ -61,6 +61,7 @@
 | `1130-config-and-wiring` | [入口](feat/1130-config-and-wiring/2026-11-30-config-and-wiring-design.md) | decision-record | 已基于 Pydantic v2 重构强类型配置模块（核销 TD-07 + quant config check），并将全部回测入口收口至统一装配工厂。 |
 | `1130-storage-split` | [入口](feat/1130-storage-split/2026-11-30-storage-split-design.md) | decision-record | 已拆分只读行情库 market.duckdb 与 SQLite WAL 实验库 research.db（含任务持久化），存量 60 行迁移对账通过，根治 503 锁冲突。 |
 | `1201-legacy-data-retirement` | [入口](feat/1201-legacy-data-retirement/2026-12-01-legacy-data-retirement-design.md) | decision-record | 已退役 CSV 与运行时 Tushare 旧数据通道，切换默认离线 DuckDB 源并固化 AST 纯度守卫，文档治理门禁达零告警。 |
+| `1208-speedup-d5-quality` | [入口](feat/1208-speedup-d5-quality/2026-12-08-speedup-d5-quality-design.md) | decision-record | 已落地截面回测全链路提速、驾驶舱回测按需明细与实盘单连接聚合快照（核销债 D5），并将 Ruff B/RUF/T20 与 ty 静态类型门禁纳入一键验收链。 |
 
 ## 已被替代
 

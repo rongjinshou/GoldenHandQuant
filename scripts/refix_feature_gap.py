@@ -19,9 +19,9 @@ import sys
 
 sys.path.insert(0, os.getcwd())
 
-from src.application.market_data_app import MarketDataAppService  # noqa: E402
-from src.domain.market.services.feature_engine import FEATURE_VERSION  # noqa: E402
-from src.infrastructure.persistence.market_data_store import MarketDataStore  # noqa: E402
+from src.application.market_data_app import MarketDataAppService
+from src.domain.market.services.feature_engine import FEATURE_VERSION
+from src.infrastructure.persistence.market_data_store import MarketDataStore
 
 DB = "data/market.duckdb"
 SOURCE = "qmt"

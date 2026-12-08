@@ -209,10 +209,10 @@ def run_factor_test(args: argparse.Namespace) -> None:
         "feature_version": FEATURE_VERSION, "universe_count": len(symbols),
         "store_path": "memory" if not use_store else "db",
     }
-    verdict_sink = wiring.research_store if wiring.research_store is not None else wiring.store
     try:
-        verdict_sink.insert_verdicts(run_id, run_params, verdict_rows)  # type: ignore[union-attr]
-        print(f"Verdicts persisted to factor_verdicts (run_id={run_id})")
+        if wiring.research_store is not None:
+            wiring.research_store.insert_verdicts(run_id, run_params, verdict_rows)
+            print(f"Verdicts persisted to factor_verdicts (run_id={run_id})")
     except Exception as e:
         print(f"Warning: 判决入库失败 ({e}); JSON/终端输出不受影响。")
     finally:

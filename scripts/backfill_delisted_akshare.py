@@ -14,12 +14,12 @@ from collections import Counter
 
 sys.path.insert(0, os.getcwd())
 
-from src.infrastructure.gateway.akshare_delisted_fetcher import (  # noqa: E402
+from src.infrastructure.gateway.akshare_delisted_fetcher import (
     AkshareDelistedFetcher,
     build_ttm_fundamentals,
     df_to_bars,
 )
-from src.infrastructure.persistence.market_data_store import MarketDataStore  # noqa: E402
+from src.infrastructure.persistence.market_data_store import MarketDataStore
 
 THROTTLE_SECONDS = 0.6
 
@@ -28,7 +28,7 @@ def _retry(fn, *args, what: str = "", retries: int = 3, base_delay: float = 3.0)
     for i in range(retries):
         try:
             return fn(*args)
-        except Exception as e:  # noqa: BLE001 — 网络层退避重试, 最终仍抛
+        except Exception as e:
             if i == retries - 1:
                 raise
             delay = base_delay * (2 ** i)
@@ -112,7 +112,7 @@ def main() -> None:
                 if i % 10 == 0:
                     print(f"{prefix}: bars {len(bars)} 根, fund {len(snaps)} 行 [{basis}] "
                           f"(累计 ok {stats['bars_ok']})")
-            except Exception as e:  # noqa: BLE001 — 单只失败不停整体, 留痕续跑
+            except Exception as e:
                 print(f"{prefix}: 失败 {type(e).__name__}: {str(e)[:100]}")
                 stats["error"] += 1
                 failures.append(f"{sym}({type(e).__name__})")

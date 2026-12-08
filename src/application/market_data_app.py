@@ -14,7 +14,7 @@ from __future__ import annotations
 import logging
 import math
 from datetime import date, datetime, timedelta
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from src.domain.market.services.feature_engine import (
     FEATURE_VERSION,
@@ -271,7 +271,8 @@ class MarketDataAppService:
             )
             if df.empty:
                 continue
-            for row in df.itertuples(index=False):
+            for raw_row in df.itertuples(index=False):
+                row: Any = raw_row
                 ts = row.date.to_pydatetime()
                 date_str = ts.strftime("%Y-%m-%d")
                 snapshot = StockSnapshot(
@@ -329,7 +330,7 @@ class MarketDataAppService:
             self.ensure_fundamentals(start_date, end_date)
             recomputed = self.ensure_features(symbols, start_date, end_date, refreshed)
             if refreshed or recomputed:
-                print(f"  [market-data] bars 刷新 {len(refreshed)} 只, 特征重算 {recomputed} 只")
+                logger.info("bars 刷新 %d 只, 特征重算 %d 只", len(refreshed), recomputed)
 
         frames: list[pd.DataFrame] = []
         for i in range(0, len(symbols), _SYMBOL_CHUNK):
@@ -359,5 +360,5 @@ class MarketDataAppService:
             self.ensure_fundamentals(start_date, end_date)
             recomputed = self.ensure_features(symbols, start_date, end_date, refreshed)
             if refreshed or recomputed:
-                print(f"  [market-data] bars 刷新 {len(refreshed)} 只, 特征重算 {recomputed} 只")
+                logger.info("bars 刷新 %d 只, 特征重算 %d 只", len(refreshed), recomputed)
         return self.load_cross_sections(symbols, start_date, end_date)

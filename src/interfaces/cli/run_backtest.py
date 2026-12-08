@@ -90,7 +90,7 @@ def main() -> None:
     try:
         prepare_backtest_data(runtime, tf, start_date, end_date)
         print("Data preparation completed.")
-    except Exception as e:  # noqa: BLE001
+    except Exception as e:
         print(f"Error preparing data: {e}")
         print("Please ensure 'xtquant' is installed or data is cached in 'data/' directory.")
         return

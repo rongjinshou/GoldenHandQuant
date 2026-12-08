@@ -15,6 +15,7 @@ import sqlite3
 import threading
 from datetime import datetime
 from pathlib import Path
+from typing import Any
 
 from src.infrastructure.persistence.database import Database
 
@@ -116,10 +117,10 @@ def resolve_research_db_path(db_path: str | Path | None = None) -> str:
     return os.environ.get("GHQ_RESEARCH_DB", DEFAULT_RESEARCH_DB)
 
 
-def _clean_float(value: object) -> float | None:
+def _clean_float(value: Any) -> float | None:
     if value is None:
         return None
-    val = float(value)  # type: ignore[arg-type]
+    val = float(value)
     if math.isnan(val) or math.isinf(val):
         return None
     return val
@@ -397,12 +398,19 @@ class ResearchStore:
                 self._commit()
             return count
 
-    def load_backtest_runs(self, limit: int = 100) -> list[dict]:
-        """按 run 分组, created_at 倒序。equity_curve/params/trades 保持 JSON 字符串。"""
+    def load_backtest_runs(
+        self,
+        limit: int = 100,
+        *,
+        include_detail: bool = True,
+    ) -> list[dict]:
+        """按 run 分组, created_at 倒序。include_detail=False 时跳过大体积 equity_curve/trades 列。"""
+        summary_cols = tuple(c for c in _BACKTEST_COLS if c not in ("equity_curve", "trades"))
+        select_cols = _BACKTEST_COLS if include_detail else summary_cols
         with self._lock:
             try:
                 rows = self._conn_execute(
-                    f"""SELECT run_id, created_at, {", ".join(_BACKTEST_COLS)}
+                    f"""SELECT run_id, created_at, {", ".join(select_cols)}
                         FROM backtest_runs
                         ORDER BY created_at DESC, strategy
                         LIMIT ?""",
@@ -420,12 +428,45 @@ class ResearchStore:
                     "created_at": str(row[1]),
                     "strategies": [],
                 }
-            strategy = dict(zip(_BACKTEST_COLS, row[2:], strict=True))
+            strategy = dict(zip(select_cols, row[2:], strict=True))
+            if not include_detail:
+                strategy["equity_curve"] = "{}"
+                strategy["trades"] = "[]"
             for col in ("start_date", "end_date"):
                 if strategy[col] is not None:
                     strategy[col] = str(strategy[col])
             runs[run_id]["strategies"].append(strategy)
         return list(runs.values())
+
+    def get_backtest_run(self, run_id: str) -> dict | None:
+        """按 run_id 读取单轮完整回测结果（含完整 equity_curve 与 trades）。"""
+        with self._lock:
+            try:
+                rows = self._conn_execute(
+                    f"""SELECT run_id, created_at, {", ".join(_BACKTEST_COLS)}
+                        FROM backtest_runs
+                        WHERE run_id = ?
+                        ORDER BY strategy""",
+                    (run_id,),
+                ).fetchall()
+            except sqlite3.OperationalError:
+                return None
+
+        if not rows:
+            return None
+
+        run: dict = {
+            "run_id": rows[0][0],
+            "created_at": str(rows[0][1]),
+            "strategies": [],
+        }
+        for row in rows:
+            strategy = dict(zip(_BACKTEST_COLS, row[2:], strict=True))
+            for col in ("start_date", "end_date"):
+                if strategy[col] is not None:
+                    strategy[col] = str(strategy[col])
+            run["strategies"].append(strategy)
+        return run
 
     # ------------------------------------------------------------------ #
     # research_jobs（驾驶舱后台任务持久化）

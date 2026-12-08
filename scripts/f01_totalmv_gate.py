@@ -15,23 +15,23 @@ from datetime import datetime
 
 sys.path.insert(0, os.getcwd())
 
-import duckdb  # noqa: E402
+import duckdb
 
-from src.application.backtest_app import BacktestAppService  # noqa: E402
-from src.domain.backtest.services.performance_evaluator import PerformanceEvaluator  # noqa: E402
-from src.domain.market.services.fundamental_registry import FundamentalRegistry  # noqa: E402
-from src.domain.market.value_objects.timeframe import Timeframe  # noqa: E402
-from src.domain.portfolio.services.equal_weight_sizer import EqualWeightSizer  # noqa: E402
-from src.domain.strategy.registry import create_strategy  # noqa: E402
-from src.domain.trade.services.pre_trade_checks import check_symbol_scope  # noqa: E402
-from src.infrastructure.config.settings import load_backtest_config  # noqa: E402
-from src.infrastructure.gateway.duckdb_history_data import DuckDBHistoryDataFetcher  # noqa: E402
-from src.infrastructure.mock.mock_market import MockMarketGateway  # noqa: E402
-from src.infrastructure.mock.mock_trade import MockTradeGateway  # noqa: E402
-from src.infrastructure.persistence.status_registry_loader import (  # noqa: E402
+from src.application.backtest_app import BacktestAppService
+from src.domain.backtest.services.performance_evaluator import PerformanceEvaluator
+from src.domain.market.services.fundamental_registry import FundamentalRegistry
+from src.domain.market.value_objects.timeframe import Timeframe
+from src.domain.portfolio.services.equal_weight_sizer import EqualWeightSizer
+from src.domain.strategy.registry import create_strategy
+from src.domain.trade.services.pre_trade_checks import check_symbol_scope
+from src.infrastructure.config.settings import load_backtest_config
+from src.infrastructure.gateway.duckdb_history_data import DuckDBHistoryDataFetcher
+from src.infrastructure.mock.mock_market import MockMarketGateway
+from src.infrastructure.mock.mock_trade import MockTradeGateway
+from src.infrastructure.persistence.status_registry_loader import (
     build_status_registry_from_db,
 )
-from src.interfaces.cli._backtest_wiring import build_backtest_cross_section  # noqa: E402
+from src.interfaces.cli._backtest_wiring import build_backtest_cross_section
 
 CONFIG, TOP_N, SPLIT = "resources/backtest.yaml", 20, "2024-06-30"
 DB, TS_DB = "data/market.duckdb", "data/tushare.duckdb"
@@ -66,7 +66,7 @@ def _override_registry(registry, mv_map) -> tuple[FundamentalRegistry, int, int]
     """
     rebuilt = FundamentalRegistry()
     replaced = kept = 0
-    for day, snaps in registry._by_date.items():  # noqa: SLF001
+    for day, snaps in registry._by_date.items():
         for snap in snaps:
             per_sym = mv_map.get(snap.symbol)
             mv = per_sym.get(day) if per_sym else None
@@ -112,7 +112,7 @@ def _ew_mainboard_curve(con, start: str, end: str) -> tuple[list[str], list[floa
 
 
 def _slice(dates: list[str], values: list[float], lo: str, hi: str) -> list[float]:
-    return [v for d, v in zip(dates, values) if lo <= d <= hi]
+    return [v for d, v in zip(dates, values, strict=True) if lo <= d <= hi]
 
 
 def main() -> None:
@@ -134,7 +134,7 @@ def main() -> None:
 
     # sanity: 窗口末日按新口径的最小 top10(应与 tushare 总市值口径池一致)
     end_dt = datetime.strptime(end, "%Y-%m-%d")
-    day = max(d for d in registry._by_date if d <= end_dt)  # noqa: SLF001
+    day = max(d for d in registry._by_date if d <= end_dt)
     pool = sorted(
         (sn for sn in registry.get_all_at_date(day)
          if is_mainboard(sn.symbol) and sn.market_cap > 0),

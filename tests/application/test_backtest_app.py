@@ -53,7 +53,7 @@ def test_run_backtest_strategy_should_not_see_current_bar_close():
 
     # 验证: 传给策略的 bars 不包含 T3 (最后一根)
     bars_passed_to_strategy = mock_strategy.generate_signals.call_args[0][0]
-    for symbol, bars in bars_passed_to_strategy.items():
+    for bars in bars_passed_to_strategy.values():
         bar_timestamps = [b.timestamp for b in bars]
         assert t3 not in bar_timestamps, (
             f"Lookahead bias detected! Strategy received bar at {t3} which is the current time"

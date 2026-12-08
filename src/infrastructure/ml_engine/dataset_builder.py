@@ -56,7 +56,7 @@ class DatasetBuilder:
             rows = [extract_base_features(s) for s in snapshots]
 
             # 补充 close 字段（StockSnapshot 没有直接暴露 close 到 extract_base_features）
-            for row, snap in zip(rows, snapshots):
+            for row, snap in zip(rows, snapshots, strict=True):
                 row["close"] = snap.close
 
             compute_derived_features(rows)

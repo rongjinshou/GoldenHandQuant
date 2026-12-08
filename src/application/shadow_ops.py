@@ -64,9 +64,10 @@ class ShadowTuesdayOrchestrator:
             return 1
         self._await_market_open()
         today = self._now().date()
-        if not self._run_chain(self._refresh_steps(today)
-                               + [self._sync_cap_step(), self._auto_trade_step()],
-                               stage=stage):
+        if not self._run_chain(
+            [*self._refresh_steps(today), self._sync_cap_step(), self._auto_trade_step()],
+            stage=stage,
+        ):
             return 1
         if not self._verify_snapshot_today():
             self._publish_status(stage, "failed", "signal_snapshot 未落库")
@@ -93,7 +94,8 @@ class ShadowTuesdayOrchestrator:
         if not self._await_qmt(stage, self._post_close_deadline):
             return 1
         today = self._now().date()
-        steps = self._refresh_steps(today) + [
+        steps = [
+            *self._refresh_steps(today),
             ("consistency-check",
              [self._python, "scripts/shadow_consistency_check.py", "--date", today.isoformat()]),
             ("paper-equity", [self._python, "scripts/shadow_paper_equity.py"]),

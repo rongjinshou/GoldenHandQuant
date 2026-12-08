@@ -10,12 +10,14 @@ import uuid
 
 from src.domain.account.entities.asset import Asset
 from src.domain.account.entities.position import Position
+from src.domain.account.interfaces.gateways.account_gateway import IAccountGateway
 from src.domain.trade.entities.order import Order
+from src.domain.trade.interfaces.gateways.trade_gateway import ITradeGateway
 
 logger = logging.getLogger(__name__)
 
 
-class DryRunTradeGateway:
+class DryRunTradeGateway(ITradeGateway, IAccountGateway):
     """包装真实网关: 读操作透传, 写操作模拟。状态 DRY_RUN 为终态。
 
     单号用 uuid 而非进程内计数器: execution_records 以 order_id 为主键,
@@ -41,8 +43,8 @@ class DryRunTradeGateway:
     def cancel_order(self, order_id: str) -> bool:
         return True
 
-    def get_asset(self) -> Asset | None:
+    def get_asset(self, account_id: str | None = None) -> Asset | None:
         return self._real.get_asset()
 
-    def get_positions(self) -> list[Position]:
+    def get_positions(self, account_id: str | None = None) -> list[Position]:
         return self._real.get_positions()

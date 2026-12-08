@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+from typing import Any
 
 import pandas as pd
 
@@ -23,17 +24,17 @@ _SNAPSHOT_FEATURE_FIELDS: list[str] = [
 ]
 
 
-def extract_base_features(snapshot: StockSnapshot) -> dict[str, float | None]:
+def extract_base_features(snapshot: StockSnapshot) -> dict[str, Any]:
     """从 StockSnapshot 提取基础特征字典。"""
-    features: dict[str, float | None] = {}
+    features: dict[str, Any] = {}
     for field in _SNAPSHOT_FEATURE_FIELDS:
         features[field] = getattr(snapshot, field, None)
-    features["symbol"] = snapshot.symbol  # type: ignore[assignment]
-    features["date"] = snapshot.date  # type: ignore[assignment]
+    features["symbol"] = snapshot.symbol
+    features["date"] = snapshot.date
     return features
 
 
-def compute_derived_features(rows: list[dict[str, float | None]]) -> list[dict[str, float | None]]:
+def compute_derived_features(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """在基础特征之上计算衍生特征。
 
     Args:

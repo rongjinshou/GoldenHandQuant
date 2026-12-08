@@ -67,7 +67,7 @@ def main(args: argparse.Namespace | None = None) -> None:
         model_name=args.model_name,
         predictions=df[["date", "symbol", "pred", "actual"]],
         price_data={},
-        feature_importance=dict(zip(metadata.features, [0.0] * len(metadata.features))),
+        feature_importance=dict.fromkeys(metadata.features, 0.0),
     )
 
     print("\n" + "=" * 60)

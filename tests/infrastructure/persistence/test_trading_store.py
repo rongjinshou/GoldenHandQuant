@@ -35,7 +35,7 @@ class TestThreadSafety:
             try:
                 s.save_cycle_start(cycle_id="t1", cycle_time=T0.isoformat(),
                                    mode="dry_run", strategy="dual_ma")
-            except Exception as e:  # noqa: BLE001
+            except Exception as e:
                 errors.append(e)
 
         t = threading.Thread(target=_work)

@@ -45,8 +45,9 @@ python -m pytest tests/domain/trade/test_order.py
 # 运行单个测试用例
 python -m pytest tests/domain/trade/test_order.py::TestOrder::test_submit_should_change_status_to_submitted
 
-# 运行 ruff lint（src/tests/scripts 全部纳入门禁）
-ruff check src/ tests/ scripts/
+# 运行 ruff lint（E/F/W/I/N/UP/B/RUF/T20；src/tests/scripts 全部纳入门禁）与 ty 静态类型检查
+ruff check --no-cache src/ tests/ scripts/
+ty check src/
 
 # 配置文件强类型 Schema 与边界门禁校验（Pydantic v2 extra="forbid"，失败退出码 1）
 python -m src.interfaces.cli.quant config check

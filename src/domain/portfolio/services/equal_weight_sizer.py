@@ -37,9 +37,9 @@ class EqualWeightSizer(IPositionSizer):
         self._cash_buffer = cash_buffer
 
     def calculate_target(
-        self, signal: Signal, price: float, asset: Asset, position: Position | None
+        self, signal: Signal, current_price: float, asset: Asset, position: Position | None
     ) -> int:
-        if asset is None or price <= 0 or self._n_symbols <= 0:
+        if asset is None or current_price <= 0 or self._n_symbols <= 0:
             return 0
 
         # 扣除预留现金后再均分
@@ -48,13 +48,13 @@ class EqualWeightSizer(IPositionSizer):
         if target_value_per_symbol <= 0:
             return 0
 
-        current_value = (position.total_volume * price) if position else 0.0
+        current_value = (position.total_volume * current_price) if position else 0.0
         deviation = (current_value - target_value_per_symbol) / target_value_per_symbol
 
         if abs(deviation) < self._threshold:
             return 0
 
-        target_volume = int((target_value_per_symbol - current_value) / price)
+        target_volume = int((target_value_per_symbol - current_value) / current_price)
         target_volume = (target_volume // 100) * 100
 
         if target_volume > 0 and signal.direction == OrderDirection.SELL:

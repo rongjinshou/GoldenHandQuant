@@ -73,7 +73,7 @@ class TestGates:
         assert trade.placed == []
 
     def test_rejects_outside_trading_session(self):
-        svc, trade = _service(_quote(), now=datetime(2026, 6, 11, 12, 0))  # 午休
+        svc, _trade = _service(_quote(), now=datetime(2026, 6, 11, 12, 0))  # 午休
         r = svc.buy_lots("601288.SH")
         assert not r.accepted and "非连续竞价时段" in r.reject_reason
 
@@ -89,7 +89,7 @@ class TestGates:
 
     def test_rejects_price_outside_band(self):
         # 卖一已飘到涨停带外 (前收 5.0, +10% 带顶 5.5, ask=5.6)
-        svc, trade = _service(_quote(last=5.6, ask1=5.61, prev_close=5.0))
+        svc, _trade = _service(_quote(last=5.6, ask1=5.61, prev_close=5.0))
         r = svc.buy_lots("601288.SH")
         assert not r.accepted and "涨跌停带" in r.reject_reason
 

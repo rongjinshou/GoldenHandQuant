@@ -47,6 +47,8 @@ const BENCH_OPTIONS = [
 const error = ref('')
 const loading = ref(true)
 const runs = ref<BacktestRun[]>([])
+const detailCache = ref<Record<string, BacktestRun>>({})
+const inflightDetails = new Set<string>()
 const strategyMeta = ref<StrategyMeta[]>([])
 const selectedRunId = ref<string | null>(null)
 const benchSel = ref('first_symbol')
@@ -58,8 +60,25 @@ const router = useRouter()
 // ?overlay= 首载恢复只做一次(runs 载入后才有列表可验合法性), 见 loadBacktests 内注释
 let overlayRestored = false
 
-const selectedRun = computed(() => runs.value.find((r) => r.run_id === selectedRunId.value) ?? null)
+const selectedRun = computed(() => {
+  const id = selectedRunId.value
+  if (!id) return null
+  return detailCache.value[id] ?? runs.value.find((r) => r.run_id === id) ?? null
+})
 const first = computed(() => (selectedRun.value ? (firstStrategy(selectedRun.value) ?? null) : null))
+
+async function ensureRunDetail(runId: string | null): Promise<void> {
+  if (!runId || detailCache.value[runId] || inflightDetails.has(runId)) return
+  inflightDetails.add(runId)
+  try {
+    const data = await fetchJSON<{ run: BacktestRun }>(`/api/research/backtests/${encodeURIComponent(runId)}`)
+    detailCache.value = { ...detailCache.value, [runId]: data.run }
+  } catch (e) {
+    error.value = (e as Error).message
+  } finally {
+    inflightDetails.delete(runId)
+  }
+}
 
 function typeOf(name: string): string | undefined {
   return strategyMeta.value.find((s) => s.name === name)?.strategy_type
@@ -67,7 +86,7 @@ function typeOf(name: string): string | undefined {
 
 async function loadBacktests(): Promise<void> {
   try {
-    const data = await fetchJSON<{ runs: BacktestRun[] }>('/api/research/backtests')
+    const data = await fetchJSON<{ runs: BacktestRun[] }>('/api/research/backtests?include_detail=false')
     runs.value = data.runs
     // 选中决策交给纯函数(run-selection.ts, 已单测): 原选中仍在则保留(删他轮/完成刷新不弹走
     // 当前详情); 否则 URL ?run= 命中则恢复深链(首次载入/刷新/收藏); 都不命中落最新(倒序首条)
@@ -154,6 +173,8 @@ async function deleteRun(runId: string): Promise<void> {
   deletingId.value = runId
   try {
     await deleteJSON(`/api/research/backtests/${runId}`)
+    const { [runId]: _removed, ...rest } = detailCache.value
+    detailCache.value = rest
     await loadBacktests()
   } catch (e) {
     error.value = (e as Error).message
@@ -213,7 +234,20 @@ async function loadBenchmark(): Promise<void> {
   }
 }
 
-watch([selectedRunId, benchSel], () => void loadBenchmark(), { immediate: true })
+watch(
+  [selectedRunId, overlaySel],
+  ([sel, ov]) => {
+    void ensureRunDetail(sel)
+    void ensureRunDetail(ov)
+  },
+  { immediate: true },
+)
+
+watch(
+  [selectedRunId, benchSel, () => first.value?.equity_curve.dates?.length ?? 0],
+  () => void loadBenchmark(),
+  { immediate: true },
+)
 
 /* 基准展示: 有效点 <2 撤线并转"区间内行情不足"; 同窗口径超额随 stats */
 const benchInfo = computed<{
@@ -241,10 +275,9 @@ const overlayOptions = computed(() =>
   })),
 )
 const overlayRun = computed(() => {
-  if (overlaySel.value === null) return null
-  const r = runs.value.find((x) => x.run_id === overlaySel.value)
-  if (!r || r.run_id === selectedRun.value?.run_id) return null
-  return r
+  const id = overlaySel.value
+  if (id === null || id === selectedRun.value?.run_id) return null
+  return detailCache.value[id] ?? runs.value.find((x) => x.run_id === id) ?? null
 })
 const overlayComputed = computed<{ lines: OverlayLine[]; anyOverlap: boolean }>(() => {
   const fst = first.value
@@ -315,6 +348,7 @@ const metricRows = computed(() =>
 const bestCells = computed(() => bestByColumn(metricRows.value.map((r) => r.values)))
 
 function onFormDone(): void {
+  detailCache.value = {}
   void loadBacktests()
 }
 </script>

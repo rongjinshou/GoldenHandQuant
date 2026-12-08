@@ -1,10 +1,12 @@
+from typing import ClassVar
+
 from src.domain.risk.value_objects.risk_event import RiskEvent, RiskSeverity
 
 
 class ConsoleNotifier:
     """终端通知实现。"""
 
-    _SEVERITY_COLORS = {
+    _SEVERITY_COLORS: ClassVar[dict[RiskSeverity, str]] = {
         RiskSeverity.INFO: "\033[94m",
         RiskSeverity.WARNING: "\033[93m",
         RiskSeverity.CRITICAL: "\033[91m",

@@ -15,7 +15,7 @@ def test_create_duplicate_account_raises_error():
     repo.create_account("ACC_001", 100000.0)
     try:
         repo.create_account("ACC_001", 200000.0)
-        assert False, "Should have raised ValueError"
+        raise AssertionError("Should have raised ValueError")
     except ValueError:
         pass
 

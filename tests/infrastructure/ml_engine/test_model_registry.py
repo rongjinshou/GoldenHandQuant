@@ -45,7 +45,7 @@ class TestModelRegistry:
         registry = ModelRegistry(models_dir=str(tmp_path))
         try:
             registry.get_latest("nonexistent")
-            assert False, "Should have raised KeyError"
+            raise AssertionError("Should have raised KeyError")
         except KeyError:
             pass
 

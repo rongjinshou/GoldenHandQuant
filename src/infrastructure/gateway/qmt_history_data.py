@@ -6,6 +6,8 @@
 
 from __future__ import annotations
 
+import logging
+
 import pandas as pd
 
 from src.domain.market.interfaces.gateways.history_fetcher import IHistoryDataFetcher
@@ -13,6 +15,8 @@ from src.domain.market.value_objects.bar import Bar
 from src.domain.market.value_objects.timeframe import Timeframe
 
 from .xtquant_client import xtdata
+
+logger = logging.getLogger(__name__)
 
 
 class QmtHistoryDataFetcher(IHistoryDataFetcher):
@@ -39,8 +43,8 @@ class QmtHistoryDataFetcher(IHistoryDataFetcher):
                 start_time=qmt_start_date,
                 end_time=qmt_end_date,
             )
-        except Exception as e:  # noqa: BLE001 — 下载异常不中断，仍尝试读本地已有数据
-            print(f"Warning: download_history_data failed for {symbol}: {e}")
+        except Exception as e:
+            logger.warning("download_history_data failed for %s: %s", symbol, e)
 
         data_map = xtdata.get_market_data_ex(
             field_list=["open", "high", "low", "close", "volume"],
@@ -53,7 +57,7 @@ class QmtHistoryDataFetcher(IHistoryDataFetcher):
         )
 
         if symbol not in data_map or data_map[symbol].empty:
-            print(f"No data found for {symbol} via QMT.")
+            logger.debug("No data found for %s via QMT.", symbol)
             return []
 
         raw_df = data_map[symbol]
@@ -63,8 +67,8 @@ class QmtHistoryDataFetcher(IHistoryDataFetcher):
                 raw_df.index = pd.to_datetime(raw_df.index, unit="ms")
             else:
                 raw_df.index = pd.to_datetime(raw_df.index)
-        except Exception as e:  # noqa: BLE001
-            print(f"[{symbol}] Error parsing dates: {e}")
+        except Exception as e:
+            logger.warning("[%s] Error parsing dates: %s", symbol, e)
 
         df = raw_df.reset_index().sort_values("datetime")
         if df.empty:
@@ -83,8 +87,11 @@ class QmtHistoryDataFetcher(IHistoryDataFetcher):
             )
             if symbol in unadj_map and not unadj_map[symbol].empty:
                 unadjusted_close_map = unadj_map[symbol]["close"].to_dict()
-        except Exception as e:  # noqa: BLE001
-            print(f"Warning: unadjusted close fetch failed for {symbol}: {e}; unadjusted_close=0.0")
+        except Exception as e:
+            logger.warning(
+                "unadjusted close fetch failed for %s: %s; unadjusted_close=0.0",
+                symbol, e,
+            )
 
         bars: list[Bar] = []
         for _, row in df.iterrows():

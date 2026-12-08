@@ -69,7 +69,7 @@ def test_normal_breaker_allows_signals():
     context = MagicMock()
     context.symbols = ["000001.SZ"]
     context.current_time = datetime(2024, 1, 3)
-    targets, prices = runner.evaluate(context)
+    targets, _prices = runner.evaluate(context)
 
     assert len(targets) == 1
 
@@ -104,6 +104,6 @@ def test_no_breaker_allows_signals():
     context = MagicMock()
     context.symbols = ["000001.SZ"]
     context.current_time = datetime(2024, 1, 3)
-    targets, prices = runner.evaluate(context)
+    targets, _prices = runner.evaluate(context)
 
     assert len(targets) == 1

@@ -4,7 +4,9 @@ append-only 设计，禁止修改/删除。
 """
 
 import json
+from collections.abc import Mapping
 from datetime import UTC, datetime
+from typing import Any
 
 from src.domain.common.value_objects.audit_log_entry import AuditLogEntry
 from src.infrastructure.persistence.database import Database
@@ -132,7 +134,7 @@ class SqliteAuditLogRepository:
         return row[0] if row else 0
 
     @staticmethod
-    def _row_to_entry(row: object) -> AuditLogEntry:
+    def _row_to_entry(row: Mapping[str, Any]) -> AuditLogEntry:
         """将数据库行转换为 AuditLogEntry 值对象。"""
         return AuditLogEntry(
             log_id=row["log_id"],

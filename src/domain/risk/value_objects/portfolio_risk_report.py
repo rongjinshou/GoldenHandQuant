@@ -26,7 +26,7 @@ class PortfolioRiskReport:
         recommendations: 风险建议列表。
     """
 
-    computed_at: datetime = datetime.now()
+    computed_at: datetime = field(default_factory=datetime.now)
     strategy_count: int = 0
     correlation: CorrelationMatrix = field(default_factory=lambda: CorrelationMatrix(
         strategy_names=[], matrix=[], computed_at=datetime.now()

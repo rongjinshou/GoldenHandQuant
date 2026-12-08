@@ -62,7 +62,7 @@ class StressTestRunner:
 
             # 最大回撤：取策略中最大的回撤
             max_dd = 0.0
-            for name, report in strategy_reports.items():
+            for report in strategy_reports.values():
                 if report.max_drawdown > max_dd:
                     max_dd = report.max_drawdown
 

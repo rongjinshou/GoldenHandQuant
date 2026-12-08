@@ -20,6 +20,7 @@ from datetime import datetime, timedelta
 from typing import TYPE_CHECKING
 
 from src.application.data_health import DataHealthError
+from src.domain.account.interfaces.gateways.account_gateway import IAccountGateway
 from src.domain.backtest.value_objects.bar_window import make_bar_window
 from src.domain.market.interfaces.gateways.market_gateway import IMarketGateway
 from src.domain.market.services.fundamental_registry import FundamentalRegistry
@@ -37,7 +38,6 @@ from src.domain.strategy.services.base_strategy import BaseStrategy
 from src.domain.strategy.services.cross_section_builder import CrossSectionBuilder
 from src.domain.strategy.services.cross_sectional_strategy import CrossSectionalStrategy
 from src.domain.strategy.value_objects.signal_direction import SignalDirection
-from src.domain.trade.interfaces.gateways.trade_gateway import ITradeGateway
 from src.domain.trade.value_objects.order_direction import OrderDirection
 
 if TYPE_CHECKING:
@@ -70,7 +70,7 @@ class SingleStrategyRunner(StrategyRunner):
         strategy: BaseStrategy,
         sizer: IPositionSizer,
         market_gateway: IMarketGateway,
-        trade_gateway: ITradeGateway,
+        trade_gateway: IAccountGateway,
         status_registry: StockStatusRegistry | None = None,
         circuit_breaker: CircuitBreaker | None = None,
     ):
@@ -120,7 +120,7 @@ class SingleStrategyRunner(StrategyRunner):
                 continue
 
             position = position_map.get(signal.symbol)
-            volume = self.sizer.calculate_target(signal, price, asset, position)
+            volume = int(self.sizer.calculate_target(signal, price, asset, position))
 
             if volume > 0:
                 targets.append(OrderTarget(
@@ -148,7 +148,7 @@ class CrossSectionalStrategyRunner(StrategyRunner):
         strategy: CrossSectionalStrategy,
         sizer: IPositionSizer,
         market_gateway: IMarketGateway,
-        trade_gateway: ITradeGateway,
+        trade_gateway: IAccountGateway,
         fundamental_registry: FundamentalRegistry | None = None,
         index_symbol: str = "000852.SH",
         risk_settings: RiskSettings | None = None,
@@ -213,18 +213,20 @@ class CrossSectionalStrategyRunner(StrategyRunner):
                 self.system_gate.set_index_data(index_bars)
             self._index_cache_date = context.current_time
 
+        need_history = bool(self.strategy.uses_bar_history)
+        bar_limit = 120 if need_history else 2
         bars: dict[str, Bar] = {}
         windows: dict[str, list[Bar]] = {}
         exec_bars: dict[str, Bar] = {}
         for sym in context.symbols:
-            recent = self.market_gateway.get_recent_bars(sym, context.base_timeframe, 120)
-            window = make_bar_window(recent)
-            if window is None:
+            recent = self.market_gateway.get_recent_bars(sym, context.base_timeframe, bar_limit)
+            if len(recent) < 2:
                 continue
-            bars[sym] = window.info_bars[-1]      # factor snapshot: T-1 (no lookahead)
-            # 完整窗口(末根=T): feature_engine 末行 shift(1) → as-of T-1, 无前视
-            windows[sym] = [*window.info_bars, window.exec_bar]
-            exec_bars[sym] = window.exec_bar      # execution/valuation: T day
+            bars[sym] = recent[-2]      # factor snapshot: T-1 (no lookahead)
+            exec_bars[sym] = recent[-1]  # execution/valuation: T day
+            if need_history:
+                # 完整窗口(末根=T): feature_engine 末行 shift(1) → as-of T-1, 无前视
+                windows[sym] = recent
 
         # 首根行情不足以形成 T-1/T 窗口，正常预热，不进入目标组合计算。
         if not exec_bars:

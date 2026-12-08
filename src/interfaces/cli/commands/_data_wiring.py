@@ -10,6 +10,12 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
+from src.domain.market.interfaces.gateways.fundamental_fetcher import IFundamentalFetcher
+from src.domain.market.interfaces.gateways.history_fetcher import IHistoryDataFetcher
+from src.domain.market.value_objects.bar import Bar
+from src.domain.market.value_objects.fundamental_snapshot import FundamentalSnapshot
+from src.domain.market.value_objects.timeframe import Timeframe
+
 if TYPE_CHECKING:
     from src.application.market_data_app import MarketDataAppService
     from src.infrastructure.persistence.market_data_store import MarketDataStore
@@ -18,16 +24,27 @@ if TYPE_CHECKING:
 DEFAULT_DB_PATH = "data/market.duckdb"
 
 
-class _OfflineNoFetch:
+class _OfflineNoFetch(IHistoryDataFetcher, IFundamentalFetcher):
     """只读/离线模式下的空取数替身（不发起网络或 SDK 调用）。"""
 
     calls = 0
 
-    def fetch_history_bars(self, *args, **kwargs):
+    def fetch_history_bars(
+        self,
+        symbol: str,
+        timeframe: Timeframe,
+        start_date: str,
+        end_date: str,
+    ) -> list[Bar]:
         _OfflineNoFetch.calls += 1
         return []
 
-    def fetch_by_range(self, *args, **kwargs):
+    def fetch_by_range(
+        self,
+        start_date: str,
+        end_date: str,
+        symbols: list[str] | None = None,
+    ) -> list[FundamentalSnapshot]:
         _OfflineNoFetch.calls += 1
         return []
 
@@ -43,8 +60,8 @@ def resolve_fetcher_type(configured: str, *, force_online: bool = False) -> str:
 class DataWiring:
     store: MarketDataStore
     market_data: MarketDataAppService
-    history_fetcher: object
-    fundamental_fetcher: object
+    history_fetcher: IHistoryDataFetcher
+    fundamental_fetcher: IFundamentalFetcher
     source: str
     config_symbols: list[str]
     research_store: ResearchStore | None = None
@@ -81,11 +98,13 @@ def build_data_wiring(
         print(f"(refresh 强制在线: {fetcher_type} → {resolved})")
     fetcher_type = resolved
 
+    history_fetcher: IHistoryDataFetcher
+    fundamental_fetcher: IFundamentalFetcher
     if fetcher_type == "DuckDBHistoryDataFetcher" or not write_market:
         if fetcher_type == "DuckDBHistoryDataFetcher":
             print("(离线模式: DuckDB 只读装载, 如需补数请运行 quant data refresh)")
-        history_fetcher: object = _OfflineNoFetch()
-        fundamental_fetcher: object = _OfflineNoFetch()
+        history_fetcher = _OfflineNoFetch()
+        fundamental_fetcher = _OfflineNoFetch()
         source = "qmt"
     else:
         from src.infrastructure.gateway.qmt_fundamental_fetcher import QmtFundamentalFetcher
@@ -97,7 +116,7 @@ def build_data_wiring(
 
     store = MarketDataStore(db_path, read_only=not write_market)
     market_data = MarketDataAppService(
-        store, history_fetcher, fundamental_fetcher, source=source  # type: ignore[arg-type]
+        store, history_fetcher, fundamental_fetcher, source=source
     )
     research_store = None
     if include_research_store:

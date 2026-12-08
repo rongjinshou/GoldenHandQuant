@@ -57,7 +57,7 @@ class FactorScorer:
         for symbol in common:
             total = sum(
                 scores[symbol] * w
-                for scores, w in zip(factor_scores, weights)
+                for scores, w in zip(factor_scores, weights, strict=True)
             )
             combined[symbol] = total
 

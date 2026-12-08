@@ -25,7 +25,8 @@ class ComparisonPlotter:
             pass
 
         names = list(report.aligned_equity_curves.keys())
-        colors = plt.cm.tab10.colors
+        cmap = plt.get_cmap("tab10")
+        colors = [cmap(i) for i in range(10)]
 
         fig, axes = plt.subplots(4, 1, figsize=(14, 16), sharex=True)
 

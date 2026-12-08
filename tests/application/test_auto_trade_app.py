@@ -170,7 +170,7 @@ class TestHappyPath:
     def test_sell_signal_passes_with_position(self, tmp_path):
         pos = Position(account_id="t", ticker="601006.SH",
                        total_volume=100, available_volume=100, average_cost=5.0)
-        svc, store, gw = _service(
+        svc, _store, gw = _service(
             tmp_path, displays=[_display(direction=SignalDirection.SELL)],
             account=FakeAccount(positions=[pos]))
 
@@ -220,13 +220,13 @@ class TestRealtimeStGate:
 
 class TestFiltersAndBudget:
     def test_low_confidence_filtered(self, tmp_path):
-        svc, store, _ = _service(tmp_path, displays=[_display(confidence=0.5)])
+        svc, _store, _ = _service(tmp_path, displays=[_display(confidence=0.5)])
         summary = svc.run_cycle()
         assert summary.orders_submitted == 0 and summary.signals_generated == 1
 
     def test_max_orders_per_cycle_truncates(self, tmp_path):
         displays = [_display(symbol=f"60000{i}.SH") for i in range(5)]
-        svc, store, _ = _service(
+        svc, _store, _ = _service(
             tmp_path, displays=displays,
             config=AutoTradeConfig(mode="dry_run", max_orders_per_cycle=2))
         summary = svc.run_cycle()
@@ -242,14 +242,14 @@ class TestFiltersAndBudget:
         assert "预算" in execs[0]["reject_reason"]
 
     def test_same_day_same_key_dedup(self, tmp_path):
-        svc, store, gw = _service(tmp_path, displays=[_display()])
+        svc, _store, gw = _service(tmp_path, displays=[_display()])
         svc.run_cycle()
         summary2 = svc.run_cycle()
         assert summary2.orders_submitted == 0 and len(gw.placed) == 1
 
     def test_per_order_ceiling_default_rejects_large_order(self, tmp_path):
         """cap 抬高但 ceiling 默认 5000: 大单仍被硬顶拒绝(0611 安全值)。"""
-        svc, store, gw = _service(
+        svc, _store, gw = _service(
             tmp_path, displays=[_display(volume=1200)],  # notional ≈ 6000
             config=AutoTradeConfig(mode="dry_run", per_order_notional_cap=9000.0,
                                    daily_notional_cap=20000.0))
@@ -258,7 +258,7 @@ class TestFiltersAndBudget:
 
     def test_per_order_ceiling_raised_allows_large_order(self, tmp_path):
         """影子盘口径: ceiling 显式抬到 10000 后, cap 内大单放行。"""
-        svc, store, gw = _service(
+        svc, _store, gw = _service(
             tmp_path, displays=[_display(volume=1200)],  # notional ≈ 6000
             config=AutoTradeConfig(mode="dry_run", per_order_notional_cap=9000.0,
                                    per_order_notional_ceiling=10000.0,
@@ -298,7 +298,7 @@ class TestSafetyHardening:
     def test_cash_cursor_decrements_within_cycle(self, tmp_path):
         """评审发现 #8: 同循环多笔买单需扣减资金游标, 不得共用陈旧快照。"""
         displays = [_display(symbol="600000.SH"), _display(symbol="601006.SH")]
-        svc, store, gw = _service(tmp_path, displays=displays,
+        svc, store, _gw = _service(tmp_path, displays=displays,
                                   account=FakeAccount(cash=600.0))
 
         summary = svc.run_cycle()
@@ -459,7 +459,7 @@ class TestScanSnapshotPersistence:
     def test_ok_snapshot_persisted_and_cycle_finalized(self, tmp_path):
         """截面 scan 成功: 快照按序列化约定落库 + last_snapshot 清空 + 正常 finalize。"""
         sig = SnapshotSignalService([_display()], _scan_snapshot())
-        svc, store, gw = self._svc(tmp_path, sig)
+        svc, store, _gw = self._svc(tmp_path, sig)
 
         summary = svc.run_cycle()
 
@@ -487,7 +487,7 @@ class TestScanSnapshotPersistence:
     def test_snapshot_save_failure_does_not_kill_cycle(self, tmp_path, monkeypatch):
         """快照落库自身异常不得杀循环: 订单照常执行 + finalize 必达。"""
         sig = SnapshotSignalService([_display()], _scan_snapshot())
-        svc, store, gw = self._svc(tmp_path, sig)
+        svc, store, _gw = self._svc(tmp_path, sig)
 
         def _boom(row):
             raise RuntimeError("disk full")

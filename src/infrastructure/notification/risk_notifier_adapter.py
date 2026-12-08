@@ -1,5 +1,7 @@
 """适配器：将 INotificationGateway 适配为 IRiskNotifier，解决两套通知接口不兼容问题。"""
 
+from typing import ClassVar
+
 from src.domain.notification.interfaces.notification_gateway import INotificationGateway
 from src.domain.notification.value_objects.notification_message import (
     NotificationLevel,
@@ -16,7 +18,7 @@ class RiskNotifierAdapter(INotificationGateway):
     通过 RiskEventDispatcher 派发通知。
     """
 
-    _SEVERITY_MAP: dict[RiskSeverity, NotificationLevel] = {
+    _SEVERITY_MAP: ClassVar[dict[RiskSeverity, NotificationLevel]] = {
         RiskSeverity.INFO: NotificationLevel.INFO,
         RiskSeverity.WARNING: NotificationLevel.WARNING,
         RiskSeverity.CRITICAL: NotificationLevel.CRITICAL,

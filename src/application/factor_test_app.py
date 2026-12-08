@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+import logging
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from typing import TYPE_CHECKING
 
 from src.domain.market.services.feature_engine import WARMUP_DAYS as _WARMUP_DAYS
 from src.domain.market.services.fundamental_registry import FundamentalRegistry
+from src.domain.market.value_objects.bar import Bar
 from src.domain.market.value_objects.stock_snapshot import StockSnapshot
 from src.domain.market.value_objects.timeframe import Timeframe
 from src.domain.strategy.factor_test.factor_catalog import FactorHypothesis
@@ -27,6 +29,7 @@ if TYPE_CHECKING:
 
 # 规模/量价(反转/动量)因子本身就是中性化的控制变量, 不对自己做正交化
 _CONTROL_CATEGORIES = frozenset({"规模", "量价"})
+logger = logging.getLogger(__name__)
 
 
 @dataclass(slots=True, kw_only=True)
@@ -118,8 +121,8 @@ class FactorTestAppService:
             date_str = ts.strftime("%Y-%m-%d")
 
             # 获取当日 bar + 历史 bar
-            bars_today: dict[str, StockSnapshot] = {}
-            bar_history: dict[str, list] = {}
+            bars_today: dict[str, Bar] = {}
+            bar_history: dict[str, list[Bar]] = {}
             close_prices: dict[str, float] = {}
 
             for sym in symbols:
@@ -138,9 +141,8 @@ class FactorTestAppService:
                 continue
 
             # CrossSectionBuilder 需要 {symbol: Bar} (当日 bar for snapshot)
-            day_bars = {sym: bar for sym, bar in bars_today.items()}
             snapshots = CrossSectionBuilder.build_cross_section(
-                ts, day_bars, registry, bar_history
+                ts, bars_today, registry, bar_history
             )
             if snapshots:
                 snapshots_by_date[date_str] = snapshots
@@ -211,7 +213,7 @@ class FactorTestAppService:
         results: list[FactorTestResult] = []
 
         for hyp in hypotheses:
-            print(f"  Testing {hyp.factor_id} {hyp.name}: {hyp.expression}")
+            logger.info("Testing %s %s: %s", hyp.factor_id, hyp.name, hyp.expression)
 
             if split_date:
                 is_panel = panel.slice_is(split_date)
@@ -258,8 +260,10 @@ class FactorTestAppService:
             ))
 
             status = "PASS" if verdict.passed else "FAIL"
-            print(f"    -> {status} | IC={is_report.ic_mean:.4f} IR={is_report.ir:.3f} "
-                  f"Score={is_report.score:.0f}({is_report.grade})")
+            logger.info(
+                "-> %s | IC=%.4f IR=%.3f Score=%.0f(%s)",
+                status, is_report.ic_mean, is_report.ir, is_report.score, is_report.grade,
+            )
 
         return results
 
@@ -294,7 +298,7 @@ class FactorTestAppService:
         results: list[FactorTestResult] = []
 
         for hyp in hypotheses:
-            print(f"  Testing {hyp.factor_id} {hyp.name}: {hyp.expression}")
+            logger.info("Testing %s %s: %s", hyp.factor_id, hyp.name, hyp.expression)
 
             # In-sample
             if split_date:
@@ -348,8 +352,10 @@ class FactorTestAppService:
             ))
 
             status = "PASS" if verdict.passed else "FAIL"
-            print(f"    -> {status} | IC={is_report.ic_mean:.4f} IR={is_report.ir:.3f} "
-                  f"Score={is_report.score:.0f}({is_report.grade})")
+            logger.info(
+                "-> %s | IC=%.4f IR=%.3f Score=%.0f(%s)",
+                status, is_report.ic_mean, is_report.ir, is_report.score, is_report.grade,
+            )
 
         return results
 

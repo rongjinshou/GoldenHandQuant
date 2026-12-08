@@ -58,7 +58,7 @@ class AuditService:
             resource_id=resource_id,
             details=details or {},
             ip_address=ip_address,
-            timestamp=timestamp or datetime.now(),  # noqa: DTZ005
+            timestamp=timestamp or datetime.now(),
         )
         self._repository.save(entry)
         logger.debug(

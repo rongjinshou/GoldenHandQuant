@@ -128,7 +128,9 @@ class LayerBacktester:
         for layer_idx in range(num_layers):
             nets = [
                 g - t * cost_rate
-                for g, t in zip(layer_daily_gross[layer_idx], layer_daily_turnover[layer_idx])
+                for g, t in zip(
+                    layer_daily_gross[layer_idx], layer_daily_turnover[layer_idx], strict=True
+                )
             ]
             cum = [1.0]
             for r in nets:

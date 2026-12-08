@@ -40,7 +40,7 @@ class DiversificationEvaluator:
         sigma_p = portfolio_var**0.5 if portfolio_var > 0 else 0.0
 
         # 加权平均波动率
-        weighted_avg_vol = sum(wi * si for wi, si in zip(w, sigma))
+        weighted_avg_vol = sum(wi * si for wi, si in zip(w, sigma, strict=True))
 
         # 分散比率
         dr = weighted_avg_vol / sigma_p if sigma_p > 0 else 1.0

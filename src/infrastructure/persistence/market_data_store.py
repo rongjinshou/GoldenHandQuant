@@ -446,6 +446,7 @@ class MarketDataStore:
                            MIN({date_col}), MAX({date_col})
                     FROM {table}"""
             ).fetchone()
+            assert row is not None
             stats[table] = {
                 "rows": row[0],
                 "symbols": row[1],

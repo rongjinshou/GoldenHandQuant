@@ -70,7 +70,7 @@ def test_delisted_position_liquidated_on_last_bar_day():
     bars_a = _bars("600A00.SH", 30)
     bars_b = _bars("600B00.SH", 15, price=8.0)   # 第 15 天后断流 = 退市
 
-    report, trade_gw = _run(bars_a, bars_b)
+    _report, trade_gw = _run(bars_a, bars_b)
 
     sells_b = [t for t in trade_gw.list_trade_records()
                if t.symbol == "600B00.SH" and t.direction == OrderDirection.SELL]
@@ -90,7 +90,7 @@ def test_all_alive_no_liquidation():
     bars_a = _bars("600A00.SH", 30)
     bars_b = _bars("600B00.SH", 30, price=8.0)
 
-    report, trade_gw = _run(bars_a, bars_b)
+    _report, trade_gw = _run(bars_a, bars_b)
 
     buys = [t for t in trade_gw.list_trade_records()
             if t.direction == OrderDirection.BUY]
@@ -105,7 +105,7 @@ def test_no_zombie_value_after_liquidation():
     bars_a = _bars("600A00.SH", 30)
     bars_b = _bars("600B00.SH", 15, price=8.0)
 
-    report, trade_gw = _run(bars_a, bars_b)
+    _report, trade_gw = _run(bars_a, bars_b)
 
     asset = trade_gw.get_asset()
     positions = {p.ticker: p for p in trade_gw.get_positions()}

@@ -4,17 +4,7 @@ import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import { fetchJSON } from '@/api/fetch'
-import type {
-  AuditLog,
-  ExecutionRecord,
-  LiveBudget,
-  LiveConfig,
-  LiveEquity,
-  LiveOverview,
-  LivePositions,
-  LiveTicket,
-  TradingCycle,
-} from '@/api/types'
+import type { LiveOverview, LiveSnapshot } from '@/api/types'
 import ErrorBanner from '@/components/ErrorBanner.vue'
 import GlossaryTip from '@/components/GlossaryTip.vue'
 import KpiCard from '@/components/KpiCard.vue'
@@ -78,23 +68,25 @@ function onView(v: string): void {
   void router.replace(next === 'overview' ? { name: 'live' } : { name: 'live', params: { view: next } })
 }
 
-// ---- 两个仅作用于既定端点的筛选(mode → positions/equity; action → audit) ----
+// ---- 两个仅作用于既定视角的筛选(mode → positions/equity; action → audit) ----
 const mode = ref('')
 const auditAction = ref('')
 
-function positionsUrl(): string {
-  return mode.value ? `/api/live/positions?mode=${mode.value}` : '/api/live/positions'
-}
-function equityUrl(): string {
-  return mode.value ? `/api/live/equity?mode=${mode.value}&limit=2000` : '/api/live/equity?limit=2000'
-}
-function auditUrl(): string {
-  return `/api/live/audit?limit=${AUDIT_LIMIT}${auditAction.value ? `&action=${auditAction.value}` : ''}`
+function snapshotUrl(): string {
+  const params = new URLSearchParams({
+    cycles_limit: String(CYCLES_LIMIT),
+    executions_limit: String(EXECUTIONS_LIMIT),
+    equity_limit: '2000',
+    audit_limit: String(AUDIT_LIMIT),
+    tickets_limit: '50',
+  })
+  if (mode.value) params.set('mode', mode.value)
+  if (auditAction.value) params.set('audit_action', auditAction.value)
+  return `/api/live/snapshot?${params.toString()}`
 }
 
-// ---- 多端点并行轮询(各自独立, 单点失败互不牵连; 概览 5s, 明细 30s 降频) ----
-// isStale/lastSuccessAt(R6-01): 只消费主节拍 overview 端点的陈旧感知 — 它驱动 KPI 主数值,
-// 也是全页新鲜度的权威信号; 明细端点 30s 降频, 拿它们判陈旧会误报。
+// ---- 双节拍轮询(核销债 D5): overview 5s 心跳驱动主 KPI + StaleIndicator;
+//      其余 8 项留痕/预算/配置合并为单次 /api/live/snapshot 30s 慢轮询(单 SQLite 连接 + 单次配置读取) ----
 const {
   data: overviewData,
   error: overviewError,
@@ -104,149 +96,57 @@ const {
   intervalMs: POLL,
 })
 const {
-  data: cyclesData,
-  error: cyclesError,
-  refresh: refreshCycles,
-} = usePolling<{ cycles: TradingCycle[] }>(
-  () => fetchJSON<{ cycles: TradingCycle[] }>(`/api/live/cycles?limit=${CYCLES_LIMIT}`),
-  { intervalMs: POLL_SLOW },
-)
-const {
-  data: executionsData,
-  error: executionsError,
-  refresh: refreshExecutions,
-} = usePolling<{
-  executions: ExecutionRecord[]
-}>(() => fetchJSON<{ executions: ExecutionRecord[] }>(`/api/live/executions?limit=${EXECUTIONS_LIMIT}`), {
+  data: snapshotData,
+  error: snapshotError,
+  loading: snapshotLoading,
+  refresh: refreshSnapshot,
+} = usePolling<LiveSnapshot>(() => fetchJSON<LiveSnapshot>(snapshotUrl()), {
   intervalMs: POLL_SLOW,
-})
-const {
-  data: positionsData,
-  error: positionsError,
-  loading: positionsLoading,
-  refresh: refreshPositions,
-} = usePolling<LivePositions>(() => fetchJSON<LivePositions>(positionsUrl()), {
-  intervalMs: POLL_SLOW,
-})
-const {
-  data: equityData,
-  error: equityError,
-  refresh: refreshEquity,
-} = usePolling<LiveEquity>(() => fetchJSON<LiveEquity>(equityUrl()), { intervalMs: POLL_SLOW })
-const {
-  data: budgetData,
-  error: budgetError,
-  refresh: refreshBudget,
-} = usePolling<LiveBudget>(() => fetchJSON<LiveBudget>('/api/live/budget'), {
-  intervalMs: POLL_SLOW,
-})
-const {
-  data: configData,
-  error: configError,
-  refresh: refreshConfig,
-} = usePolling<LiveConfig>(() => fetchJSON<LiveConfig>('/api/live/config'), {
-  intervalMs: POLL_SLOW,
-})
-const {
-  data: auditData,
-  error: auditError,
-  loading: auditLoading,
-  refresh: refreshAudit,
-} = usePolling<{ logs: AuditLog[] }>(() => fetchJSON<{ logs: AuditLog[] }>(auditUrl()), {
-  intervalMs: POLL_SLOW,
-})
-const {
-  data: ticketsData,
-  error: ticketsError,
-  refresh: refreshTickets,
-} = usePolling<{ tickets: LiveTicket[] }>(
-  () => fetchJSON<{ tickets: LiveTicket[] }>('/api/live/tickets'),
-  { intervalMs: POLL_SLOW },
-)
-
-// 切入子视图即对该视图端点补一帧(降频后不必等下个 30s tick; overview 端点自身已 5s,
-// 但概览视图还展示 budget/config/equity 三个慢端点, 一并即时补)
-watch(activeView, (v) => {
-  switch (v) {
-    case 'overview':
-      void refreshEquity()
-      void refreshBudget()
-      void refreshConfig()
-      break
-    case 'positions':
-      void refreshPositions()
-      break
-    case 'cycles':
-      void refreshCycles()
-      break
-    case 'executions':
-      void refreshExecutions()
-      break
-    case 'audit':
-      void refreshAudit()
-      break
-    case 'tickets':
-      void refreshTickets()
-      break
-  }
 })
 
-// ---- 筛选反馈: 切 mode/审计动作时消费对应端点 loading, 表格降透明度 + 行内 spinner ----
-// (仅筛选触发的拉取才置 filtering; loading 落地即清, 故 30s 后台 tick 不会误触发 dim)
+// 切入子视图即对聚合快照补一帧(降频后不必等下个 30s tick)
+watch(activeView, () => {
+  void refreshSnapshot()
+})
+
+// ---- 筛选反馈: 切 mode/审计动作时即时刷新聚合快照, 表格降透明度 + 行内 spinner ----
 const positionsFiltering = ref(false)
 watch(mode, () => {
   positionsFiltering.value = true
-  void refreshPositions()
-  void refreshEquity()
-})
-watch(positionsLoading, (l) => {
-  if (!l) positionsFiltering.value = false
+  void refreshSnapshot()
 })
 
 const auditFiltering = ref(false)
 watch(auditAction, () => {
   auditFiltering.value = true
-  void refreshAudit()
+  void refreshSnapshot()
 })
-watch(auditLoading, (l) => {
-  if (!l) auditFiltering.value = false
+
+watch(snapshotLoading, (l) => {
+  if (!l) {
+    positionsFiltering.value = false
+    auditFiltering.value = false
+  }
 })
 
 // ---- 派生视图数据 ----
-const series = computed(() => equityData.value?.series ?? [])
-const positions = computed(() => positionsData.value?.positions ?? [])
-const cycles = computed(() => cyclesData.value?.cycles ?? [])
-const executions = computed(() => executionsData.value?.executions ?? [])
-const auditLogs = computed(() => auditData.value?.logs ?? [])
-const tickets = computed(() => ticketsData.value?.tickets ?? [])
-const acct = computed(() => overviewData.value?.latest_account ?? null)
-const posSnapshot = computed(() => sliceTime(positionsData.value?.snapshot_time))
+const series = computed(() => snapshotData.value?.equity.series ?? [])
+const positions = computed(() => snapshotData.value?.positions.positions ?? [])
+const cycles = computed(() => snapshotData.value?.cycles.cycles ?? [])
+const executions = computed(() => snapshotData.value?.executions.executions ?? [])
+const auditLogs = computed(() => snapshotData.value?.audit.logs ?? [])
+const tickets = computed(() => snapshotData.value?.tickets.tickets ?? [])
+const budgetData = computed(() => snapshotData.value?.budget ?? null)
+const configData = computed(() => snapshotData.value?.config ?? null)
+const acct = computed(() => overviewData.value?.latest_account ?? snapshotData.value?.overview.latest_account ?? null)
+const posSnapshot = computed(() => sliceTime(snapshotData.value?.positions.snapshot_time))
 
-// 首载错误横幅: 聚合全部端点(旧版单 Promise.all 任一失败即弹, 这里取首个非空 message)。
-// usePolling 只在首载失败置 error、后续 tick 静默, 故不会刷屏。
-const bannerMsg = computed(() => {
-  const errs = [
-    overviewError,
-    cyclesError,
-    executionsError,
-    positionsError,
-    equityError,
-    budgetError,
-    configError,
-    auditError,
-    ticketsError,
-  ]
-  for (const e of errs) {
-    if (e.value?.message) return e.value.message
-  }
-  return ''
-})
+// 首载错误横幅: 聚合双节拍端点
+const bannerMsg = computed(() => overviewError.value?.message || snapshotError.value?.message || '')
 const hasDb = computed(() => overviewData.value?.db_exists === true)
 const showEmpty = computed(() => overviewData.value !== null && !hasDb.value)
 
 // ---- KPI 条(4 卡) ----
-// 累计收益按最新账户的模式过滤 series — 全模式混合下 series[0] 起点与
-// latest_account 现值可能分属不同 mode, 相除即跨模式串账
 const cum = computed(() => {
   const m = acct.value?.mode
   const s = m ? series.value.filter((r) => r.mode === m) : series.value
@@ -259,10 +159,9 @@ const totalAssetSub = computed(
 const availCashText = computed(() => num(acct.value?.available_cash))
 const availCashSub = computed(() => `冻结 ${num(acct.value?.frozen_cash)}`)
 const mktValText = computed(() => num(acct.value?.market_value))
-// 市值口径=最新账户快照(acct.mode), 计数须同口径 — positions 受页内 mode 筛选影响会分叉
 const mktValSub = computed(() => {
   const m = acct.value?.mode
-  const rows = positionsData.value?.positions ?? []
+  const rows = positions.value
   const n = m ? rows.filter((r) => r.mode === m).length : rows.length
   return `${n} 只持仓`
 })
@@ -340,7 +239,7 @@ const AUDIT_OPTIONS = [
         :budget="budgetData"
         :cfg="configData"
         :series="series"
-        :equity-loaded="equityData !== null"
+        :equity-loaded="snapshotData !== null"
       />
 
       <div v-else-if="activeView === 'positions'">
@@ -362,7 +261,7 @@ const AUDIT_OPTIONS = [
           </div>
         </div>
         <div :class="{ filtering: positionsFiltering }">
-          <PositionsTable v-if="positionsData !== null" :rows="positions" />
+          <PositionsTable v-if="snapshotData !== null" :rows="positions" />
           <TableSkeleton v-else :cols="7" />
         </div>
       </div>
@@ -374,7 +273,7 @@ const AUDIT_OPTIONS = [
           </h3>
           <span class="view-hint t-muted">展开某行查看该循环的执行明细</span>
         </div>
-        <CyclesTable v-if="cyclesData !== null" :cycles="cycles" />
+        <CyclesTable v-if="snapshotData !== null" :cycles="cycles" />
         <TableSkeleton v-else :cols="9" />
       </div>
 
@@ -385,7 +284,7 @@ const AUDIT_OPTIONS = [
             >低于<GlossaryTip term="confidence"><span>置信</span></GlossaryTip>阈值的信号不提交下单</span
           >
         </div>
-        <ExecutionsTable v-if="executionsData !== null" :executions="executions" />
+        <ExecutionsTable v-if="snapshotData !== null" :executions="executions" />
         <TableSkeleton v-else :cols="9" />
       </div>
 
@@ -407,7 +306,7 @@ const AUDIT_OPTIONS = [
           </div>
         </div>
         <div :class="{ filtering: auditFiltering }">
-          <AuditTable v-if="auditData !== null" :logs="auditLogs" />
+          <AuditTable v-if="snapshotData !== null" :logs="auditLogs" />
           <TableSkeleton v-else :cols="4" />
         </div>
       </div>
@@ -418,7 +317,7 @@ const AUDIT_OPTIONS = [
             <GlossaryTip term="ticket"><span>下单 Ticket</span></GlossaryTip>
           </h3>
         </div>
-        <TicketPanel v-if="ticketsData !== null" :tickets="tickets" />
+        <TicketPanel v-if="snapshotData !== null" :tickets="tickets" />
         <TableSkeleton v-else :rows="2" :cols="3" />
       </div>
     </template>

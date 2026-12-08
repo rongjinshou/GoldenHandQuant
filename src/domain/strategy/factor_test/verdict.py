@@ -3,7 +3,7 @@
 债 D2 修复: 闸门阈值统一从 gates_config.py 读取(单一真相源)。
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from src.domain.strategy.factor_test.gates_config import (
     EXCESS_IR_MIN,
@@ -46,9 +46,9 @@ class FactorVerdict:
     neutralized_ic: float = 0.0
     # Verdict
     passed: bool = False
-    reasons: list[str] = None     # why passed / failed
+    reasons: list[str] = field(default_factory=list)  # why passed / failed
 
-    def __post_init__(self):
+    def __post_init__(self) -> None:
         if self.reasons is None:
             object.__setattr__(self, "reasons", [])
 

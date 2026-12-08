@@ -82,3 +82,16 @@ def test_stored_feature_source_reads_by_date_symbol():
     assert out["B"] == {"rsi_14": 60.0}      # NaN return_20d 略去
     assert src.features_for(datetime(2024, 6, 4), ["A"], {}) == {"A": {"return_20d": 0.12, "rsi_14": 55.0}}
     assert src.features_for(datetime(2024, 6, 6), ["A"], {}) == {}   # 无该日
+
+
+def test_stored_feature_source_falls_back_to_engine_for_missing_symbol_when_enabled():
+    """1201-backtest-engine-speedup: 库内缺失某股特征时，fallback_to_engine=True 自动按窗口补算。"""
+    win = _window(40)
+    target_dt = win[-1].timestamp
+    df = pd.DataFrame([
+        {"date": pd.Timestamp(target_dt), "symbol": "CACHED", "return_20d": 0.25},
+    ])
+    src = StoredFeatureSource(df, fallback_to_engine=True)
+    out = src.features_for(target_dt, ["CACHED", "UNCACHED"], {"CACHED": win, "UNCACHED": win})
+    assert out["CACHED"] == {"return_20d": 0.25}
+    assert out["UNCACHED"] == FeatureEngineSnapshotSource().features_for("UNCACHED", win)
