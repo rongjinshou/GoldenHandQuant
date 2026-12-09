@@ -470,14 +470,24 @@ class MarketDataStore:
     # ---- 交易所日历(0711 tushare 沉淀·兑现①: 未来已知) ----------------- #
 
     def save_trade_calendar(self, rows, source: str) -> int:
-        """全删全建; rows: list[(cal_date, is_open)]。含未来节假日安排。"""
-        self._conn.execute("DELETE FROM trade_calendar")
-        for cal_date, is_open in rows:
-            self._conn.execute(
-                "INSERT INTO trade_calendar VALUES (?, ?, ?, now())",
-                [cal_date, bool(is_open), source],
-            )
-        return len(rows)
+        """事务全删全建; rows 支持 (cal_date, is_open) 或 (cal_date, is_open, row_source)。"""
+        params = [
+            (r[0], bool(r[1]), str(r[2]) if len(r) >= 3 else source)
+            for r in rows
+        ]
+        self._conn.execute("BEGIN")
+        try:
+            self._conn.execute("DELETE FROM trade_calendar")
+            if params:
+                self._conn.executemany(
+                    "INSERT INTO trade_calendar VALUES (?, ?, ?, now())",
+                    params,
+                )
+            self._conn.execute("COMMIT")
+        except Exception:
+            self._conn.execute("ROLLBACK")
+            raise
+        return len(params)
 
     def load_trade_calendar(self):
         """-> (开市日 frozenset, 已知边界=表末端 date) | None(表空)。

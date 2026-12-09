@@ -138,11 +138,14 @@ def _build_trading_calendar():
         store = MarketDataStore(read_only=True)
         try:
             exchange_cal = store.load_trade_calendar()
+            bar_dates = store.trading_dates()
             if exchange_cal is not None:
                 open_days, known_until = exchange_cal
-                calendar = TradingCalendar(trading_days=open_days, known_until=known_until)
+                calendar = TradingCalendar(
+                    trading_days=open_days, known_until=known_until
+                ).extend_with_bar_dates(bar_dates)
             else:
-                calendar = TradingCalendar.from_dates(store.trading_dates())
+                calendar = TradingCalendar.from_dates(bar_dates)
         finally:
             store.close()
         if calendar is not None:

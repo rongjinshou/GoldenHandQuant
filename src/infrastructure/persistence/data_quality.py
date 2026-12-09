@@ -204,11 +204,52 @@ def run_quality_checks(
         detail=f"{cross_dup} 组",
     ))
 
-    # 9/10) 跨源对照(0712-mc1 DD-4): 市值口径漂移拦截 + 名称新鲜度观察
+    # 9/10/11) 跨源对照(0712-mc1 DD-4) + 交易所日历前瞻余量(1209)
     results.append(check_cap_cross_source(conn, ts_db_path))
     results.append(check_name_freshness(conn, ts_db_path))
+    results.append(check_trade_calendar_horizon(conn, today=today))
 
     return results
+
+
+def check_trade_calendar_horizon(
+    conn: Any,
+    *,
+    today: date,
+    warn_ahead_days: int = 25,
+) -> CheckResult:
+    """交易所日历前瞻余量哨兵：表空 SKIP；已落后 today 则 FAIL；前瞻不足 warn_ahead_days 则 WARN。"""
+    name = "trade_calendar 前瞻余量"
+    try:
+        total, max_cal = _one(conn, "SELECT COUNT(*), MAX(cal_date) FROM trade_calendar")
+    except Exception as exc:
+        return CheckResult(name=name, status=SKIP, detail=f"trade_calendar 不可读: {exc}")
+    if not total or max_cal is None:
+        return CheckResult(name=name, status=SKIP, detail="trade_calendar 为空(回退 bars 推导)")
+    ahead = (max_cal - today).days
+    if ahead < 0:
+        return CheckResult(
+            name=name,
+            status=FAIL,
+            detail=(
+                f"trade_calendar 已过期: 最大已知 {max_cal} < {today} "
+                "(请跑 scripts/sync_trade_calendar.py)"
+            ),
+        )
+    if ahead < warn_ahead_days:
+        return CheckResult(
+            name=name,
+            status=WARN,
+            detail=(
+                f"已知至 {max_cal}, 仅剩 {ahead} 天 < 预警线 {warn_ahead_days} 天 "
+                "(年末请跑 scripts/sync_trade_calendar.py)"
+            ),
+        )
+    return CheckResult(
+        name=name,
+        status=PASS,
+        detail=f"已知至 {max_cal} (前瞻 {ahead} 天)",
+    )
 
 
 def _attach_ts(conn, ts_db_path: str, alias: str) -> bool:

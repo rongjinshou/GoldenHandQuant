@@ -11,6 +11,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import date
 
@@ -26,6 +27,16 @@ class TradingCalendar:
         if not dates:
             return None
         return cls(trading_days=frozenset(dates), known_until=max(dates))
+
+    def extend_with_bar_dates(self, bar_dates: Iterable[date]) -> TradingCalendar:
+        """当 bars 已推进到交易所日历末端之后时，用 bars 真实交易日向右延伸已知边界。"""
+        extra = [d for d in bar_dates if d > self.known_until]
+        if not extra:
+            return self
+        return TradingCalendar(
+            trading_days=self.trading_days | frozenset(extra),
+            known_until=max(extra),
+        )
 
     def is_trading_day(self, d: date) -> bool | None:
         """已知范围内精确判定; 超出范围返回 None(unknown)。"""

@@ -117,8 +117,8 @@ GoldenHandQuant/
 - **mock/**: mock_market（`bisect_right` `O(log N)` 时间切片）/ mock_trade（回测撮合：成本+滑点+流动性+涨跌停）
 - **persistence/**: database（SQLite 连接，WAL）/ **trading_store**（交易留痕账本）/
   **research_store**（SQLite WAL 投研判决/回测/后台任务库）/ **market_data_store**（默认只读 DuckDB 行情特征底座）/
-  data_quality / status_registry_loader / backtest_run_mapper / memory_strategy_pool_repo /
-  repositories（order / snapshot / audit_log）/ migrations
+  data_quality / trade_calendar_sync / shadow_runtime_store / status_registry_loader /
+  backtest_run_mapper / memory_strategy_pool_repo / repositories（order / snapshot / audit_log）/ migrations
 - **ml_engine/**: training_pipeline（LGBM walk-forward + Optuna + embargo）/
   feature_pipeline / feature_transforms / feature_combiner / label_generator /
   time_series_cv / dataset_builder / trainer / evaluator / inference / model_loader /

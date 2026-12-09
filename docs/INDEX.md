@@ -2,7 +2,7 @@
 
 # GoldenHandQuant 专题文档索引
 
-> Catalog reviewed: 2026-12-08 · 专题 45 个 · 修改 `docs/catalog.yaml` 后重新生成。
+> Catalog reviewed: 2026-12-09 · 专题 46 个 · 修改 `docs/catalog.yaml` 后重新生成。
 
 ## 状态汇总
 
@@ -11,7 +11,7 @@
 | active | 1 |
 | accepted | 0 |
 | draft | 0 |
-| implemented | 37 |
+| implemented | 38 |
 | superseded | 4 |
 | archived | 3 |
 
@@ -62,6 +62,7 @@
 | `1130-storage-split` | [入口](feat/1130-storage-split/2026-11-30-storage-split-design.md) | decision-record | 已拆分只读行情库 market.duckdb 与 SQLite WAL 实验库 research.db（含任务持久化），存量 60 行迁移对账通过，根治 503 锁冲突。 |
 | `1201-legacy-data-retirement` | [入口](feat/1201-legacy-data-retirement/2026-12-01-legacy-data-retirement-design.md) | decision-record | 已退役 CSV 与运行时 Tushare 旧数据通道，切换默认离线 DuckDB 源并固化 AST 纯度守卫，文档治理门禁达零告警。 |
 | `1208-speedup-d5-quality` | [入口](feat/1208-speedup-d5-quality/2026-12-08-speedup-d5-quality-design.md) | decision-record | 已落地截面回测全链路提速、驾驶舱回测按需明细与实盘单连接聚合快照（核销债 D5），并将 Ruff B/RUF/T20 与 ty 静态类型门禁纳入一键验收链。 |
+| `1209-calendar-runtime-resilience` | [入口](feat/1209-calendar-runtime-resilience/2026-12-09-calendar-runtime-resilience-design.md) | decision-record | 已落地交易所日历三级无 Token 兜底与国务院 2027 法定节假日续接（生产库同步至 2027-12-31 + 前瞻余量门禁），并修复 shadow_runtime 断电 fsync 韧性与损坏自愈。 |
 
 ## 已被替代
 

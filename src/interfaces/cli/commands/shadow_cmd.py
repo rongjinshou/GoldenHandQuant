@@ -16,6 +16,7 @@ from src.application.shadow_audit import (
     ShadowReport,
     TuesdayStatus,
 )
+from src.infrastructure.persistence.shadow_runtime_store import read_shadow_runtime
 
 _STATUS_MARK = {
     TuesdayStatus.VALID: "✅",
@@ -45,28 +46,23 @@ def _snapshot_health(store) -> dict[date, str]:
 
 def _trading_day_fn(market_store) -> Callable[[date], bool | None]:
     # 兑现①: 交易所日历(trade_calendar 表, 含未来节假日)优先——未来周二可预判;
+    # 若 bars 已推进至日历末端之后, 用 bars 向右延伸边界, 防日历逾期导致新交易日永久 UNKNOWN;
     # 表空/store 无此能力 → 回退 bars 推导(旧行为, 未来=UNKNOWN)
+    from src.domain.trade.services.trading_calendar import TradingCalendar
+
+    bar_days = getattr(market_store, "trading_dates", lambda: [])()
     calendar = getattr(market_store, "load_trade_calendar", lambda: None)()
     if calendar is not None:
         open_days, known_until = calendar
+        merged = TradingCalendar(
+            trading_days=open_days, known_until=known_until
+        ).extend_with_bar_dates(bar_days)
+        return merged.is_trading_day
 
-        def is_trading_day_cal(d: date) -> bool | None:
-            if d > known_until:
-                return None
-            return d in open_days
-
-        return is_trading_day_cal
-
-    days = market_store.trading_dates()
-    known = set(days)
-    known_max = max(days) if days else None
-
-    def is_trading_day(d: date) -> bool | None:
-        if known_max is None or d > known_max:
-            return None
-        return d in known
-
-    return is_trading_day
+    merged_from_bars = TradingCalendar.from_dates(list(bar_days))
+    if merged_from_bars is None:
+        return lambda _d: None
+    return merged_from_bars.is_trading_day
 
 
 def _check_loader(checks_dir: Path) -> Callable[[date], bool | None]:
@@ -96,14 +92,7 @@ def _paper_count(research_store, start: date) -> int:
 
 
 def _load_runtime_status(path: Path) -> dict | None:
-    if not path.exists():
-        return None
-    try:
-        payload = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError):
-        return None
-    required = {"stage", "state", "updated_at", "pid", "detail"}
-    return payload if isinstance(payload, dict) and required <= payload.keys() else None
+    return read_shadow_runtime(path, repair_corrupt=True)
 
 
 def _runtime_process_ok(payload: dict | None, *, today: date) -> bool:

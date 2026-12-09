@@ -230,3 +230,20 @@ class TestCrossSourceChecks:
         r2 = check_name_freshness(store._conn, str(ts_fresh), warn_threshold=5)
         assert r2.status == "PASS"
         store.close()
+
+    def test_trade_calendar_horizon_skip_warn_fail_pass(self, store):
+        from src.infrastructure.persistence.data_quality import check_trade_calendar_horizon
+
+        # 空表 SKIP（不干扰纯内存回测/单测 fixture）
+        assert check_trade_calendar_horizon(store._conn, today=date(2026, 12, 9)).status == SKIP
+
+        store.save_trade_calendar(
+            [(date(2026, 12, 30), True), (date(2026, 12, 31), True)],
+            source="test",
+        )
+        # 距年末仅剩 22 天 < 25 天 -> WARN
+        assert check_trade_calendar_horizon(store._conn, today=date(2026, 12, 9)).status == WARN
+        # 已跨入 2027-01-04 而日历仍停在 2026-12-31 -> FAIL
+        assert check_trade_calendar_horizon(store._conn, today=date(2027, 1, 4)).status == FAIL
+        # 前瞻充足 -> PASS
+        assert check_trade_calendar_horizon(store._conn, today=date(2026, 11, 1)).status == PASS

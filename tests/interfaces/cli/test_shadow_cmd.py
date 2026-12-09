@@ -110,6 +110,16 @@ class TestRuntimeStatus:
         assert _load_runtime_status(path) is None
         path.write_text("{broken", encoding="utf-8")
         assert _load_runtime_status(path) is None
+        assert not path.exists()  # 损坏文件自愈清理
+
+        # 断电全零簇与非法 UTF-8 均不崩溃且自愈
+        path.write_bytes(b"\x00" * 160)
+        assert _load_runtime_status(path) is None
+        assert not path.exists()
+
+        path.write_bytes(b"\xff\xfe\xfd")
+        assert _load_runtime_status(path) is None
+        assert not path.exists()
 
     def test_today_failed_status_blocks_but_waiting_or_stale_failure_does_not(self):
         base = {
@@ -154,3 +164,11 @@ class TestTradingDayFnWithExchangeCalendar:
         fn = _trading_day_fn(NoCal([date(2026, 7, 9), date(2026, 7, 10)]))
         assert fn(date(2026, 7, 10)) is True
         assert fn(date(2026, 7, 14)) is None      # 回退旧行为
+
+    def test_bars_beyond_stale_calendar_extend_known_horizon(self):
+        cal = (frozenset({date(2026, 12, 31)}), date(2026, 12, 31))
+        store = self.CalStore([date(2026, 12, 31), date(2027, 1, 4)], cal)
+        fn = _trading_day_fn(store)
+        assert fn(date(2027, 1, 1)) is False      # bars 已过 01-04 且无 01-01 -> 确知休市
+        assert fn(date(2027, 1, 4)) is True       # bars 延伸确认开市
+        assert fn(date(2027, 1, 5)) is None       # 超出联合边界仍 UNKNOWN

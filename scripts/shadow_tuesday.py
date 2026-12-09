@@ -6,7 +6,6 @@
   任务计划注册(周二 09:20/15:10 自动): scripts/windows/register_shadow_tasks.ps1
 """
 import argparse
-import json
 import os
 import subprocess
 import sys
@@ -23,6 +22,9 @@ sys.path.insert(0, str(REPO))
 from src.application.shadow_ops import (  # noqa: E402
     ShadowTuesdayOrchestrator,
     StepResult,
+)
+from src.infrastructure.persistence.shadow_runtime_store import (  # noqa: E402
+    write_shadow_runtime,
 )
 
 
@@ -76,13 +78,7 @@ def _build_status_publisher(path: Path):
             "detail": detail,
         }
         try:
-            path.parent.mkdir(parents=True, exist_ok=True)
-            tmp = path.with_name(f".{path.name}.{os.getpid()}.tmp")
-            tmp.write_text(
-                json.dumps(payload, ensure_ascii=False, indent=2) + "\n",
-                encoding="utf-8",
-            )
-            tmp.replace(path)
+            write_shadow_runtime(path, payload)
         except OSError as exc:
             print(f"[shadow-tuesday] 运行状态写入失败: {exc}", flush=True)
 

@@ -70,7 +70,7 @@ python -m src.interfaces.cli.quant data status
 python -m src.interfaces.cli.quant data status --check
 
 # 交易所日历同步（trade_calendar 表, 含未来节假日→影子盘/时段闸前瞻; 年度维护:
-# 每年 12 月重跑; 需 TUSHARE_TOKEN 环境变量; 设计 docs/feat/0711-tushare-asset/）
+# 每年 12 月重跑; tushare→新浪→深交所官方多源免 Token 兜底 + 国务院次年法定休市续接）
 python scripts/sync_trade_calendar.py
 # tushare 数据收割器（落独立 data/tushare.duckdb, 断点续传; 运行时系统零依赖 tushare）
 python scripts/tushare_harvest.py --interface daily_basic --mode date --start 2020-01-01

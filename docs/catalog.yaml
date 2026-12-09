@@ -1,5 +1,5 @@
 schema_version: 1
-reviewed: 2026-12-08
+reviewed: 2026-12-09
 
 statuses:
   - draft
@@ -10,6 +10,13 @@ statuses:
   - archived
 
 features:
+  - id: 1209-calendar-runtime-resilience
+    status: implemented
+    authority: decision-record
+    entrypoint: docs/feat/1209-calendar-runtime-resilience/2026-12-09-calendar-runtime-resilience-design.md
+    reviewed: 2026-12-09
+    legacy: false
+    note: 已落地交易所日历三级无 Token 兜底与国务院 2027 法定节假日续接（生产库同步至 2027-12-31 + 前瞻余量门禁），并修复 shadow_runtime 断电 fsync 韧性与损坏自愈。
   - id: 1208-speedup-d5-quality
     status: implemented
     authority: decision-record
